@@ -13494,7 +13494,7 @@ function acceptAndClosePrivacyLegalModal() {
     if ('caches' in window) {
         caches.keys().then(keys => {
             keys.forEach(k => {
-                if (k !== 'smart-worker-pro-v141') caches.delete(k);
+                if (k !== 'smart-worker-pro-v142') caches.delete(k);
     try { renderDoorRowBuilder(); renderPtCadDesigner(); renderCasementSectionDesigner(); } catch(e){}
             });
         }).catch(() => {});
@@ -21296,5 +21296,628 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
   document.addEventListener('DOMContentLoaded', function () {
     window.applyNewProjectV141I18n();
     window.renderActiveProjectBar();
+  });
+})();
+
+
+
+// ==================== v142: FULL PROJECT-TO-BILL WORKSPACE + NON-DESTRUCTIVE SYNC + STATUS + WHATSAPP ====================
+(function () {
+  var PROJ_STORAGE_KEY = 'sw_saved_projects_v1';
+  var ACTIVE_PROJ_KEY = 'sw_active_project_id_v1';
+
+  var STATUS_CYCLE = ['Measurement', 'Quotation', 'Cutting', 'Fitting', 'Completed'];
+  var STATUS_STYLES = {
+    Measurement: { bg: '#e0f2fe', col: '#0369a1' },
+    Quotation:   { bg: '#f3e8ff', col: '#7c3aed' },
+    Cutting:     { bg: '#fef3c7', col: '#b45309' },
+    Fitting:     { bg: '#ffedd5', col: '#c2410c' },
+    Completed:   { bg: '#dcfce7', col: '#15803d' }
+  };
+
+  var NP_V142_I18N = {
+    en: {
+      btn_bill: 'Bill',
+      btn_new_proj: 'New',
+      q_sync_lbl: 'ACTIVE PROJECT SYNC',
+      btn_sync_bill: 'Sync Project to Bill',
+      edit_bill_title: 'EDIT BILL RATES & QTY',
+      lbl_total: 'Total',
+      lbl_adv: 'Adv',
+      lbl_due: 'Due',
+      btn_wa: 'WhatsApp',
+      sync_added: 'Synced {n} new item(s) into Bill! You can edit Rate, Qty, Discount & Advance freely.',
+      sync_none: 'All calculated project items are already in the Bill (manual edits preserved).',
+      st_Measurement: 'Measurement',
+      st_Quotation: 'Quotation',
+      st_Cutting: 'Cutting',
+      st_Fitting: 'Fitting',
+      st_Completed: 'Completed'
+    },
+    bn: {
+      btn_bill: 'বিল',
+      btn_new_proj: 'নতুন',
+      q_sync_lbl: 'চলতি প্রজেক্ট সিঙ্ক',
+      btn_sync_bill: 'প্রজেক্ট থেকে বিলে আনুন',
+      edit_bill_title: 'বিলের রেট ও সংখ্যা এডিট করুন',
+      lbl_total: 'মোট',
+      lbl_adv: 'জমা',
+      lbl_due: 'বাকি',
+      btn_wa: 'হোয়াটসঅ্যাপ',
+      sync_added: '{n}টি নতুন আইটেম বিলে যোগ হয়েছে! এখন রেট, সংখ্যা, ডিসকাউন্ট ও অ্যাডভান্স ইচ্ছেমতো বদলাতে পারবেন।',
+      sync_none: 'প্রজেক্টের সব আইটেম আগেই বিলে আছে (আপনার এডিট করা রেট অক্ষত রাখা হয়েছে)।',
+      st_Measurement: 'মাপ নেওয়া',
+      st_Quotation: 'কোটেশন',
+      st_Cutting: 'কাটিং চলছে',
+      st_Fitting: 'ফিটিং চলছে',
+      st_Completed: 'সম্পূর্ণ'
+    },
+    hi: {
+      btn_bill: 'बिल',
+      btn_new_proj: 'नया',
+      q_sync_lbl: 'सक्रिय प्रोजेक्ट सिंक',
+      btn_sync_bill: 'प्रोजेक्ट से बिल में लाएँ',
+      edit_bill_title: 'बिल रेट और मात्रा एडिट करें',
+      lbl_total: 'कुल',
+      lbl_adv: 'जमा',
+      lbl_due: 'बाकी',
+      btn_wa: 'व्हाट्सएप',
+      sync_added: '{n} नए आइटम बिल में जुड़ गए! आप रेट, मात्रा, डिस्काउंट और एडवांस बदल सकते हैं।',
+      sync_none: 'प्रोजेक्ट के सभी आइटम पहले से बिल में हैं (आपका एडिट सुरक्षित है)।',
+      st_Measurement: 'माप',
+      st_Quotation: 'कोटेशन',
+      st_Cutting: 'कटिंग',
+      st_Fitting: 'फिटिंग',
+      st_Completed: 'पूर्ण'
+    }
+  };
+
+  function getLang() {
+    try {
+      var l = localStorage.getItem('sw_lang');
+      return (l === 'bn' || l === 'hi' || l === 'en') ? l : 'en';
+    } catch (e) { return 'en'; }
+  }
+
+  function t142(key) {
+    var l = getLang();
+    return (NP_V142_I18N[l] && NP_V142_I18N[l][key]) || NP_V142_I18N.en[key] || key;
+  }
+
+  var BILL_INPUT_IDS = [
+    'q_stage', 'q_name', 'q_phone', 'q_addr', 'q_site_addr', 'q_advance',
+    'q_gst_mode', 'q_install_rate', 'q_manual_disc', 'q_extra_charge', 'q_remarks'
+  ];
+
+  function loadProjects() {
+    try {
+      var raw = localStorage.getItem(PROJ_STORAGE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveProjects(list) {
+    try { localStorage.setItem(PROJ_STORAGE_KEY, JSON.stringify(list || [])); } catch (e) {}
+  }
+
+  function getActiveId() {
+    try { return localStorage.getItem(ACTIVE_PROJ_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function setActiveId(id) {
+    try { localStorage.setItem(ACTIVE_PROJ_KEY, String(id || '')); } catch (e) {}
+  }
+
+  function safeClone(v) {
+    try { return JSON.parse(JSON.stringify(v)); } catch (e) { return null; }
+  }
+
+  function computeBillFinancials(itemsArr, billInputs) {
+    var items = Array.isArray(itemsArr) ? itemsArr : [];
+    var subTotal = items.reduce(function (s, it) { return s + (parseFloat(it.price) || 0); }, 0);
+    var extra = parseFloat(billInputs && billInputs.q_extra_charge) || 0;
+    var disc = parseFloat(billInputs && billInputs.q_manual_disc) || 0;
+    var gstMode = (billInputs && billInputs.q_gst_mode) || '';
+    var taxable = Math.max(0, subTotal + extra - disc);
+    var gstAmt = (gstMode && gstMode.indexOf('18') !== -1) ? (taxable * 0.18) : 0;
+    var grandTotal = Math.round(taxable + gstAmt);
+    var adv = Math.round(parseFloat(billInputs && billInputs.q_advance) || 0);
+    var due = Math.max(0, grandTotal - adv);
+    return { total: grandTotal, adv: adv, due: due, itemCount: items.length };
+  }
+
+  function captureBillAndKhataExtras() {
+    var billInputs = {};
+    BILL_INPUT_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) billInputs[id] = el.value;
+    });
+    var billOutEl = document.getElementById('bill_output');
+    var itemsCopy = (typeof billItems !== 'undefined' && Array.isArray(billItems)) ? safeClone(billItems) : [];
+    var khataCopy = (typeof siteKhataItems !== 'undefined' && Array.isArray(siteKhataItems)) ? safeClone(siteKhataItems) : [];
+    return {
+      billItems: itemsCopy,
+      billInputs: billInputs,
+      billOutput: billOutEl ? (billOutEl.textContent || '') : '',
+      siteKhataItems: khataCopy,
+      summary: computeBillFinancials(itemsCopy, billInputs)
+    };
+  }
+
+  function restoreBillAndKhataExtras(extras, projRec) {
+    if (typeof clearBillItems === 'function') {
+      try { clearBillItems(); } catch (e) {}
+    } else if (typeof billItems !== 'undefined') {
+      billItems = [];
+    }
+
+    if (extras && Array.isArray(extras.billItems) && typeof billItems !== 'undefined') {
+      billItems = safeClone(extras.billItems) || [];
+    }
+    if (extras && Array.isArray(extras.siteKhataItems) && typeof siteKhataItems !== 'undefined') {
+      siteKhataItems = safeClone(extras.siteKhataItems) || [];
+      try { if (typeof renderSiteKhataList === 'function') renderSiteKhataList(); } catch (e) {}
+    }
+    if (extras && extras.billInputs) {
+      BILL_INPUT_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && typeof extras.billInputs[id] !== 'undefined') el.value = extras.billInputs[id];
+      });
+    }
+    // Always ensure customer Name / Site / Phone filled from project if empty
+    if (projRec) {
+      var qn = document.getElementById('q_name');
+      var qp = document.getElementById('q_phone');
+      var qa = document.getElementById('q_addr');
+      var qs = document.getElementById('q_site_addr');
+      if (qn && !qn.value.trim() && projRec.name) qn.value = projRec.name;
+      if (qp && !qp.value.trim() && projRec.phone) qp.value = projRec.phone;
+      if (qa && !qa.value.trim() && projRec.site) qa.value = projRec.site;
+      if (qs && !qs.value.trim() && projRec.site) qs.value = projRec.site;
+    }
+
+    var bo = document.getElementById('bill_output');
+    if (bo && extras && typeof extras.billOutput === 'string') bo.textContent = extras.billOutput;
+
+    try { if (typeof refreshQueueText === 'function') refreshQueueText(); } catch (e) {}
+    try { if (typeof updateLiveDue === 'function') updateLiveDue(); } catch (e) {}
+    window.renderEditableBillRows();
+  }
+
+  function persistActiveExtrasToProject() {
+    var actId = getActiveId();
+    if (!actId) return;
+    var list = loadProjects();
+    var idx = list.findIndex(function (p) { return p.id === actId; });
+    if (idx === -1) return;
+    var extras = captureBillAndKhataExtras();
+    list[idx].billExtras = extras;
+    list[idx].summary = extras.summary;
+    if (!list[idx].status) list[idx].status = 'Measurement';
+    saveProjects(list);
+  }
+
+  // Parse calculated windows/doors/partitions/uPVC from calculator output boxes cleanly (non-destructive)
+  function extractProjectItemsForBill() {
+    var extracted = [];
+    var sources = [
+      { id: 'dm_alu_out', cat: 'Euro / Domal Window', rate: 360 },
+      { id: 'sl_out',     cat: 'Aluminium Sliding Window', rate: 320 },
+      { id: 'cc_out',     cat: 'Aluminium Casement Window', rate: 380 },
+      { id: 'dr_out',     cat: 'Aluminium Door', rate: 420 },
+      { id: 'pt_out',     cat: 'Aluminium Partition', rate: 280 },
+      { id: 'uc_out',     cat: 'uPVC Casement Window', rate: 520 },
+      { id: 'us_out',     cat: 'uPVC Sliding Window', rate: 480 },
+      { id: 'ud_out',     cat: 'uPVC Door', rate: 580 }
+    ];
+
+    sources.forEach(function (src) {
+      var el = document.getElementById(src.id);
+      if (!el) return;
+      var txt = el.textContent || '';
+      if (!txt || txt.length < 25 || txt.startsWith('Cleared.')) return;
+
+      // Match headers like: [uPVC 60mm Win #1 [Hall] | Size: 1200 mm x 1200 mm (Qty: 2)] or [Domal Win #1 [Bedroom] - H:48" x W:48"]
+      var lines = txt.split('\n');
+      lines.forEach(function (line, lineIdx) {
+        var trimmed = line.trim();
+        if (!trimmed.startsWith('[') || trimmed.indexOf(']') === -1) return;
+        // Skip sub-section tags like [OPENABLE Z-SASH ...] or [FIXED GLASS ...]
+        if (/^\[(OPENABLE|FIXED|BOT |Panel #|TRACK|SASH|GLASS)/i.test(trimmed)) return;
+
+        var mDim = trimmed.match(/(?:H:\s*)?(\d+(?:\.\d+)?)\s*(mm|"|in|ft)?\s*[x×]\s*(?:W:\s*)?(\d+(?:\.\d+)?)\s*(mm|"|in|ft)?/i);
+        if (!mDim) return;
+
+        var hVal = parseFloat(mDim[1]) || 0;
+        var wVal = parseFloat(mDim[3]) || 0;
+        if (hVal <= 0 || wVal <= 0) return;
+
+        var unitHint = (mDim[2] || mDim[4] || '').toLowerCase();
+        var isMm = unitHint === 'mm' || (hVal > 200 || wVal > 200);
+        var hFt = isMm ? (hVal / 304.8) : (unitHint === 'ft' ? hVal : (hVal / 12.0));
+        var wFt = isMm ? (wVal / 304.8) : (unitHint === 'ft' ? wVal : (wVal / 12.0));
+
+        var mQty = trimmed.match(/Qty:\s*(\d+)/i);
+        var qty = mQty ? Math.max(1, parseInt(mQty[1], 10)) : 1;
+
+        var mLoc = trimmed.match(/\[([^\[\]]+)\]\s*(?:\||-)/);
+        var loc = mLoc ? mLoc[1].trim() : ('Item #' + (extracted.length + 1));
+
+        var area = Math.max(1, hFt * wFt) * qty;
+        var syncKey = src.id + '|' + trimmed.slice(0, 70);
+
+        extracted.push({
+          _projSyncKey: syncKey,
+          type: src.cat,
+          location: loc,
+          color: src.id.startsWith('u') ? 'uPVC Classic White' : 'Powder Coated',
+          thickness: src.id.startsWith('u') ? 'uPVC Profile' : '1.2 mm',
+          glass_thick: '5 mm',
+          glass_type: 'Clear',
+          toughened: false,
+          h: Math.round(hFt * 100) / 100,
+          w: Math.round(wFt * 100) / 100,
+          unit: 'ft',
+          qty: qty,
+          rate: src.rate,
+          area: Math.round(area * 100) / 100,
+          price: Math.round(area * src.rate)
+        });
+      });
+    });
+
+    // Also include Glass Cutting items if present
+    if (typeof gc_items_list !== 'undefined' && Array.isArray(gc_items_list)) {
+      gc_items_list.forEach(function (g, idx) {
+        var hFt = (parseFloat(g.h_in) || 0) / 12.0;
+        var wFt = (parseFloat(g.w_in) || 0) / 12.0;
+        if (hFt <= 0 || wFt <= 0) return;
+        var qty = Math.max(1, parseInt(g.qty, 10) || 1);
+        var area = hFt * wFt * qty;
+        var rate = 95;
+        extracted.push({
+          _projSyncKey: 'gc|' + (g.rowTag || idx) + '|' + g.h_in + 'x' + g.w_in + '|' + (g.spec || ''),
+          type: 'Glass Supply & Cutting',
+          location: g.rowTag || ('Glass #' + (idx + 1)),
+          color: 'Glass',
+          thickness: '5 mm',
+          glass_thick: '5 mm',
+          glass_type: g.spec || 'Clear',
+          toughened: String(g.spec || '').toLowerCase().indexOf('tough') !== -1,
+          h: Math.round(hFt * 100) / 100,
+          w: Math.round(wFt * 100) / 100,
+          unit: 'ft',
+          qty: qty,
+          rate: rate,
+          area: Math.round(area * 100) / 100,
+          price: Math.round(area * rate)
+        });
+      });
+    }
+
+    // Also include Site Khata items if present
+    if (typeof siteKhataItems !== 'undefined' && Array.isArray(siteKhataItems)) {
+      siteKhataItems.forEach(function (sk, idx) {
+        var hFt = (parseFloat(sk.h) || 0) / 12.0;
+        var wFt = (parseFloat(sk.w) || 0) / 12.0;
+        if (hFt <= 0 || wFt <= 0) return;
+        var qty = Math.max(1, parseInt(sk.qty, 10) || 1);
+        var area = hFt * wFt * qty;
+        var rate = 350;
+        extracted.push({
+          _projSyncKey: 'sk|' + (sk.tag || idx) + '|' + sk.h + 'x' + sk.w + '|' + (sk.category || ''),
+          type: sk.category || 'Window / Door',
+          location: (sk.room || 'Site') + (sk.tag ? (' [' + sk.tag + ']') : ''),
+          color: sk.alu_color || 'Powder Coated',
+          thickness: sk.alu_thick || '1.2 mm',
+          glass_thick: sk.glass_thick || '5 mm',
+          glass_type: sk.glass_type || sk.glass || 'Clear',
+          toughened: String(sk.glass || '').indexOf('Toughened') !== -1,
+          h: Math.round(hFt * 100) / 100,
+          w: Math.round(wFt * 100) / 100,
+          unit: 'ft',
+          qty: qty,
+          rate: rate,
+          area: Math.round(area * 100) / 100,
+          price: Math.round(area * rate)
+        });
+      });
+    }
+
+    return extracted;
+  }
+
+  // Smart Non-Destructive Sync: appends ONLY newly added items, preserves ALL manual edits!
+  window.syncActiveProjectToBill = function (silent) {
+    var act = typeof window.getActiveProjectRecord === 'function' ? window.getActiveProjectRecord() : null;
+    if (act) {
+      var qn = document.getElementById('q_name');
+      var qp = document.getElementById('q_phone');
+      var qa = document.getElementById('q_addr');
+      var qs = document.getElementById('q_site_addr');
+      if (qn && act.name) qn.value = act.name;
+      if (qp && act.phone) qp.value = act.phone;
+      if (qa && act.site) qa.value = act.site;
+      if (qs && act.site) qs.value = act.site;
+      var qLbl = document.getElementById('sw_q_active_proj_label');
+      if (qLbl) qLbl.textContent = act.name + (act.site ? (' • ' + act.site) : '');
+    }
+
+    if (typeof billItems === 'undefined' || !Array.isArray(billItems)) window.billItems = [];
+    var existingKeys = {};
+    billItems.forEach(function (it) {
+      if (it && it._projSyncKey) existingKeys[it._projSyncKey] = true;
+    });
+
+    var candidates = extractProjectItemsForBill();
+    var addedCount = 0;
+    candidates.forEach(function (item) {
+      if (!existingKeys[item._projSyncKey]) {
+        billItems.push(item);
+        existingKeys[item._projSyncKey] = true;
+        addedCount++;
+      }
+    });
+
+    try { if (typeof refreshQueueText === 'function') refreshQueueText(); } catch (e) {}
+    try { if (typeof autoCalcAdvance === 'function') autoCalcAdvance(); } catch (e) {}
+    try { if (typeof updateLiveDue === 'function') updateLiveDue(); } catch (e) {}
+    window.renderEditableBillRows();
+    persistActiveExtrasToProject();
+
+    var stEl = document.getElementById('sw_q_sync_status');
+    if (stEl && !silent) {
+      stEl.style.display = 'block';
+      stEl.textContent = addedCount > 0 ? t142('sync_added').replace('{n}', String(addedCount)) : t142('sync_none');
+    }
+    return addedCount;
+  };
+
+  // Live Editable Bill Rows Panel inside Quotation Screen (Edit Rate, Qty, or Delete any row!)
+  window.renderEditableBillRows = function () {
+    var box = document.getElementById('sw_editable_bill_box');
+    var rowsEl = document.getElementById('sw_editable_bill_rows');
+    var totEl = document.getElementById('sw_edit_bill_total');
+    if (!box || !rowsEl) return;
+    if (typeof billItems === 'undefined' || !Array.isArray(billItems) || !billItems.length) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    var grand = 0;
+    rowsEl.innerHTML = billItems.map(function (it, idx) {
+      var area = parseFloat(it.area) || Math.max(1, (parseFloat(it.h) || 0) * (parseFloat(it.w) || 0) * (parseInt(it.qty, 10) || 1));
+      var rate = parseFloat(it.rate) || 0;
+      var price = Math.round(area * rate);
+      it.area = Math.round(area * 100) / 100;
+      it.price = price;
+      grand += price;
+      return '<div style="display:grid; grid-template-columns:1fr 64px 48px auto; gap:5px; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 7px;">' +
+        '<div style="min-width:0;">' +
+          '<div style="font-size:0.72rem; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (idx + 1) + '. ' + String(it.type || 'Item').replace(/</g, '&lt;') + '</div>' +
+          '<div style="font-size:0.64rem; color:#475569;">' + String(it.location || '').replace(/</g, '&lt;') + ' • ' + it.area + ' Sq.Ft • <b style="color:#0f766e;">₹' + price.toLocaleString('en-IN') + '</b></div>' +
+        '</div>' +
+        '<input type="number" value="' + rate + '" onchange="updateEditableBillRow(' + idx + ',\'rate\',this.value)" title="Rate/Sq.Ft" style="width:100%; box-sizing:border-box; padding:5px 4px; border:1px solid #93c5fd; border-radius:6px; font-size:0.72rem; font-weight:800; text-align:center;">' +
+        '<input type="number" min="1" value="' + (it.qty || 1) + '" onchange="updateEditableBillRow(' + idx + ',\'qty\',this.value)" title="Qty" style="width:100%; box-sizing:border-box; padding:5px 4px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.72rem; font-weight:800; text-align:center;">' +
+        '<button type="button" onclick="deleteEditableBillRow(' + idx + ')" style="background:#fee2e2; color:#dc2626; border:none; border-radius:6px; padding:5px 7px; font-size:0.7rem; font-weight:800; cursor:pointer;">✕</button>' +
+      '</div>';
+    }).join('');
+    if (totEl) totEl.textContent = '₹' + Math.round(grand).toLocaleString('en-IN');
+  };
+
+  window.updateEditableBillRow = function (idx, field, val) {
+    if (typeof billItems === 'undefined' || !billItems[idx]) return;
+    var it = billItems[idx];
+    var num = parseFloat(val);
+    if (isNaN(num) || num < 0) return;
+    if (field === 'rate') {
+      it.rate = num;
+    } else if (field === 'qty') {
+      var oldQty = Math.max(1, parseInt(it.qty, 10) || 1);
+      var newQty = Math.max(1, parseInt(num, 10) || 1);
+      var singleArea = (parseFloat(it.area) || 1) / oldQty;
+      it.qty = newQty;
+      it.area = Math.round(singleArea * newQty * 100) / 100;
+    }
+    it.price = Math.round((parseFloat(it.area) || 0) * (parseFloat(it.rate) || 0));
+    try { if (typeof refreshQueueText === 'function') refreshQueueText(); } catch (e) {}
+    try { if (typeof updateLiveDue === 'function') updateLiveDue(); } catch (e) {}
+    window.renderEditableBillRows();
+    persistActiveExtrasToProject();
+  };
+
+  window.deleteEditableBillRow = function (idx) {
+    if (typeof billItems === 'undefined' || !billItems[idx]) return;
+    billItems.splice(idx, 1);
+    try { if (typeof refreshQueueText === 'function') refreshQueueText(); } catch (e) {}
+    try { if (typeof updateLiveDue === 'function') updateLiveDue(); } catch (e) {}
+    window.renderEditableBillRows();
+    persistActiveExtrasToProject();
+  };
+
+  window.openActiveProjectBill = function () {
+    persistActiveExtrasToProject();
+    if (typeof openScreen === 'function') openScreen('quotation', 'QUOTATION & BILLING');
+    setTimeout(function () {
+      window.syncActiveProjectToBill(true);
+      window.applyProjectV142I18n();
+    }, 60);
+  };
+
+  window.openSavedProjectBill = function (projId) {
+    if (projId && projId !== getActiveId() && typeof window.switchToSavedProject === 'function') {
+      window.switchToSavedProject(projId);
+    } else if (typeof window.closeSavedProjectsModal === 'function') {
+      window.closeSavedProjectsModal();
+    }
+    window.openActiveProjectBill();
+  };
+
+  window.cycleProjectStatus = function (projId) {
+    var list = loadProjects();
+    var p = list.find(function (x) { return x.id === projId; });
+    if (!p) return;
+    var cur = p.status || 'Measurement';
+    var nextIdx = (STATUS_CYCLE.indexOf(cur) + 1) % STATUS_CYCLE.length;
+    p.status = STATUS_CYCLE[nextIdx];
+    saveProjects(list);
+    window.renderEnhancedSavedProjectsList();
+  };
+
+  window.shareProjectWhatsApp = function (projId) {
+    var list = loadProjects();
+    var p = list.find(function (x) { return x.id === projId; });
+    if (!p) return;
+    var sum = p.summary || { total: 0, adv: 0, due: 0, itemCount: 0 };
+    var digits = String(p.phone || '').replace(/\D/g, '');
+    if (digits.length === 10) digits = '91' + digits;
+    var msg = '*PROJECT SUMMARY — SMART WORKER PRO*\n' +
+      'Customer: ' + p.name + (p.site ? (' (' + p.site + ')') : '') + '\n' +
+      'Status: ' + (p.status || 'Measurement') + '\n' +
+      (sum.total > 0 ? ('Total Bill: Rs. ' + sum.total.toLocaleString('en-IN') + '\nAdvance Paid: Rs. ' + sum.adv.toLocaleString('en-IN') + '\nBalance Due: Rs. ' + sum.due.toLocaleString('en-IN') + '\n') : '') +
+      'Thank you!';
+    var url = digits ? ('https://wa.me/' + digits + '?text=' + encodeURIComponent(msg)) : ('https://wa.me/?text=' + encodeURIComponent(msg));
+    window.open(url, '_blank');
+  };
+
+  window.renderEnhancedSavedProjectsList = function () {
+    var box = document.getElementById('sw_saved_projects_list');
+    if (!box) return;
+    persistActiveExtrasToProject();
+    var list = loadProjects();
+    var actId = getActiveId();
+
+    if (!list.length) {
+      box.innerHTML = '<div style="text-align:center; padding:18px 10px; color:#64748b; font-size:0.78rem; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:10px;">No saved projects yet.</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function (p) {
+      var isAct = (p.id === actId);
+      var st = p.status || 'Measurement';
+      var stStyle = STATUS_STYLES[st] || STATUS_STYLES.Measurement;
+      var sum = p.summary || { total: 0, adv: 0, due: 0, itemCount: 0 };
+      var meta = [p.site, p.phone, p.updatedAt || p.createdAt].filter(Boolean).join(' • ');
+
+      return '<div style="background:' + (isAct ? '#f0fdfa' : '#f8fafc') + '; border:1.5px solid ' + (isAct ? '#0f766e' : '#cbd5e1') + '; border-radius:12px; padding:10px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">' +
+          '<span style="font-size:0.86rem; font-weight:800; color:#0f172a;">' + String(p.name || '').replace(/</g, '&lt;') + '</span>' +
+          '<div style="display:flex; gap:4px; align-items:center;">' +
+            '<button type="button" onclick="cycleProjectStatus(\'' + p.id + '\')" style="background:' + stStyle.bg + '; color:' + stStyle.col + '; border:1px solid ' + stStyle.col + '; border-radius:99px; padding:2px 8px; font-size:0.62rem; font-weight:800; cursor:pointer;">' + t142('st_' + st) + ' ↻</button>' +
+            (isAct ? '<span style="font-size:0.6rem; font-weight:800; background:#0f766e; color:#fff; padding:2px 7px; border-radius:99px;">ACTIVE</span>' : '') +
+          '</div>' +
+        '</div>' +
+        (meta ? '<div style="font-size:0.68rem; color:#475569; margin-bottom:6px;">' + meta.replace(/</g, '&lt;') + '</div>' : '') +
+        '<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:5px; text-align:center; margin-bottom:8px;">' +
+          '<div><div style="font-size:0.58rem; color:#64748b; font-weight:700;">' + t142('lbl_total') + '</div><div style="font-size:0.74rem; font-weight:800; color:#0f172a;">₹' + (sum.total || 0).toLocaleString('en-IN') + '</div></div>' +
+          '<div><div style="font-size:0.58rem; color:#15803d; font-weight:700;">' + t142('lbl_adv') + '</div><div style="font-size:0.74rem; font-weight:800; color:#15803d;">₹' + (sum.adv || 0).toLocaleString('en-IN') + '</div></div>' +
+          '<div><div style="font-size:0.58rem; color:#b91c1c; font-weight:700;">' + t142('lbl_due') + '</div><div style="font-size:0.74rem; font-weight:800; color:#b91c1c;">₹' + (sum.due || 0).toLocaleString('en-IN') + '</div></div>' +
+        '</div>' +
+        '<div style="display:flex; justify-content:flex-end; gap:5px; flex-wrap:wrap;">' +
+          (!isAct ? '<button type="button" onclick="switchToSavedProject(\'' + p.id + '\')" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:6px 10px; font-size:0.7rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-folder-open"></i> Open</button>' : '') +
+          '<button type="button" onclick="openSavedProjectBill(\'' + p.id + '\')" style="background:#7c3aed; color:#fff; border:none; border-radius:7px; padding:6px 10px; font-size:0.7rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-file-invoice-dollar"></i> ' + t142('btn_bill') + '</button>' +
+          '<button type="button" onclick="shareProjectWhatsApp(\'' + p.id + '\')" style="background:#16a34a; color:#fff; border:none; border-radius:7px; padding:6px 9px; font-size:0.7rem; font-weight:800; cursor:pointer;"><i class="fa-brands fa-whatsapp"></i></button>' +
+          '<button type="button" onclick="deleteSavedProject(\'' + p.id + '\')" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:7px; padding:6px 9px; font-size:0.7rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-trash"></i></button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  };
+
+  window.applyProjectV142I18n = function () {
+    if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
+    try {
+      document.querySelectorAll('[data-np-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-np-i18n');
+        if (!k) return;
+        var l = getLang();
+        if (NP_V142_I18N[l] && NP_V142_I18N[l][k]) {
+          var next = NP_V142_I18N[l][k];
+          if (el.textContent !== next) el.textContent = next;
+        }
+      });
+    } finally {
+      if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false;
+    }
+  };
+
+  // Wrap v141 functions cleanly via IIFE (zero hoisting conflict!)
+  var _origConfirmNew = window.confirmStartNewProject;
+  if (typeof _origConfirmNew === 'function') {
+    window.confirmStartNewProject = function () {
+      persistActiveExtrasToProject();
+      var res = _origConfirmNew.apply(this, arguments);
+      // Clear Bill & Site Khata for the brand new project, and prefill customer details
+      var act = typeof window.getActiveProjectRecord === 'function' ? window.getActiveProjectRecord() : null;
+      restoreBillAndKhataExtras(null, act);
+      persistActiveExtrasToProject();
+      return res;
+    };
+  }
+
+  var _origSwitch = window.switchToSavedProject;
+  if (typeof _origSwitch === 'function') {
+    window.switchToSavedProject = function (projId) {
+      persistActiveExtrasToProject();
+      var res = _origSwitch.apply(this, arguments);
+      var list = loadProjects();
+      var target = list.find(function (p) { return p.id === projId; });
+      restoreBillAndKhataExtras(target ? target.billExtras : null, target);
+      return res;
+    };
+  }
+
+  var _origOpenList = window.openSavedProjectsModal;
+  if (typeof _origOpenList === 'function') {
+    window.openSavedProjectsModal = function () {
+      persistActiveExtrasToProject();
+      var res = _origOpenList.apply(this, arguments);
+      window.renderEnhancedSavedProjectsList();
+      return res;
+    };
+  }
+
+  var _origDelProj = window.deleteSavedProject;
+  if (typeof _origDelProj === 'function') {
+    window.deleteSavedProject = function (projId) {
+      var res = _origDelProj.apply(this, arguments);
+      window.renderEnhancedSavedProjectsList();
+      return res;
+    };
+  }
+
+  var _origOpenScreen = window.openScreen;
+  if (typeof _origOpenScreen === 'function') {
+    window.openScreen = function (screenName, title) {
+      var res = _origOpenScreen.apply(this, arguments);
+      if (screenName === 'quotation') {
+        try {
+          var act = typeof window.getActiveProjectRecord === 'function' ? window.getActiveProjectRecord() : null;
+          var qLbl = document.getElementById('sw_q_active_proj_label');
+          if (qLbl && act) qLbl.textContent = act.name + (act.site ? (' • ' + act.site) : '');
+          window.renderEditableBillRows();
+          window.applyProjectV142I18n();
+        } catch (e) {}
+      }
+      return res;
+    };
+  }
+
+  var _origApplyLang = window.applyLanguageTranslations;
+  if (typeof _origApplyLang === 'function') {
+    window.applyLanguageTranslations = function (lang) {
+      var res = _origApplyLang.apply(this, arguments);
+      window.applyProjectV142I18n();
+      return res;
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    window.applyProjectV142I18n();
+    // Auto-persist bill changes whenever user edits advance/discount/gst/extra charge
+    BILL_INPUT_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', persistActiveExtrasToProject);
+    });
   });
 })();
