@@ -52,7 +52,7 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v140') caches.delete(k);
+            if (k !== 'smart-worker-pro-v141') caches.delete(k);
           });
         });
       }
@@ -848,6 +848,28 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
      <button type="button" id="homeLangEn" onclick="changeLanguage('en')" style="border:none; border-radius:99px; padding:4px 10px; font-size:0.7rem; font-weight:800; cursor:pointer; background:#0284c7; color:#fff;">EN</button>
      <button type="button" id="homeLangBn" onclick="changeLanguage('bn')" style="border:none; border-radius:99px; padding:4px 10px; font-size:0.7rem; font-weight:800; cursor:pointer; background:transparent; color:#334155;">বাংলা</button>
      <button type="button" id="homeLangHi" onclick="changeLanguage('hi')" style="border:none; border-radius:99px; padding:4px 10px; font-size:0.7rem; font-weight:800; cursor:pointer; background:transparent; color:#334155;">हिन्दी</button>
+   </div>
+ </div>
+
+ <!-- Active Project & New Project Bar (v141) -->
+ <div style="padding: 10px 16px 0 16px;">
+   <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:13px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 2px 6px rgba(15,23,42,0.05);">
+     <div style="min-width:0; flex:1;">
+       <div style="font-size:0.62rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.3px;" data-np-i18n="active_proj_lbl">ACTIVE PROJECT</div>
+       <div id="sw_active_proj_name" style="font-size:0.84rem; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Current Project</div>
+       <div id="sw_active_proj_site" style="font-size:0.66rem; font-weight:600; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none;"></div>
+     </div>
+     <div style="display:flex; gap:6px; flex-shrink:0;">
+       <button type="button" onclick="openSavedProjectsModal()" style="background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; border-radius:9px; padding:7px 9px; font-size:0.71rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px;">
+         <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i>
+         <span data-np-i18n="btn_projects">Projects</span>
+         <span id="sw_saved_proj_count" style="background:#0284c7; color:#fff; border-radius:99px; padding:1px 5px; font-size:0.62rem; font-weight:800;">0</span>
+       </button>
+       <button type="button" onclick="openNewProjectModal()" style="background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; border:none; border-radius:9px; padding:7px 10px; font-size:0.71rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px; box-shadow:0 2px 6px rgba(15,118,110,0.28);">
+         <i class="fa-solid fa-plus"></i>
+         <span data-np-i18n="btn_new_proj">New Project</span>
+       </button>
+     </div>
    </div>
  </div>
 
@@ -5745,7 +5767,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=140"></script>
+  <script src="app.js?v=141"></script>
 <!-- Instant PWA & Offline Service Worker Registration -->
 <script>
   if ('serviceWorker' in navigator) {
@@ -5845,6 +5867,56 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
     </div>
   </div>
+
+
+<!-- v141: NEW PROJECT MODAL -->
+<div id="swNewProjectModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99998; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#ffffff; border-radius:16px; width:100%; max-width:400px; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.35);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="font-size:0.94rem; font-weight:800; color:#0f172a;">
+        <i class="fa-solid fa-folder-plus" style="color:#0f766e;"></i>
+        <span data-np-i18n="modal_new_title">Start New Project</span>
+      </div>
+      <button type="button" onclick="closeNewProjectModal()" style="background:#f1f5f9; border:none; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer; color:#334155;">✕</button>
+    </div>
+    <div style="font-size:0.72rem; color:#475569; background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; padding:7px 9px; margin-bottom:10px;" data-np-i18n="modal_new_hint">
+      Your current work will be auto-saved in Projects. Calculators will start fresh at 0. Profile, Rates, Khata &amp; Stock remain safe.
+    </div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <label style="font-size:0.76rem; font-weight:800; color:#0f172a;" data-np-i18n="lbl_proj_name">Project / Customer Name *</label>
+      <input type="text" id="sw_np_name" placeholder="e.g. Mr. Sharma 2nd Floor" style="width:100%; box-sizing:border-box; padding:9px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.84rem; font-weight:700;">
+    </div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <label style="font-size:0.76rem; font-weight:800; color:#334155;" data-np-i18n="lbl_proj_site">Site / Location (Optional)</label>
+      <input type="text" id="sw_np_site" placeholder="e.g. Amta, Howrah" style="width:100%; box-sizing:border-box; padding:9px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.82rem; font-weight:600;">
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label style="font-size:0.76rem; font-weight:800; color:#334155;" data-np-i18n="lbl_proj_phone">Phone Number (Optional)</label>
+      <input type="tel" id="sw_np_phone" placeholder="e.g. 9876543210" style="width:100%; box-sizing:border-box; padding:9px 10px; border:1.5px solid #cbd5e1; border-radius:9px; font-size:0.82rem; font-weight:600;">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:8px;">
+      <button type="button" onclick="closeNewProjectModal()" style="background:#e2e8f0; color:#334155; border:none; border-radius:10px; padding:10px; font-size:0.8rem; font-weight:800; cursor:pointer;" data-np-i18n="btn_cancel">Cancel</button>
+      <button type="button" onclick="confirmStartNewProject()" style="background:#0f766e; color:#fff; border:none; border-radius:10px; padding:10px; font-size:0.8rem; font-weight:800; cursor:pointer;" data-np-i18n="btn_start_proj">Start New Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- v141: SAVED PROJECTS SWITCHER MODAL -->
+<div id="swSavedProjectsModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99998; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#ffffff; border-radius:16px; width:100%; max-width:420px; max-height:82vh; display:flex; flex-direction:column; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.35);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="font-size:0.94rem; font-weight:800; color:#0f172a;">
+        <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i>
+        <span data-np-i18n="modal_list_title">Saved Projects</span>
+      </div>
+      <button type="button" onclick="closeSavedProjectsModal()" style="background:#f1f5f9; border:none; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer; color:#334155;">✕</button>
+    </div>
+    <div id="sw_saved_projects_list" style="overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
+    <button type="button" onclick="closeSavedProjectsModal(); openNewProjectModal();" style="background:#0f766e; color:#fff; border:none; border-radius:10px; padding:10px; font-size:0.8rem; font-weight:800; cursor:pointer; width:100%;">
+      <i class="fa-solid fa-plus"></i> <span data-np-i18n="btn_new_proj">New Project</span>
+    </button>
+  </div>
+</div>
 
 </body>
 </html>

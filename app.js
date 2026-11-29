@@ -13494,7 +13494,7 @@ function acceptAndClosePrivacyLegalModal() {
     if ('caches' in window) {
         caches.keys().then(keys => {
             keys.forEach(k => {
-                if (k !== 'smart-worker-pro-v140') caches.delete(k);
+                if (k !== 'smart-worker-pro-v141') caches.delete(k);
     try { renderDoorRowBuilder(); renderPtCadDesigner(); renderCasementSectionDesigner(); } catch(e){}
             });
         }).catch(() => {});
@@ -20826,5 +20826,475 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
   window.addEventListener('load', function () {
     ensureJsPdfLoaded();
     wrapPdfExporters();
+  });
+})();
+
+
+
+// ==================== v141: "+ NEW PROJECT" & SAVED PROJECTS SWITCHER (ZERO FORMULA CHANGES) ====================
+(function () {
+  var PROJ_STORAGE_KEY = 'sw_saved_projects_v1';
+  var ACTIVE_PROJ_KEY = 'sw_active_project_id_v1';
+
+  var NP_I18N = {
+    en: {
+      active_proj_lbl: 'ACTIVE PROJECT',
+      default_proj: 'Current Project',
+      btn_projects: 'Projects',
+      btn_new_proj: 'New Project',
+      modal_new_title: 'Start New Project',
+      modal_new_hint: 'Your current work will be auto-saved in Projects. Calculators will start fresh at 0. Profile, Rates, Khata & Stock remain safe.',
+      lbl_proj_name: 'Project / Customer Name *',
+      lbl_proj_site: 'Site / Location (Optional)',
+      lbl_proj_phone: 'Phone Number (Optional)',
+      btn_cancel: 'Cancel',
+      btn_start_proj: 'Start New Project',
+      modal_list_title: 'Saved Projects',
+      ph_name: 'e.g. Mr. Sharma 2nd Floor',
+      ph_site: 'e.g. Amta, Howrah',
+      ph_phone: 'e.g. 9876543210',
+      badge_active: 'ACTIVE',
+      btn_open: 'Open',
+      btn_delete: 'Delete',
+      empty_list: 'No saved projects yet. Tap "+ New Project" to create your first project.',
+      err_name_req: 'Please enter a Project / Customer Name.',
+      confirm_del: 'Delete this saved project?',
+      toast_started: 'New project started:',
+      toast_switched: 'Switched to project:'
+    },
+    bn: {
+      active_proj_lbl: 'চলতি প্রজেক্ট',
+      default_proj: 'বর্তমান প্রজেক্ট',
+      btn_projects: 'প্রজেক্ট',
+      btn_new_proj: 'নতুন প্রজেক্ট',
+      modal_new_title: 'নতুন প্রজেক্ট শুরু করুন',
+      modal_new_hint: 'আপনার আগের কাজ অটোমেটিক প্রজেক্ট লিস্টে সেভ থাকবে। ক্যালকুলেটর 0 থেকে ফ্রেশ শুরু হবে। প্রোফাইল, রেট, খাতা ও স্টক নিরাপদ থাকবে।',
+      lbl_proj_name: 'প্রজেক্ট / কাস্টমারের নাম *',
+      lbl_proj_site: 'সাইট / ঠিকানা (ঐচ্ছিক)',
+      lbl_proj_phone: 'ফোন নম্বর (ঐচ্ছিক)',
+      btn_cancel: 'বাতিল',
+      btn_start_proj: 'নতুন প্রজেক্ট শুরু করুন',
+      modal_list_title: 'সেভ করা প্রজেক্টসমূহ',
+      ph_name: 'যেমন: শর্মা বাবু 2nd ফ্লোর',
+      ph_site: 'যেমন: আমতা, হাওড়া',
+      ph_phone: 'যেমন: 9876543210',
+      badge_active: 'চলছে',
+      btn_open: 'খুলুন',
+      btn_delete: 'মুছুন',
+      empty_list: 'এখনো কোনো প্রজেক্ট সেভ নেই। "+ নতুন প্রজেক্ট" চেপে প্রথম প্রজেক্ট শুরু করুন।',
+      err_name_req: 'অনুগ্রহ করে প্রজেক্ট বা কাস্টমারের নাম লিখুন।',
+      confirm_del: 'এই সেভ করা প্রজেক্টটি মুছে ফেলবেন?',
+      toast_started: 'নতুন প্রজেক্ট শুরু হয়েছে:',
+      toast_switched: 'প্রজেক্ট লোড হয়েছে:'
+    },
+    hi: {
+      active_proj_lbl: 'सक्रिय प्रोजेक्ट',
+      default_proj: 'वर्तमान प्रोजेक्ट',
+      btn_projects: 'प्रोजेक्ट्स',
+      btn_new_proj: 'नया प्रोजेक्ट',
+      modal_new_title: 'नया प्रोजेक्ट शुरू करें',
+      modal_new_hint: 'आपका पिछला काम प्रोजेक्ट लिस्ट में ऑटो-सेव रहेगा। कैलकुलेटर 0 से शुरू होंगे। प्रोफाइल, रेट्स, खाता और स्टॉक सुरक्षित रहेंगे।',
+      lbl_proj_name: 'प्रोजेक्ट / कस्टमर का नाम *',
+      lbl_proj_site: 'साइट / लोकेशन (वैकल्पिक)',
+      lbl_proj_phone: 'फोन नंबर (वैकल्पिक)',
+      btn_cancel: 'रद्द करें',
+      btn_start_proj: 'नया प्रोजेक्ट शुरू करें',
+      modal_list_title: 'सेव किए गए प्रोजेक्ट्स',
+      ph_name: 'जैसे: शर्मा जी 2nd फ्लोर',
+      ph_site: 'जैसे: हावड़ा, कोलकाता',
+      ph_phone: 'जैसे: 9876543210',
+      badge_active: 'सक्रिय',
+      btn_open: 'खोलें',
+      btn_delete: 'हटाएँ',
+      empty_list: 'अभी कोई प्रोजेक्ट सेव नहीं है। "+ नया प्रोजेक्ट" दबाकर शुरू करें।',
+      err_name_req: 'कृपया प्रोजेक्ट या कस्टमर का नाम लिखें।',
+      confirm_del: 'क्या आप इस सेव प्रोजेक्ट को हटाना चाहते हैं?',
+      toast_started: 'नया प्रोजेक्ट शुरू हुआ:',
+      toast_switched: 'प्रोजेक्ट लोड हुआ:'
+    }
+  };
+
+  function getLang() {
+    try {
+      var l = localStorage.getItem('sw_lang');
+      return (l === 'bn' || l === 'hi' || l === 'en') ? l : 'en';
+    } catch (e) { return 'en'; }
+  }
+
+  function tNp(key) {
+    var l = getLang();
+    return (NP_I18N[l] && NP_I18N[l][key]) || NP_I18N.en[key] || key;
+  }
+
+  var OUT_DOM_IDS = [
+    'dm_alu_out', 'dm_mat_out', 'sl_out', 'sl_mat_out', 'cc_out', 'cc_mat_out',
+    'dr_out', 'dr_mat_out', 'pt_out', 'pt_mat_out', 'uc_out', 'uc_mat_out',
+    'us_out', 'us_mat_out', 'ud_out', 'ud_mat_out', 'bc_out', 'gc_out'
+  ];
+
+  function safeClone(val) {
+    try { return JSON.parse(JSON.stringify(val)); } catch (e) { return null; }
+  }
+
+  function loadSavedProjects() {
+    try {
+      var raw = localStorage.getItem(PROJ_STORAGE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveProjectsList(list) {
+    try { localStorage.setItem(PROJ_STORAGE_KEY, JSON.stringify(list || [])); } catch (e) {}
+  }
+
+  function getActiveProjectId() {
+    try { return localStorage.getItem(ACTIVE_PROJ_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function setActiveProjectId(id) {
+    try { localStorage.setItem(ACTIVE_PROJ_KEY, String(id || '')); } catch (e) {}
+  }
+
+  window.getActiveProjectRecord = function () {
+    var list = loadSavedProjects();
+    var actId = getActiveProjectId();
+    return list.find(function (p) { return p.id === actId; }) || null;
+  };
+
+  function captureCurrentWorkspaceSnapshot() {
+    var domOutputs = {};
+    OUT_DOM_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) domOutputs[id] = el.textContent || '';
+    });
+
+    var globals = {};
+    var gNames = [
+      'dm_buckets', 'dm_glass_dict', 'sl_buckets', 'sl_glass_dict',
+      'cc_buckets', 'cc_glass_dict', 'dr_buckets', 'dr_glass_dict',
+      'pt_buckets', 'pt_glass_dict', 'uc_buckets', 'uc_glass_dict',
+      'us_buckets', 'us_glass_dict', 'ud_buckets', 'ud_glass_dict',
+      'bc_items_list', 'gc_items_list', 'bc_last_plan_summary'
+    ];
+    gNames.forEach(function (name) {
+      if (typeof window[name] !== 'undefined') {
+        globals[name] = safeClone(window[name]);
+      }
+    });
+
+    var phaseState = null;
+    try {
+      var rawPh = localStorage.getItem('sw_bc_phase_orders_v1');
+      if (rawPh) phaseState = JSON.parse(rawPh);
+    } catch (e) {}
+
+    return { domOutputs: domOutputs, globals: globals, phaseState: phaseState };
+  }
+
+  function hasMeaningfulWork(snap) {
+    if (!snap) return false;
+    var dom = snap.domOutputs || {};
+    var keys = Object.keys(dom);
+    for (var i = 0; i < keys.length; i++) {
+      var txt = String(dom[keys[i]] || '').trim();
+      if (txt.length > 40 && !txt.includes('here') && !txt.startsWith('Cleared.')) return true;
+    }
+    if (snap.globals && Array.isArray(snap.globals.bc_items_list) && snap.globals.bc_items_list.length > 0) return true;
+    if (snap.globals && Array.isArray(snap.globals.gc_items_list) && snap.globals.gc_items_list.length > 0) return true;
+    return false;
+  }
+
+  function applyWorkspaceSnapshot(snap, projName) {
+    clearActiveCalculatorsOnly();
+    if (!snap) return;
+
+    if (snap.globals) {
+      Object.keys(snap.globals).forEach(function (name) {
+        if (snap.globals[name] !== null && typeof snap.globals[name] !== 'undefined') {
+          window[name] = safeClone(snap.globals[name]);
+        }
+      });
+    }
+
+    if (snap.domOutputs) {
+      Object.keys(snap.domOutputs).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = snap.domOutputs[id] || '';
+      });
+    }
+
+    if (snap.phaseState) {
+      try { localStorage.setItem('sw_bc_phase_orders_v1', JSON.stringify(snap.phaseState)); } catch (e) {}
+    } else if (projName) {
+      try {
+        localStorage.setItem('sw_bc_phase_orders_v1', JSON.stringify({
+          projectName: projName,
+          phases: [],
+          orderCode: (typeof generateNextPhaseCode === 'function') ? generateNextPhaseCode() : 'PO-101'
+        }));
+      } catch (e) {}
+    }
+
+    var phInp = document.getElementById('bc_phase_proj_name');
+    if (phInp && projName) phInp.value = projName;
+    try { if (typeof renderPhaseMaterialBox === 'function') renderPhaseMaterialBox(); } catch (e) {}
+    try { if (typeof recalculateBarCuttingPlan === 'function' && window.bc_items_list && window.bc_items_list.length) recalculateBarCuttingPlan(); } catch (e) {}
+    try { if (typeof recalculateGlassCuttingSheets === 'function' && window.gc_items_list && window.gc_items_list.length) recalculateGlassCuttingSheets(); } catch (e) {}
+  }
+
+  function clearActiveCalculatorsOnly() {
+    var clearFns = [
+      'clearDomal', 'clearSliding', 'clearCasement', 'clearDoor', 'clearPartition',
+      'clearUpvcCasement', 'clearUpvcSliding', 'clearUpvcDoor',
+      'clearBarCutting', 'clearGlassCutting'
+    ];
+    clearFns.forEach(function (fnName) {
+      try {
+        if (typeof window[fnName] === 'function') window[fnName]();
+      } catch (e) {}
+    });
+    // Reset Phase Order state cleanly without confirm popup
+    try {
+      var nextCode = (typeof generateNextPhaseCode === 'function') ? generateNextPhaseCode() : 'PO-101';
+      localStorage.setItem('sw_bc_phase_orders_v1', JSON.stringify({ projectName: '', phases: [], orderCode: nextCode }));
+      if (typeof renderPhaseMaterialBox === 'function') renderPhaseMaterialBox();
+    } catch (e) {}
+  }
+
+  function autoSaveCurrentProjectIfNeeded() {
+    var list = loadSavedProjects();
+    var actId = getActiveProjectId();
+    var snap = captureCurrentWorkspaceSnapshot();
+    var today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+    if (actId) {
+      var idx = list.findIndex(function (p) { return p.id === actId; });
+      if (idx !== -1) {
+        list[idx].snapshot = snap;
+        list[idx].updatedAt = today;
+        saveProjectsList(list);
+        return list;
+      }
+    }
+    if (hasMeaningfulWork(snap)) {
+      var autoId = 'PRJ_' + Date.now();
+      list.unshift({
+        id: autoId,
+        name: 'Previous Work (' + today + ')',
+        site: '',
+        phone: '',
+        createdAt: today,
+        updatedAt: today,
+        snapshot: snap
+      });
+      saveProjectsList(list);
+    }
+    return list;
+  }
+
+  window.applyNewProjectV141I18n = function () {
+    if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
+    try {
+      document.querySelectorAll('[data-np-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-np-i18n');
+        if (!k) return;
+        var next = tNp(k);
+        if (el.textContent !== next) el.textContent = next;
+      });
+      var nIn = document.getElementById('sw_np_name');
+      if (nIn && nIn.placeholder !== tNp('ph_name')) nIn.placeholder = tNp('ph_name');
+      var sIn = document.getElementById('sw_np_site');
+      if (sIn && sIn.placeholder !== tNp('ph_site')) sIn.placeholder = tNp('ph_site');
+      var pIn = document.getElementById('sw_np_phone');
+      if (pIn && pIn.placeholder !== tNp('ph_phone')) pIn.placeholder = tNp('ph_phone');
+    } finally {
+      if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false;
+    }
+  };
+
+  window.renderActiveProjectBar = function () {
+    if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
+    try {
+      var list = loadSavedProjects();
+      var act = window.getActiveProjectRecord();
+      var nameEl = document.getElementById('sw_active_proj_name');
+      var siteEl = document.getElementById('sw_active_proj_site');
+      var cntEl = document.getElementById('sw_saved_proj_count');
+
+      if (nameEl) {
+        var nextName = act ? act.name : tNp('default_proj');
+        if (nameEl.textContent !== nextName) nameEl.textContent = nextName;
+      }
+      if (siteEl) {
+        var subTxt = act ? [act.site, act.phone].filter(Boolean).join(' • ') : '';
+        if (subTxt) {
+          if (siteEl.textContent !== subTxt) siteEl.textContent = subTxt;
+          siteEl.style.display = 'block';
+        } else {
+          siteEl.style.display = 'none';
+        }
+      }
+      if (cntEl) {
+        var nextCnt = String(list.length);
+        if (cntEl.textContent !== nextCnt) cntEl.textContent = nextCnt;
+      }
+    } finally {
+      if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false;
+    }
+  };
+
+  window.openNewProjectModal = function () {
+    window.applyNewProjectV141I18n();
+    var m = document.getElementById('swNewProjectModal');
+    if (m) m.style.display = 'flex';
+    var n = document.getElementById('sw_np_name');
+    if (n) { n.value = ''; setTimeout(function () { try { n.focus(); } catch (e) {} }, 60); }
+    if (document.getElementById('sw_np_site')) document.getElementById('sw_np_site').value = '';
+    if (document.getElementById('sw_np_phone')) document.getElementById('sw_np_phone').value = '';
+  };
+
+  window.closeNewProjectModal = function () {
+    var m = document.getElementById('swNewProjectModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.confirmStartNewProject = function () {
+    var name = (document.getElementById('sw_np_name') ? document.getElementById('sw_np_name').value : '').trim();
+    var site = (document.getElementById('sw_np_site') ? document.getElementById('sw_np_site').value : '').trim();
+    var phone = (document.getElementById('sw_np_phone') ? document.getElementById('sw_np_phone').value : '').trim();
+    if (!name) {
+      alert(tNp('err_name_req'));
+      return;
+    }
+
+    // 1. Auto-save current active project before clearing
+    var list = autoSaveCurrentProjectIfNeeded();
+
+    // 2. Clear ONLY active calculators (never Profile, Rates, Stock, Khata, License)
+    clearActiveCalculatorsOnly();
+
+    // 3. Create & activate new project
+    var today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    var newProj = {
+      id: 'PRJ_' + Date.now(),
+      name: name,
+      site: site,
+      phone: phone,
+      createdAt: today,
+      updatedAt: today,
+      snapshot: null
+    };
+    list.unshift(newProj);
+    saveProjectsList(list);
+    setActiveProjectId(newProj.id);
+
+    // 4. Sync Phase Order project name
+    try {
+      var phSt = JSON.parse(localStorage.getItem('sw_bc_phase_orders_v1') || '{}');
+      phSt.projectName = name;
+      localStorage.setItem('sw_bc_phase_orders_v1', JSON.stringify(phSt));
+      var phInp = document.getElementById('bc_phase_proj_name');
+      if (phInp) phInp.value = name;
+    } catch (e) {}
+
+    window.closeNewProjectModal();
+    window.renderActiveProjectBar();
+  };
+
+  window.openSavedProjectsModal = function () {
+    // Save latest state of active project before displaying list
+    autoSaveCurrentProjectIfNeeded();
+    window.applyNewProjectV141I18n();
+    renderSavedProjectsList();
+    var m = document.getElementById('swSavedProjectsModal');
+    if (m) m.style.display = 'flex';
+  };
+
+  window.closeSavedProjectsModal = function () {
+    var m = document.getElementById('swSavedProjectsModal');
+    if (m) m.style.display = 'none';
+  };
+
+  function renderSavedProjectsList() {
+    var box = document.getElementById('sw_saved_projects_list');
+    if (!box) return;
+    var list = loadSavedProjects();
+    var actId = getActiveProjectId();
+
+    if (!list.length) {
+      box.innerHTML = '<div style="text-align:center; padding:18px 10px; color:#64748b; font-size:0.78rem; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:10px;">' + tNp('empty_list') + '</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(function (p) {
+      var isAct = (p.id === actId);
+      var meta = [p.site, p.phone, p.updatedAt || p.createdAt].filter(Boolean).join(' • ');
+      return '<div style="background:' + (isAct ? '#f0fdfa' : '#f8fafc') + '; border:1.5px solid ' + (isAct ? '#0f766e' : '#cbd5e1') + '; border-radius:11px; padding:9px 10px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">' +
+          '<span style="font-size:0.84rem; font-weight:800; color:#0f172a;">' + p.name.replace(/</g, '&lt;') + '</span>' +
+          (isAct ? '<span style="font-size:0.62rem; font-weight:800; background:#0f766e; color:#fff; padding:2px 7px; border-radius:99px;">' + tNp('badge_active') + '</span>' : '') +
+        '</div>' +
+        (meta ? '<div style="font-size:0.69rem; color:#475569; margin-bottom:7px;">' + meta.replace(/</g, '&lt;') + '</div>' : '<div style="height:4px;"></div>') +
+        '<div style="display:flex; justify-content:flex-end; gap:6px;">' +
+          (!isAct ? '<button type="button" onclick="switchToSavedProject(\'' + p.id + '\')" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:5px 12px; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-folder-open"></i> ' + tNp('btn_open') + '</button>' : '') +
+          '<button type="button" onclick="deleteSavedProject(\'' + p.id + '\')" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:7px; padding:5px 10px; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-trash"></i> ' + tNp('btn_delete') + '</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  window.switchToSavedProject = function (projId) {
+    autoSaveCurrentProjectIfNeeded();
+    var list = loadSavedProjects();
+    var target = list.find(function (p) { return p.id === projId; });
+    if (!target) return;
+    setActiveProjectId(target.id);
+    applyWorkspaceSnapshot(target.snapshot, target.name);
+    window.closeSavedProjectsModal();
+    window.renderActiveProjectBar();
+  };
+
+  window.deleteSavedProject = function (projId) {
+    if (!confirm(tNp('confirm_del'))) return;
+    var list = loadSavedProjects().filter(function (p) { return p.id !== projId; });
+    saveProjectsList(list);
+    if (getActiveProjectId() === projId) {
+      setActiveProjectId(list.length ? list[0].id : '');
+    }
+    renderSavedProjectsList();
+    window.renderActiveProjectBar();
+  };
+
+  // Auto-inject active English-safe Project Name into PDF headers without modifying existing PDF layouts!
+  var _origDrawHeader = window.drawDocHeaderWithLogo;
+  if (typeof _origDrawHeader === 'function') {
+    window.drawDocHeaderWithLogo = function (doc, title, subtitle, themeColor) {
+      var act = window.getActiveProjectRecord();
+      if (act && act.name) {
+        var safeProj = (typeof toEnglishPdfSafe === 'function') ? toEnglishPdfSafe(act.name) : act.name;
+        var safeSite = act.site ? ((typeof toEnglishPdfSafe === 'function') ? toEnglishPdfSafe(act.site) : act.site) : '';
+        var tag = 'Project: ' + safeProj + (safeSite ? (' (' + safeSite + ')') : '');
+        if (!subtitle) subtitle = tag;
+        else if (String(subtitle).indexOf('Project:') === -1) subtitle = tag + '  |  ' + subtitle;
+      }
+      return _origDrawHeader.call(this, doc, title, subtitle, themeColor);
+    };
+  }
+
+  // Hook language switching safely under _swI18nApplying guard
+  var _origApplyLang = window.applyLanguageTranslations;
+  if (typeof _origApplyLang === 'function') {
+    window.applyLanguageTranslations = function (lang) {
+      var res = _origApplyLang.apply(this, arguments);
+      window.applyNewProjectV141I18n();
+      window.renderActiveProjectBar();
+      return res;
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    window.applyNewProjectV141I18n();
+    window.renderActiveProjectBar();
   });
 })();
