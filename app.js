@@ -13468,7 +13468,7 @@ function acceptAndClosePrivacyLegalModal() {
     if ('caches' in window) {
         caches.keys().then(keys => {
             keys.forEach(k => {
-                if (k !== 'smart-worker-pro-v144') caches.delete(k);
+                if (k !== 'smart-worker-pro-v145') caches.delete(k);
     try { renderDoorRowBuilder(); renderPtCadDesigner(); renderCasementSectionDesigner(); } catch(e){}
             });
         }).catch(() => {});
@@ -14250,7 +14250,9 @@ function exportBcPhasePdf(phaseIdx) {
   doc.setFontSize(10.5);
   doc.setFont(undefined, 'bold');
   var pCode = (st && st.orderCode) ? st.orderCode : "PO-101";
-  doc.text("Order Code: " + pCode + "   |   Project: " + safeTxt(projName), 14, 36);
+  var _actP = (typeof window.getActiveProjectRecord === "function") ? window.getActiveProjectRecord() : null;
+  var _partyStr = (_actP && _actP.name) ? ("Party: " + safeTxt(_actP.name) + (_actP.site ? (" | Site: " + safeTxt(_actP.site)) : "")) : ("Project: " + safeTxt(projName));
+  doc.text("Order Code: " + pCode + "   |   " + _partyStr, 14, 36);
 
   doc.autoTable({
     startY: 41,
@@ -20333,7 +20335,9 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(148, 163, 184);
-    doc.text('GLASS FABRICATOR CUTTING SLIP  |  SMART WORKER PRO', 14, 21);
+    var _actFabP = (typeof window.getActiveProjectRecord === 'function') ? window.getActiveProjectRecord() : null;
+    var _fabParty = (_actFabP && _actFabP.name) ? ('Party: ' + _actFabP.name + (_actFabP.site ? (' | Site: ' + _actFabP.site) : '')) : 'SMART WORKER PRO';
+    doc.text('GLASS FABRICATOR CUTTING SLIP  |  ' + _fabParty, 14, 21);
     if (phone) doc.text('Contact: ' + phone + '   |   Date: ' + (item.date || ''), 14, 27);
     else doc.text('Date: ' + (item.date || ''), 14, 27);
 
@@ -22581,5 +22585,275 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
   document.addEventListener('DOMContentLoaded', function () {
     window.setBillingDocMode('quotation');
     window.applyBillingV143I18n();
+  });
+})();
+
+
+
+// ==================== v145: INSTANT AUTO-SAVE/RESTORE + FIREBASE PROJECTS BACKUP + PARTY-SAFE PDF HEADERS ====================
+(function () {
+  var LIVE_SNAP_KEY = 'sw_live_session_snapshot_v1';
+  var PROJ_KEY = 'sw_saved_projects_v1';
+  var ACT_KEY = 'sw_active_project_id_v1';
+
+  var OUT_IDS = [
+    'dm_alu_out', 'dm_mat_out', 'sl_out', 'sl_mat_out', 'cc_out', 'cc_mat_out',
+    'dr_out', 'dr_mat_out', 'pt_out', 'pt_mat_out', 'uc_out', 'uc_mat_out',
+    'us_out', 'us_mat_out', 'ud_out', 'ud_mat_out', 'bc_out', 'gc_out'
+  ];
+
+  var GLOBAL_STATE_NAMES = [
+    'dm_buckets', 'dm_glass_dict', 'sl_buckets', 'sl_glass_dict',
+    'cc_buckets', 'cc_glass_dict', 'dr_buckets', 'dr_glass_dict',
+    'pt_buckets', 'pt_glass_dict', 'uc_buckets', 'uc_glass_dict',
+    'us_buckets', 'us_glass_dict', 'ud_buckets', 'ud_glass_dict',
+    'bc_items_list', 'gc_items_list', 'bc_last_plan_summary', 'billItems'
+  ];
+
+  function safeClone(v) {
+    try { return JSON.parse(JSON.stringify(v)); } catch (e) { return null; }
+  }
+
+  function buildFullLiveSnapshot() {
+    var domOutputs = {};
+    OUT_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) domOutputs[id] = el.textContent || '';
+    });
+    var globals = {};
+    GLOBAL_STATE_NAMES.forEach(function (name) {
+      if (typeof window[name] !== 'undefined') {
+        globals[name] = safeClone(window[name]);
+      }
+    });
+    return {
+      ts: Date.now(),
+      activeProjectId: localStorage.getItem(ACT_KEY) || '',
+      domOutputs: domOutputs,
+      globals: globals
+    };
+  }
+
+  function isSnapshotNonEmpty(snap) {
+    if (!snap || !snap.globals) return false;
+    if (Array.isArray(snap.globals.bc_items_list) && snap.globals.bc_items_list.length > 0) return true;
+    if (Array.isArray(snap.globals.gc_items_list) && snap.globals.gc_items_list.length > 0) return true;
+    if (Array.isArray(snap.globals.billItems) && snap.globals.billItems.length > 0) return true;
+    var bucketKeys = ['dm_buckets', 'sl_buckets', 'cc_buckets', 'dr_buckets', 'pt_buckets', 'uc_buckets', 'us_buckets', 'ud_buckets'];
+    for (var i = 0; i < bucketKeys.length; i++) {
+      var b = snap.globals[bucketKeys[i]];
+      if (b && typeof b === 'object') {
+        var ks = Object.keys(b);
+        for (var j = 0; j < ks.length; j++) {
+          if (Array.isArray(b[ks[j]]) && b[ks[j]].length > 0) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  var _saveTimer = null;
+  window.persistLiveSessionNow = function () {
+    try {
+      var snap = buildFullLiveSnapshot();
+      localStorage.setItem(LIVE_SNAP_KEY, JSON.stringify(snap));
+      // Also mirror into active saved project record if one is active
+      var actId = localStorage.getItem(ACT_KEY) || '';
+      if (actId) {
+        var raw = localStorage.getItem(PROJ_KEY);
+        var list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list)) {
+          var idx = list.findIndex(function (p) { return p.id === actId; });
+          if (idx !== -1) {
+            list[idx].snapshot = list[idx].snapshot || {};
+            list[idx].snapshot.domOutputs = snap.domOutputs;
+            list[idx].snapshot.globals = snap.globals;
+            localStorage.setItem(PROJ_KEY, JSON.stringify(list));
+          }
+        }
+      }
+    } catch (e) {}
+  };
+
+  function scheduleLiveSave() {
+    if (_saveTimer) clearTimeout(_saveTimer);
+    _saveTimer = setTimeout(window.persistLiveSessionNow, 250);
+  }
+
+  window.restoreLiveSessionIfAvailable = function (forceBarRefresh) {
+    try {
+      var raw = localStorage.getItem(LIVE_SNAP_KEY);
+      if (!raw) return false;
+      var snap = JSON.parse(raw);
+      if (!isSnapshotNonEmpty(snap)) return false;
+
+      if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
+      try {
+        if (snap.globals) {
+          GLOBAL_STATE_NAMES.forEach(function (name) {
+            if (snap.globals[name] !== null && typeof snap.globals[name] !== 'undefined') {
+              window[name] = safeClone(snap.globals[name]);
+            }
+          });
+        }
+        if (snap.domOutputs) {
+          OUT_IDS.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el && snap.domOutputs[id] && (!el.textContent || el.textContent.trim().length < 25 || el.textContent.indexOf('Cleared.') === 0)) {
+              el.textContent = snap.domOutputs[id];
+            }
+          });
+        }
+      } finally {
+        if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false;
+      }
+
+      if (forceBarRefresh || (Array.isArray(window.bc_items_list) && window.bc_items_list.length > 0)) {
+        try { if (typeof recalculateBarCuttingPlan === 'function') recalculateBarCuttingPlan(); } catch (e) {}
+      }
+      if (Array.isArray(window.gc_items_list) && window.gc_items_list.length > 0) {
+        try { if (typeof recalculateGlassCuttingSheets === 'function') recalculateGlassCuttingSheets(); } catch (e) {}
+      }
+      return true;
+    } catch (e) { return false; }
+  };
+
+  // ==================== SPARK-QUOTA-FRIENDLY FIREBASE BACKUP FOR SAVED PROJECTS ====================
+  var _fbSyncCooldown = 0;
+  window.syncSavedProjectsToFirebase = function (force) {
+    try {
+      var now = Date.now();
+      if (!force && (now - _fbSyncCooldown) < 10000) return; // Max 1 write per 10s
+      var db = window.fbDb || (typeof fbDb !== 'undefined' ? fbDb : null);
+      if (!db) return;
+      if (localStorage.getItem('sw_guest_mode') === 'true') return;
+      var targetId = (typeof getIsolatedCloudDocId === 'function') ? getIsolatedCloudDocId() : (localStorage.getItem('sw_cloud_user') || '');
+      if (!targetId) return;
+
+      var projects = JSON.parse(localStorage.getItem(PROJ_KEY) || '[]');
+      var activeId = localStorage.getItem(ACT_KEY) || '';
+      _fbSyncCooldown = now;
+      db.collection('users').doc(String(targetId)).set({
+        saved_projects_v1: projects,
+        active_project_id_v1: activeId,
+        projects_updated_at: new Date().toISOString()
+      }, { merge: true }).catch(function () {});
+    } catch (e) {}
+  };
+
+  window.restoreSavedProjectsFromFirebaseIfEmpty = function () {
+    try {
+      var localList = JSON.parse(localStorage.getItem(PROJ_KEY) || '[]');
+      if (Array.isArray(localList) && localList.length > 0) return;
+      var db = window.fbDb || (typeof fbDb !== 'undefined' ? fbDb : null);
+      if (!db) return;
+      if (localStorage.getItem('sw_guest_mode') === 'true') return;
+      var targetId = (typeof getIsolatedCloudDocId === 'function') ? getIsolatedCloudDocId() : (localStorage.getItem('sw_cloud_user') || '');
+      if (!targetId) return;
+
+      db.collection('users').doc(String(targetId)).get().then(function (doc) {
+        if (!doc || !doc.exists) return;
+        var d = doc.data() || {};
+        if (Array.isArray(d.saved_projects_v1) && d.saved_projects_v1.length > 0) {
+          localStorage.setItem(PROJ_KEY, JSON.stringify(d.saved_projects_v1));
+          if (d.active_project_id_v1) localStorage.setItem(ACT_KEY, String(d.active_project_id_v1));
+          if (typeof window.renderActiveProjectBar === 'function') window.renderActiveProjectBar();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  };
+
+  // ==================== PARTY-SAFE WORKSHOP PDF HEADER (NAME + SITE ONLY, ZERO CUSTOMER PHONE!) ====================
+  var _origDrawHeaderV145 = window.drawDocHeaderWithLogo;
+  if (typeof _origDrawHeaderV145 === 'function') {
+    window.drawDocHeaderWithLogo = function (doc, title, subtitle, themeColor) {
+      var act = (typeof window.getActiveProjectRecord === 'function') ? window.getActiveProjectRecord() : null;
+      var cleanSub = String(subtitle || '');
+      if (act && act.name) {
+        var safeName = (typeof toEnglishPdfSafe === 'function') ? toEnglishPdfSafe(act.name) : act.name;
+        var safeSite = act.site ? ((typeof toEnglishPdfSafe === 'function') ? toEnglishPdfSafe(act.site) : act.site) : '';
+        // Strip customer phone if accidentally present in subtitle
+        var custPhoneDigits = String(act.phone || '').replace(/\D/g, '');
+        if (custPhoneDigits.length >= 8) {
+          cleanSub = cleanSub.replace(new RegExp(custPhoneDigits, 'g'), '').replace(/Ph:\s*\|/gi, '').trim();
+        }
+        var partyBadge = 'Party: ' + safeName + (safeSite ? (' | Site: ' + safeSite) : '');
+        // Remove any prior Project: prefix to keep it crisp and clean
+        cleanSub = cleanSub.replace(/^Project:\s*[^|]+\|\s*/i, '').replace(/^Project:\s*[^|]+$/i, '').trim();
+        cleanSub = cleanSub ? (partyBadge + '  |  ' + cleanSub) : partyBadge;
+      }
+      return _origDrawHeaderV145.call(this, doc, title, cleanSub, themeColor);
+    };
+  }
+
+  // ==================== HOOK ALL CALCULATORS, BAR OPTIMIZER, PROJECT ACTIONS & NAVIGATION ====================
+  var CALC_AND_OPT_FNS = [
+    'calculateDomal', 'calculateSliding', 'calculateCasement', 'calculateDoor', 'calculatePartition',
+    'calculateCeiling', 'calculateCustomSeries', 'calculateUpvcCasement', 'calculateUpvcSliding',
+    'calculateUpvcDoor', 'calculateFromICad', 'addBarCuttingItem', 'importBucketsToBarOptimizer',
+    'recalculateBarCuttingPlan'
+  ];
+
+  function wrapAutoSaveHooks() {
+    CALC_AND_OPT_FNS.forEach(function (fnName) {
+      var orig = window[fnName];
+      if (typeof orig !== 'function' || orig._swAutoSaveV145) return;
+      var wrapped = function () {
+        var res = orig.apply(this, arguments);
+        scheduleLiveSave();
+        return res;
+      };
+      wrapped._swAutoSaveV145 = true;
+      window[fnName] = wrapped;
+    });
+
+    // Hook project create/switch/delete to trigger Firebase cloud backup
+    ['confirmStartNewProject', 'switchToSavedProject', 'deleteSavedProject'].forEach(function (pFn) {
+      var origP = window[pFn];
+      if (typeof origP !== 'function' || origP._swFbSyncV145) return;
+      var wrappedP = function () {
+        var res = origP.apply(this, arguments);
+        window.persistLiveSessionNow();
+        window.syncSavedProjectsToFirebase(true);
+        return res;
+      };
+      wrappedP._swFbSyncV145 = true;
+      window[pFn] = wrappedP;
+    });
+
+    // Hook openScreen so opening Bar Cutting Optimizer ALWAYS restores saved sections if RAM was wiped!
+    var _origOpen = window.openScreen;
+    if (typeof _origOpen === 'function' && !_origOpen._swRestoreV145) {
+      var wrappedOpen = function (screenName, title) {
+        if (screenName === 'bar_cutting') {
+          var hasItems = Array.isArray(window.bc_items_list) && window.bc_items_list.length > 0;
+          if (!hasItems) {
+            window.restoreLiveSessionIfAvailable(true);
+          }
+        }
+        var res = _origOpen.apply(this, arguments);
+        if (screenName === 'bar_cutting' && Array.isArray(window.bc_items_list) && window.bc_items_list.length > 0) {
+          try { if (typeof recalculateBarCuttingPlan === 'function') recalculateBarCuttingPlan(); } catch (e) {}
+        }
+        scheduleLiveSave();
+        return res;
+      };
+      wrappedOpen._swRestoreV145 = true;
+      window.openScreen = wrappedOpen;
+    }
+  }
+
+  // Save immediately when user presses Back / switches apps / hides screen
+  window.addEventListener('pagehide', window.persistLiveSessionNow);
+  window.addEventListener('beforeunload', window.persistLiveSessionNow);
+  window.addEventListener('popstate', window.persistLiveSessionNow);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') window.persistLiveSessionNow();
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    wrapAutoSaveHooks();
+    window.restoreLiveSessionIfAvailable(false);
+    setTimeout(window.restoreSavedProjectsFromFirebaseIfEmpty, 1800);
   });
 })();
