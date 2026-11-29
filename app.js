@@ -3346,44 +3346,37 @@ function exportSheetLayoutPdf(filename, title, acpList) {
     }
 
     // Right-Side Scannable QR Box on the Sheet Drawing PDF for Glass Fabricator
-    if (orderQrPayload && typeof generateQrMatrix === 'function') {
+    if (orderQrPayload) {
       var qrBoxX = startX + boardW + 5;
       var qrBoxY = startY;
       var qrBoxW = 283 - qrBoxX;
       if (qrBoxW >= 34) {
+        var shortSheetId = (typeof generateShortGlassOrderId === 'function') ? generateShortGlassOrderId(orderQrPayload) : 'G-101';
         doc.setFillColor(240, 249, 255);
         doc.setDrawColor(2, 132, 199);
         doc.setLineWidth(0.5);
-        doc.roundedRect(qrBoxX, qrBoxY, qrBoxW, boardH, 2, 2, 'FD');
+        doc.roundedRect(qrBoxX, qrBoxY, qrBoxW, Math.min(boardH, 42), 2, 2, 'FD');
 
         doc.setFont("helvetica", "bold");
         doc.setFontSize(7.5);
         doc.setTextColor(3, 105, 161);
-        doc.text("SCAN SHEET QR", qrBoxX + (qrBoxW / 2), qrBoxY + 6, { align: "center" });
+        doc.text("GLASS ORDER CODE", qrBoxX + (qrBoxW / 2), qrBoxY + 7, { align: "center" });
         doc.setFontSize(6.5);
         doc.setTextColor(15, 118, 110);
-        doc.text("(GLASS FABRICATOR)", qrBoxX + (qrBoxW / 2), qrBoxY + 10, { align: "center" });
+        doc.text("(GLASS FABRICATOR)", qrBoxX + (qrBoxW / 2), qrBoxY + 11.5, { align: "center" });
 
-        var qrMat = generateQrMatrix(orderQrPayload);
-        var qrMm = Math.min(qrBoxW - 6, 32);
-        var qx = qrBoxX + (qrBoxW - qrMm) / 2;
-        var qy = qrBoxY + 13;
-        doc.setFillColor(255, 255, 255);
-        doc.rect(qx - 1, qy - 1, qrMm + 2, qrMm + 2, 'F');
-        var n = qrMat.length;
-        var cMm = qrMm / n;
         doc.setFillColor(15, 23, 42);
-        for (var r = 0; r < n; r++) {
-          for (var c = 0; c < n; c++) {
-            if (qrMat[r][c]) doc.rect(qx + c * cMm, qy + r * cMm, cMm + 0.04, cMm + 0.04, 'F');
-          }
-        }
+        doc.roundedRect(qrBoxX + 3, qrBoxY + 14.5, qrBoxW - 6, 10, 1.5, 1.5, 'F');
+        doc.setFont("courier", "bold");
+        doc.setFontSize(10.5);
+        doc.setTextColor(251, 191, 36);
+        doc.text(String(shortSheetId), qrBoxX + (qrBoxW / 2), qrBoxY + 21, { align: "center" });
 
         doc.setFont("helvetica", "normal");
         doc.setFontSize(6.3);
         doc.setTextColor(30, 41, 59);
-        var tipLines = doc.splitTextToSize("Scan in Smart Worker Pro -> Glass Cutting to auto-load all sizes & sheet chart!", qrBoxW - 4);
-        doc.text(tipLines, qrBoxX + 2, qy + qrMm + 5);
+        var tipLines = doc.splitTextToSize("Enter this Code in Smart Worker Pro -> Glass Cutting to auto-load sizes.", qrBoxW - 4);
+        doc.text(tipLines, qrBoxX + 2, qrBoxY + 29);
       }
     }
 
@@ -5807,7 +5800,7 @@ function calculateDoor() {
   }
 
   if (totGlassPcs > 0) {
-    out += `• TOTAL GLASS TO BUY: ${totGlassPcs} Pcs (${totGlassSqFt.toFixed(2)} Sq.Ft) -> Listed in 2. GLASS PDF + QR\n`;
+    out += `• TOTAL GLASS TO BUY: ${totGlassPcs} Pcs (${totGlassSqFt.toFixed(2)} Sq.Ft) -> Listed in 2. GLASS PDF\n`;
   }
   if (totAcpPcs > 0) {
     const packedDoorAcp = packPanelsOn4x8Sheets(dr_acp_list);
@@ -6210,7 +6203,7 @@ function calculatePartition() {
   out += `• GROSS WALL AREA: ${grossSqFt.toFixed(2)} Sq.Ft`;
   if (minusWallSqFt > 0) out += `  |  WALL MINUS: -${minusWallSqFt.toFixed(2)} Sq.Ft`;
   out += `\n• NET WORK AREA: ${netBillableSqFt.toFixed(2)} Sq.Ft\n`;
-  out += `• TOTAL GLASS: ${totGlassPcs} Pcs (${totGlassSqFt.toFixed(2)} Sq.Ft) -> 2. GLASS PDF + QR\n`;
+  out += `• TOTAL GLASS: ${totGlassPcs} Pcs (${totGlassSqFt.toFixed(2)} Sq.Ft) -> 2. GLASS PDF\n`;
   if (totAcpPcs > 0) out += `• TOTAL 4'x8' ACP BOARD: ${packedAcp.length} Sheet(s) (${totAcpPcs} Cut Pcs)\n`;
   if (totJaliPcs > 0) out += `• TOTAL JALI / MESH: ${totJaliPcs} Pcs (${totJaliSqFt.toFixed(2)} Sq.Ft)\n`;
 
@@ -6960,62 +6953,43 @@ function exportPartitionProCutPdf(filename) {
         columnStyles: { 0: { halign: 'center', cellWidth: 16 }, 1: { halign: 'center', textColor: [3, 105, 161] }, 2: { halign: 'center', textColor: [15, 118, 110] }, 3: { halign: 'center', cellWidth: 32 }, 4: { halign: 'center', cellWidth: 68 } }
     });
 
-    if (orderQrPayload && typeof generateQrMatrix === 'function') {
-        let boxY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 8 : 90;
+    if (orderQrPayload) {
+        let boxY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 8 : 130;
         const pageH = doc.internal.pageSize.getHeight();
         const pageW = doc.internal.pageSize.getWidth();
-        const boxH = 44;
-        if (boxY + boxH > pageH - 14) {
+        const boxH = 24;
+        if (boxY + boxH > pageH - 12) {
             doc.addPage('a4', 'l');
             boxY = 18;
         }
+        const shortId = (typeof generateShortGlassOrderId === 'function') ? generateShortGlassOrderId(orderQrPayload) : 'G-101';
+
         doc.setDrawColor(2, 132, 199);
         doc.setLineWidth(0.6);
         doc.setFillColor(240, 249, 255);
-        doc.roundedRect(14, boxY, pageW - 28, boxH, 3, 3, 'FD');
+        doc.roundedRect(14, boxY, pageW - 28, boxH, 2.5, 2.5, 'FD');
 
-        const qrMatrix = generateQrMatrix(orderQrPayload);
-        const qrSizeMm = 36;
-        const qrX = 18;
-        const qrY = boxY + 4;
-        doc.setFillColor(255, 255, 255);
-        doc.rect(qrX - 1.5, qrY - 1.5, qrSizeMm + 3, qrSizeMm + 3, 'F');
-        const n = qrMatrix.length;
-        const cellMm = qrSizeMm / n;
         doc.setFillColor(15, 23, 42);
-        for (let r = 0; r < n; r++) {
-            for (let c = 0; c < n; c++) {
-                if (qrMatrix[r][c]) {
-                    doc.rect(qrX + c * cellMm, qrY + r * cellMm, cellMm + 0.04, cellMm + 0.04, 'F');
-                }
-            }
-        }
-
-        const textX = qrX + qrSizeMm + 7;
+        doc.roundedRect(18, boxY + 4, 58, 16, 2, 2, 'F');
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10.5);
+        doc.setFontSize(7.2);
+        doc.setTextColor(148, 163, 184);
+        doc.text('GLASS ORDER CODE', 47, boxY + 9.5, { align: 'center' });
+        doc.setFont('courier', 'bold');
+        doc.setFontSize(13);
+        doc.setTextColor(251, 191, 36);
+        doc.text(String(shortId), 47, boxY + 16.5, { align: 'center' });
+
+        const textX = 82;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
         doc.setTextColor(3, 105, 161);
-        doc.text("SMART GLASS FABRICATOR QR SYNC (1-SCAN AUTO-LOAD TO 4x8 SHEET CHART)", textX, boxY + 9);
+        doc.text('GLASS FABRICATOR ORDER CODE (OFFLINE AUTO-LOAD)', textX, boxY + 9.5);
 
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
+        doc.setFontSize(8.5);
         doc.setTextColor(30, 41, 59);
-        doc.text('1. Glass Shop / Glass Cutter: Open Smart Worker Pro -> "Glass Cutting (4x8 Sheet)".', textX, boxY + 16);
-        doc.text('2. Tap "SCAN PDF QR CODE" (or paste the Order Code below) to auto-load all glass sizes, quantities & thicknesses', textX, boxY + 21.5);
-        doc.text('   and immediately generate the 4x8 Minimum-Waste Sheet Cutting Layout Drawing!', textX, boxY + 27);
-
-        doc.setFont('courier', 'bold');
-        doc.setFontSize(7.6);
-        doc.setTextColor(15, 118, 110);
-        const shortId = generateShortGlassOrderId(orderQrPayload);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(12);
-        doc.setTextColor(2, 132, 199);
-        doc.text(`4-DIGIT ORDER CODE: ${shortId}`, textX, boxY + 34);
-        doc.setFont('courier', 'normal');
-        doc.setFontSize(6.8);
-        doc.setTextColor(71, 85, 105);
-        doc.text(`Type '${shortId}' in Glass Cutting -> ENTER 4-DIGIT CODE (or Scan QR)`, textX, boxY + 39.5);
+        doc.text(`Open Smart Worker Pro -> Glass Cutting -> Enter Code "${shortId}" to auto-load all glass sizes & cutting chart.`, textX, boxY + 16.5);
     }
 
     doc.save(`${filename}_${Date.now()}.pdf`);
@@ -11362,7 +11336,7 @@ const SW_UI_PHRASES = {
   "Reset": { bn: "রিসেট", hi: "रीसेट" },
   "+ ADD TO BILL": { bn: "+ বিলে যোগ করুন", hi: "+ बिल में जोड़ें" },
   "1. CUTTING PDF": { bn: "1. কাটিং PDF", hi: "1. कटिंग PDF" },
-  "2. GLASS PDF + QR": { bn: "2. গ্লাস PDF", hi: "2. ग्लास PDF" },
+  "2. GLASS PDF": { bn: "2. গ্লাস PDF", hi: "2. ग्लास PDF" },
   "3. ALU PURCHASE": { bn: "3. মাল কেনার লিস্ট", hi: "3. माल खरीद लिस्ट" },
   "4. HARDWARE PDF": { bn: "4. হার্ডওয়্যার PDF", hi: "4. हार्डवेयर PDF" },
   "CUTTING SIZES:": { bn: "কাটিং সাইজ লিস্ট:", hi: "कटिंग साइज लिस्ट:" },
@@ -13456,7 +13430,7 @@ function acceptAndClosePrivacyLegalModal() {
             <span style="font-size:0.66rem; background:#059669; color:#ffffff; padding:2px 8px; border-radius:99px;">1-Scan Auto-Import</span>
           </div>
           <div style="font-size:0.71rem; color:#334155; margin-bottom:8px; line-height:1.35;">
-            Scan the QR Code on any Fabricator's <b>2. GLASS PDF + QR</b> (or paste the <b>SWG|...</b> code) to auto-load all glass sizes & generate the <b>4'x8' cutting chart</b>!
+            Scan the QR Code on any Fabricator's <b>2. GLASS PDF</b> (or paste the <b>SWG|...</b> code) to auto-load all glass sizes & generate the <b>4'x8' cutting chart</b>!
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
             <button type="button" class="action-btn" style="background:#059669; color:#fff; padding:10px 6px; font-size:0.74rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:5px; margin:0;" onclick="startGlassOrderQrScanner()">
@@ -13474,7 +13448,7 @@ function acceptAndClosePrivacyLegalModal() {
           </div>
           <input type="file" id="gc_qr_img_input" accept="image/*" style="display:none;" onchange="scanGlassQrFromImageFile(event)">
           <div id="gc_qr_camera_box" style="display:none; margin-top:10px; background:#0f172a; border:2px solid #10b981; border-radius:10px; padding:10px; text-align:center;">
-            <div style="font-size:0.75rem; color:#6ee7b7; margin-bottom:6px; font-weight:800;">Point Camera at the QR Code on "2. GLASS PDF + QR"</div>
+            <div style="font-size:0.75rem; color:#6ee7b7; margin-bottom:6px; font-weight:800;">Point Camera at the QR Code on "2. GLASS PDF"</div>
             <video id="gc_qr_video" playsinline muted style="width:100%; max-width:320px; border-radius:8px; border:1px solid #334155;"></video>
             <div style="margin-top:8px;">
               <button type="button" class="action-btn" style="background:#ef4444; color:#fff; padding:7px 16px; font-size:0.74rem; font-weight:800; border-radius:8px; width:auto; display:inline-flex; align-items:center; gap:5px;" onclick="stopGlassOrderQrScanner()">
@@ -13494,7 +13468,7 @@ function acceptAndClosePrivacyLegalModal() {
     if ('caches' in window) {
         caches.keys().then(keys => {
             keys.forEach(k => {
-                if (k !== 'smart-worker-pro-v142') caches.delete(k);
+                if (k !== 'smart-worker-pro-v144') caches.delete(k);
     try { renderDoorRowBuilder(); renderPtCadDesigner(); renderCasementSectionDesigner(); } catch(e){}
             });
         }).catch(() => {});
@@ -15131,7 +15105,7 @@ function calculateCadStudioDesign() {
   });
 
   out += "\n----------------------------------------\n";
-  out += "• TOTAL GLASS: " + totG + " Pcs (" + totGSqFt.toFixed(2) + " Sq.Ft) -> Tap 'GLASS PDF + QR'\n";
+  out += "• TOTAL GLASS: " + totG + " Pcs (" + totGSqFt.toFixed(2) + " Sq.Ft) -> Tap 'GLASS PDF'\n";
   if (totAcp > 0) out += "• TOTAL ACP PANELS: " + totAcp + " Pcs\n";
   if (totJali > 0) out += "• TOTAL JALI / MESH PANELS: " + totJali + " Pcs\n";
 
@@ -21919,5 +21893,693 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var el = document.getElementById(id);
       if (el) el.addEventListener('change', persistActiveExtrasToProject);
     });
+  });
+})();
+
+
+
+// ==================== v143: SEPARATE QUOTATION vs BILL/INVOICE + FULL ITEM EDITOR + CORPORATE NAVY SLATE PDF ====================
+(function () {
+  var _docMode = 'quotation'; // 'quotation' | 'bill'
+
+  var QB_I18N = {
+    en: {
+      tab_quote: 'QUOTATION',
+      tab_bill: 'BILL / INVOICE',
+      lbl_rev: 'Revision:',
+      lbl_stage: 'Bill Stage:',
+      btn_quote_pdf: 'QUOTATION PDF',
+      btn_bill_pdf: 'INVOICE / BILL PDF',
+      edit_modal_title: 'Edit Bill / Quotation Item',
+      eb_type: 'Item Type / Description:',
+      eb_loc: 'Room / Location:',
+      eb_h: 'Height (ft):',
+      eb_w: 'Width (ft):',
+      eb_qty: 'Qty (Pcs):',
+      eb_alu: 'Alu / uPVC Color:',
+      eb_thick: 'Profile Thickness:',
+      eb_glass: 'Glass / Panel Spec:',
+      eb_rate: 'Rate (₹ / Sq.Ft):',
+      btn_cancel: 'Cancel',
+      btn_save_item: 'Save Changes',
+      btn_edit: 'Edit'
+    },
+    bn: {
+      tab_quote: 'কোটেশন',
+      tab_bill: 'বিল / ইনভয়েস',
+      lbl_rev: 'রিভিশন:',
+      lbl_stage: 'বিলের ধাপ:',
+      btn_quote_pdf: 'কোটেশন PDF',
+      btn_bill_pdf: 'বিল / ইনভয়েস PDF',
+      edit_modal_title: 'বিল / কোটেশন আইটেম এডিট করুন',
+      eb_type: 'আইটেমের ধরন / বিবরণ:',
+      eb_loc: 'রুম / লোকেশন:',
+      eb_h: 'উচ্চতা (ফুট):',
+      eb_w: 'চওড়া (ফুট):',
+      eb_qty: 'সংখ্যা (পিস):',
+      eb_alu: 'অ্যালুমিনিয়াম / uPVC কালার:',
+      eb_thick: 'প্রোফাইল থিকনেস:',
+      eb_glass: 'গ্লাস / প্যানেল বিবরণ:',
+      eb_rate: 'রেট (₹ / Sq.Ft):',
+      btn_cancel: 'বাতিল',
+      btn_save_item: 'পরিবর্তন সেভ করুন',
+      btn_edit: 'এডিট'
+    },
+    hi: {
+      tab_quote: 'कोटेशन',
+      tab_bill: 'बिल / इनवॉइस',
+      lbl_rev: 'रिविजन:',
+      lbl_stage: 'बिल चरण:',
+      btn_quote_pdf: 'कोटेशन PDF',
+      btn_bill_pdf: 'बिल / इनवॉइस PDF',
+      edit_modal_title: 'बिल / कोटेशन आइटम एडिट करें',
+      eb_type: 'आइटम का नाम / विवरण:',
+      eb_loc: 'कमरा / लोकेशन:',
+      eb_h: 'ऊँचाई (फुट):',
+      eb_w: 'चौड़ाई (फुट):',
+      eb_qty: 'मात्रा (पीस):',
+      eb_alu: 'एल्युमीनियम / uPVC कलर:',
+      eb_thick: 'प्रोफाइल थिकनेस:',
+      eb_glass: 'ग्लास / पैनल विवरण:',
+      eb_rate: 'रेट (₹ / Sq.Ft):',
+      btn_cancel: 'रद्द करें',
+      btn_save_item: 'बदलाव सेव करें',
+      btn_edit: 'एडिट'
+    }
+  };
+
+  function getLang() {
+    try {
+      var l = localStorage.getItem('sw_lang');
+      return (l === 'bn' || l === 'hi' || l === 'en') ? l : 'en';
+    } catch (e) { return 'en'; }
+  }
+
+  function tQb(key) {
+    var l = getLang();
+    return (QB_I18N[l] && QB_I18N[l][key]) || QB_I18N.en[key] || key;
+  }
+
+  window.getBillingDocMode = function () { return _docMode; };
+
+  window.syncRunningStageToQStage = function () {
+    var rs = document.getElementById('q_running_stage');
+    var qs = document.getElementById('q_stage');
+    if (!rs || !qs) return;
+    var val = rs.value;
+    if (val.indexOf('1st') !== -1) qs.value = 'First Bill';
+    else if (val.indexOf('2nd') !== -1) qs.value = 'Second Bill';
+    else if (val.indexOf('3rd') !== -1) qs.value = 'Third Bill';
+    else qs.value = 'Final Bill';
+  };
+
+  window.setBillingDocMode = function (mode) {
+    _docMode = (mode === 'bill') ? 'bill' : 'quotation';
+    if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
+    try {
+      var bQ = document.getElementById('btnDocModeQuotation');
+      var bB = document.getElementById('btnDocModeBill');
+      if (bQ && bB) {
+        if (_docMode === 'quotation') {
+          bQ.style.background = '#0284c7'; bQ.style.color = '#ffffff';
+          bB.style.background = 'transparent'; bB.style.color = '#334155';
+        } else {
+          bB.style.background = '#0f172a'; bB.style.color = '#ffffff';
+          bQ.style.background = 'transparent'; bQ.style.color = '#334155';
+        }
+      }
+      var revWrap = document.getElementById('sw_quote_rev_wrap');
+      var stWrap = document.getElementById('sw_bill_stage_wrap');
+      if (revWrap) revWrap.style.display = (_docMode === 'quotation') ? 'flex' : 'none';
+      if (stWrap) stWrap.style.display = (_docMode === 'bill') ? 'flex' : 'none';
+
+      var qs = document.getElementById('q_stage');
+      if (qs) {
+        if (_docMode === 'quotation') qs.value = 'Quotation / Estimate';
+        else window.syncRunningStageToQStage();
+      }
+
+      // Hide Advance & Due clutter in Quotation mode; show in Bill / Invoice mode
+      var advEl = document.getElementById('q_advance');
+      if (advEl && advEl.closest) {
+        var advGrp = advEl.closest('.form-group');
+        if (advGrp) advGrp.style.display = (_docMode === 'bill') ? '' : 'none';
+      }
+      var dueEl = document.getElementById('q_due_label');
+      if (dueEl) dueEl.style.display = (_docMode === 'bill') ? '' : 'none';
+
+      var topLbl = document.getElementById('sw_top_export_pdf_lbl');
+      if (topLbl) topLbl.textContent = (_docMode === 'quotation') ? tQb('btn_quote_pdf') : tQb('btn_bill_pdf');
+    } finally {
+      if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false;
+    }
+  };
+
+  window.applyBillingV143I18n = function () {
+    if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
+    try {
+      document.querySelectorAll('[data-qb-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-qb-i18n');
+        if (!k) return;
+        var next = tQb(k);
+        if (el.textContent !== next) el.textContent = next;
+      });
+      var topLbl = document.getElementById('sw_top_export_pdf_lbl');
+      if (topLbl) {
+        var nextBtn = (_docMode === 'quotation') ? tQb('btn_quote_pdf') : tQb('btn_bill_pdf');
+        if (topLbl.textContent !== nextBtn) topLbl.textContent = nextBtn;
+      }
+    } finally {
+      if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false;
+    }
+  };
+
+  // Full Item Edit Modal
+  window.openEditBillItemModal = function (idx) {
+    if (typeof billItems === 'undefined' || !billItems[idx]) return;
+    var it = billItems[idx];
+    window.applyBillingV143I18n();
+    document.getElementById('sw_eb_idx').value = String(idx);
+    document.getElementById('sw_eb_type').value = it.type || '';
+    document.getElementById('sw_eb_loc').value = it.location || '';
+    document.getElementById('sw_eb_h').value = it.h || 0;
+    document.getElementById('sw_eb_w').value = it.w || 0;
+    document.getElementById('sw_eb_qty').value = it.qty || 1;
+    document.getElementById('sw_eb_color').value = it.color || '';
+    document.getElementById('sw_eb_thick').value = it.thickness || '';
+    document.getElementById('sw_eb_glass').value = [it.glass_thick, it.glass_type].filter(Boolean).join(' ').trim();
+    document.getElementById('sw_eb_rate').value = it.rate || 0;
+    var m = document.getElementById('swEditBillItemModal');
+    if (m) m.style.display = 'flex';
+  };
+
+  window.closeEditBillItemModal = function () {
+    var m = document.getElementById('swEditBillItemModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.saveEditedBillItem = function () {
+    var idx = parseInt(document.getElementById('sw_eb_idx').value, 10);
+    if (isNaN(idx) || typeof billItems === 'undefined' || !billItems[idx]) return;
+    var it = billItems[idx];
+    var h = parseFloat(document.getElementById('sw_eb_h').value) || 0;
+    var w = parseFloat(document.getElementById('sw_eb_w').value) || 0;
+    var qty = Math.max(1, parseInt(document.getElementById('sw_eb_qty').value, 10) || 1);
+    var rate = Math.max(0, parseFloat(document.getElementById('sw_eb_rate').value) || 0);
+    var gFull = (document.getElementById('sw_eb_glass').value || '').trim();
+
+    it.type = (document.getElementById('sw_eb_type').value || '').trim() || it.type;
+    it.location = (document.getElementById('sw_eb_loc').value || '').trim();
+    it.h = Math.round(h * 100) / 100;
+    it.w = Math.round(w * 100) / 100;
+    it.qty = qty;
+    it.color = (document.getElementById('sw_eb_color').value || '').trim();
+    it.thickness = (document.getElementById('sw_eb_thick').value || '').trim();
+    it.glass_thick = '';
+    it.glass_type = gFull || '5 mm Clear';
+    it.rate = rate;
+    it.area = Math.round(Math.max(1, it.h * it.w) * qty * 100) / 100;
+    it.price = Math.round(it.area * rate);
+
+    window.closeEditBillItemModal();
+    try { if (typeof refreshQueueText === 'function') refreshQueueText(); } catch (e) {}
+    try { if (typeof updateLiveDue === 'function') updateLiveDue(); } catch (e) {}
+    window.renderEditableBillRows();
+  };
+
+  // Enhance v142 renderEditableBillRows to include crisp "Edit" button on EVERY row!
+  window.renderEditableBillRows = function () {
+    var box = document.getElementById('sw_editable_bill_box');
+    var rowsEl = document.getElementById('sw_editable_bill_rows');
+    var totEl = document.getElementById('sw_edit_bill_total');
+    if (!box || !rowsEl) return;
+    if (typeof billItems === 'undefined' || !Array.isArray(billItems) || !billItems.length) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    var grand = 0;
+    rowsEl.innerHTML = billItems.map(function (it, idx) {
+      var area = parseFloat(it.area) || Math.max(1, (parseFloat(it.h) || 0) * (parseFloat(it.w) || 0) * (parseInt(it.qty, 10) || 1));
+      var rate = parseFloat(it.rate) || 0;
+      var price = Math.round(area * rate);
+      it.area = Math.round(area * 100) / 100;
+      it.price = price;
+      grand += price;
+      return '<div style="display:grid; grid-template-columns:1fr 56px 40px auto auto; gap:4px; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 7px;">' +
+        '<div style="min-width:0;">' +
+          '<div style="font-size:0.72rem; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + (idx + 1) + '. ' + String(it.type || 'Item').replace(/</g, '&lt;') + '</div>' +
+          '<div style="font-size:0.63rem; color:#475569;">' + String(it.location || '').replace(/</g, '&lt;') + ' • ' + it.h + '×' + it.w + ' ft (' + it.area + ' Sq.Ft) • <b style="color:#0f766e;">₹' + price.toLocaleString('en-IN') + '</b></div>' +
+        '</div>' +
+        '<input type="number" value="' + rate + '" onchange="updateEditableBillRow(' + idx + ',\'rate\',this.value)" title="Rate/Sq.Ft" style="width:100%; box-sizing:border-box; padding:5px 3px; border:1px solid #93c5fd; border-radius:6px; font-size:0.7rem; font-weight:800; text-align:center;">' +
+        '<input type="number" min="1" value="' + (it.qty || 1) + '" onchange="updateEditableBillRow(' + idx + ',\'qty\',this.value)" title="Qty" style="width:100%; box-sizing:border-box; padding:5px 3px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.7rem; font-weight:800; text-align:center;">' +
+        '<button type="button" onclick="openEditBillItemModal(' + idx + ')" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; border-radius:6px; padding:5px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;" title="Full Edit"><i class="fa-solid fa-pen"></i></button>' +
+        '<button type="button" onclick="deleteEditableBillRow(' + idx + ')" style="background:#fee2e2; color:#dc2626; border:none; border-radius:6px; padding:5px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;">✕</button>' +
+      '</div>';
+    }).join('');
+    if (totEl) totEl.textContent = '₹' + Math.round(grand).toLocaleString('en-IN');
+  };
+
+  // ==================== EXECUTIVE CORPORATE NAVY SLATE PDF (SEPARATE QUOTATION vs BILL/INVOICE) ====================
+  function safePdfStr(s) {
+    if (typeof toEnglishPdfSafe === 'function') return toEnglishPdfSafe(String(s || ''));
+    return String(s || '').replace(/[^\x20-\x7E]/g, '').trim();
+  }
+
+  function formatINR(num) {
+    var n = Math.round(Number(num) || 0);
+    return 'Rs. ' + n.toLocaleString('en-IN');
+  }
+
+  window.exportBillPdf = function () {
+    if (typeof isAppActivated === 'function' && !isAppActivated()) {
+      alert('PRO activation is required to generate PDF documents.');
+      if (typeof openScreen === 'function') openScreen('activation', 'PRO UPGRADE & PLANS');
+      return;
+    }
+
+    var items = (typeof billItems !== 'undefined' && Array.isArray(billItems)) ? billItems : [];
+    if (!items.length) {
+      alert('Please add at least one item (or tap "Sync Project to Bill") first!');
+      return;
+    }
+
+    var jsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
+    if (!jsPDF) {
+      alert('PDF library is loading, please try again in a moment.');
+      return;
+    }
+
+    var isQuote = (_docMode === 'quotation');
+    var doc = new jsPDF('p', 'mm', 'a4');
+    var pageW = 210;
+    var margin = 14;
+    var contentW = pageW - margin * 2; // 182mm
+
+    // Load Workshop Profile cleanly
+    var profile = {};
+    try { profile = JSON.parse(localStorage.getItem('sw_profile') || '{}'); } catch (e) {}
+    var shopName = safePdfStr(profile.shop_name || profile.companyName || 'ALUMINIUM & uPVC FABRICATION WORKSHOP').toUpperCase();
+    var shopPhone = safePdfStr(profile.phone || '');
+    var shopEmail = (profile.email && profile.email.indexOf('@smartworker.app') === -1) ? safePdfStr(profile.email) : '';
+    var shopAddr = (profile.address && profile.address !== 'Fabrication Workshop') ? safePdfStr(profile.address) : '';
+    var shopGst = safePdfStr(profile.gst || '');
+    var customLogo = null;
+    try { customLogo = localStorage.getItem('sw_custom_logo'); } catch (e) {}
+    var customUpiQr = null;
+    try { customUpiQr = localStorage.getItem('sw_custom_qr'); } catch (e) {}
+
+    // Load Customer & Project info
+    var actProj = (typeof window.getActiveProjectRecord === 'function') ? window.getActiveProjectRecord() : null;
+    var cName = safePdfStr((document.getElementById('q_name') ? document.getElementById('q_name').value : '') || (actProj ? actProj.name : 'Valued Customer'));
+    var cPhone = safePdfStr((document.getElementById('q_phone') ? document.getElementById('q_phone').value : '') || (actProj ? actProj.phone : ''));
+    var cAddr = safePdfStr((document.getElementById('q_addr') ? document.getElementById('q_addr').value : '') || (actProj ? actProj.site : ''));
+    var cSite = safePdfStr((document.getElementById('q_site_addr') ? document.getElementById('q_site_addr').value : '') || '');
+    var cGst = safePdfStr(document.getElementById('q_client_gst') ? document.getElementById('q_client_gst').value : '');
+    var projTitle = safePdfStr(actProj ? actProj.name : '');
+
+    var today = new Date().toLocaleDateString('en-GB');
+    var docSeq = String(Date.now()).slice(-4);
+    var quoteRev = document.getElementById('q_quote_rev') ? document.getElementById('q_quote_rev').value : 'Rev-1';
+    var billStage = document.getElementById('q_running_stage') ? document.getElementById('q_running_stage').value : 'Final Invoice';
+    var validDays = (document.getElementById('q_validity_days') && document.getElementById('q_validity_days').value) || '15';
+    var delivDays = (document.getElementById('q_delivery_days') && document.getElementById('q_delivery_days').value) || '15';
+    var payTerms = safePdfStr((document.getElementById('q_payment_terms') && document.getElementById('q_payment_terms').value) || '40% Advance, 40% on Material Delivery, 20% on Handover');
+    var remarks = safePdfStr(document.getElementById('q_remarks') ? document.getElementById('q_remarks').value : '');
+
+    var docNo = isQuote ? ('QT-' + docSeq + ' (' + quoteRev + ')') : ('INV-' + docSeq);
+    var docBigTitle = isQuote ? 'QUOTATION' : 'TAX INVOICE / BILL';
+
+    // ==================== 1. NON-OVERLAPPING 2-COLUMN EXECUTIVE HEADER ====================
+    doc.setFillColor(15, 23, 42); // Deep Navy Slate #0F172A
+    doc.rect(0, 0, pageW, 34, 'F');
+    doc.setFillColor(2, 132, 199); // Steel Blue Accent #0284C7
+    doc.rect(0, 34, pageW, 1.5, 'F');
+
+    var leftTextX = margin;
+    if (customLogo) {
+      try {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(margin, 5, 24, 24, 2.5, 2.5, 'F');
+        var fmt = customLogo.indexOf('image/png') !== -1 ? 'PNG' : 'JPEG';
+        doc.addImage(customLogo, fmt, margin + 1.2, 6.2, 21.6, 21.6);
+        leftTextX = margin + 28;
+      } catch (e) {}
+    }
+
+    // Left column strictly bounded to max width so it NEVER collides with right box!
+    var leftMaxW = 128 - leftTextX;
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12.5);
+    var shopLines = doc.splitTextToSize(shopName, leftMaxW);
+    doc.text(shopLines.slice(0, 2), leftTextX, 12);
+
+    var subY = (shopLines.length > 1) ? 21 : 17.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(186, 230, 253);
+    doc.text('Aluminium, uPVC & Architectural Glass Solutions', leftTextX, subY);
+
+    var contactBits = [shopPhone ? ('Ph: ' + shopPhone) : '', shopEmail].filter(Boolean).join('  |  ');
+    if (contactBits) {
+      doc.setTextColor(226, 232, 240);
+      doc.setFontSize(7.6);
+      doc.text(doc.splitTextToSize(contactBits, leftMaxW).slice(0, 1), leftTextX, subY + 4.8);
+    }
+    if (shopAddr) {
+      doc.setTextColor(203, 213, 225);
+      doc.setFontSize(7.4);
+      doc.text(doc.splitTextToSize(shopAddr, leftMaxW).slice(0, 1), leftTextX, subY + 9.2);
+    }
+
+    // Right Column Document Badge Box (x = 132..196)
+    doc.setFillColor(30, 41, 59);
+    doc.setDrawColor(56, 189, 248);
+    doc.setLineWidth(0.4);
+    doc.roundedRect(132, 4.5, 64, 25, 2.5, 2.5, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(isQuote ? 12 : 10.5);
+    doc.setTextColor(251, 191, 36); // Warm Gold #FBBF24
+    doc.text(docBigTitle, 164, 11.5, { align: 'center' });
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.2);
+    doc.setTextColor(255, 255, 255);
+    doc.text(docNo, 164, 17.2, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.6);
+    doc.setTextColor(203, 213, 225);
+    doc.text('Date: ' + today, 164, 22, { align: 'center' });
+    doc.setTextColor(125, 211, 252);
+    doc.text(isQuote ? ('Valid: ' + validDays + ' Days') : ('Stage: ' + safePdfStr(billStage)), 164, 26.6, { align: 'center' });
+
+    // ==================== 2. CLEAN CUSTOMER & PROJECT DETAILS CARD (ZERO EMPTY BLANKS) ====================
+    var y = 41;
+    var leftCardLines = [];
+    leftCardLines.push(['Name:', cName || 'Valued Customer']);
+    if (cPhone) leftCardLines.push(['Phone:', cPhone]);
+    if (cAddr) leftCardLines.push(['Address:', cAddr]);
+    if (cSite && cSite.toLowerCase() !== cAddr.toLowerCase()) leftCardLines.push(['Site:', cSite]);
+    if (cGst) leftCardLines.push(['Client GSTIN:', cGst]);
+
+    var totalQty = 0, totalArea = 0, itemsSubTotal = 0;
+    items.forEach(function (it) {
+      totalQty += (parseInt(it.qty, 10) || 1);
+      var a = parseFloat(it.area) || Math.max(1, (parseFloat(it.h) || 0) * (parseFloat(it.w) || 0) * (parseInt(it.qty, 10) || 1));
+      totalArea += a;
+      itemsSubTotal += Math.round(a * (parseFloat(it.rate) || 0));
+    });
+
+    var rightCardLines = [];
+    if (projTitle) rightCardLines.push(['Project:', projTitle]);
+    rightCardLines.push(['Total Units:', totalQty + ' Pcs  |  Area: ' + totalArea.toFixed(1) + ' Sq.Ft']);
+    if (isQuote) {
+      rightCardLines.push(['Delivery Time:', delivDays + ' Days']);
+    } else {
+      rightCardLines.push(['Bill Stage:', safePdfStr(billStage)]);
+    }
+    if (shopGst) rightCardLines.push(['Workshop GSTIN:', shopGst]);
+
+    var cardRows = Math.max(leftCardLines.length, rightCardLines.length);
+    var cardH = 10 + cardRows * 5.2;
+
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.35);
+    doc.roundedRect(margin, y, contentW, cardH, 2.5, 2.5, 'FD');
+
+    // Divider line down middle
+    doc.setDrawColor(226, 232, 240);
+    doc.line(108, y + 3, 108, y + cardH - 3);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(2, 132, 199);
+    doc.text(isQuote ? 'QUOTATION PREPARED FOR' : 'BILL TO (CUSTOMER)', margin + 4, y + 6);
+    doc.text(isQuote ? 'PROJECT & ESTIMATE SUMMARY' : 'INVOICE & PROJECT DETAILS', 112, y + 6);
+
+    doc.setFontSize(8.2);
+    leftCardLines.forEach(function (row, i) {
+      var ry = y + 11.5 + i * 5.2;
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(71, 85, 105);
+      doc.text(row[0], margin + 4, ry);
+      doc.setFont('helvetica', i === 0 ? 'bold' : 'normal'); doc.setTextColor(15, 23, 42);
+      doc.text(doc.splitTextToSize(row[1], 66).slice(0, 1), margin + 24, ry);
+    });
+
+    rightCardLines.forEach(function (row, i) {
+      var ry = y + 11.5 + i * 5.2;
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(71, 85, 105);
+      doc.text(row[0], 112, ry);
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(15, 23, 42);
+      doc.text(doc.splitTextToSize(row[1], 56).slice(0, 1), 138, ry);
+    });
+
+    y += cardH + 6;
+
+    // ==================== 3. CORPORATE ITEM TABLE WITH SCHEMATIC DRAWING ====================
+    var tableBody = items.map(function (it, idx) {
+      var q = parseInt(it.qty, 10) || 1;
+      var a = parseFloat(it.area) || Math.max(1, (parseFloat(it.h) || 0) * (parseFloat(it.w) || 0) * q);
+      var r = parseFloat(it.rate) || 0;
+      var amt = Math.round(a * r);
+      var specLines = [];
+      specLines.push((it.location ? ('[' + safePdfStr(it.location) + '] ') : '') + safePdfStr(it.type || 'Window / Door'));
+      var profLine = [safePdfStr(it.thickness), safePdfStr(it.color)].filter(Boolean).join(' | ');
+      if (profLine) specLines.push('Profile: ' + profLine);
+      var glLine = [safePdfStr(it.glass_thick), safePdfStr(it.glass_type)].filter(Boolean).join(' ');
+      if (glLine) specLines.push('Glass / Panel: ' + glLine);
+      specLines.push('Size: ' + (it.h || 0) + ' x ' + (it.w || 0) + ' ft');
+
+      return [
+        String(idx + 1),
+        '', // Vector schematic drawn in didDrawCell
+        specLines.join('\n'),
+        String(q),
+        a.toFixed(1),
+        formatINR(r),
+        formatINR(amt)
+      ];
+    });
+
+    doc.autoTable({
+      startY: y,
+      head: [['#', 'Drawing', 'Description & Specifications', 'Qty', 'Sq.Ft', 'Rate', 'Amount']],
+      body: tableBody,
+      theme: 'grid',
+      margin: { left: margin, right: margin },
+      headStyles: {
+        fillColor: [15, 23, 42],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        fontSize: 8.2,
+        cellPadding: 3
+      },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+      styles: {
+        fontSize: 8,
+        textColor: [15, 23, 42],
+        lineColor: [226, 232, 240],
+        lineWidth: 0.25,
+        valign: 'middle',
+        cellPadding: 2.8,
+        minCellHeight: 22
+      },
+      columnStyles: {
+        0: { cellWidth: 10, halign: 'center', fontStyle: 'bold' },
+        1: { cellWidth: 26, halign: 'center' },
+        2: { cellWidth: 76 },
+        3: { cellWidth: 12, halign: 'center' },
+        4: { cellWidth: 16, halign: 'right' },
+        5: { cellWidth: 18, halign: 'right' },
+        6: { cellWidth: 24, halign: 'right', fontStyle: 'bold' }
+      },
+      didDrawCell: function (data) {
+        if (data.section === 'body' && data.column.index === 1) {
+          var itm = items[data.row.index];
+          if (itm && typeof drawPdfWindowSchematic === 'function') {
+            var pad = 2;
+            drawPdfWindowSchematic(doc, itm, data.cell.x + pad, data.cell.y + pad, data.cell.width - pad * 2, data.cell.height - pad * 2);
+          }
+        }
+      }
+    });
+
+    var fy = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? (doc.lastAutoTable.finalY + 7) : (y + 40);
+    if (fy > 220) { doc.addPage(); fy = 18; }
+
+    // ==================== 4. FINANCIAL TOTALS (STRICTLY SEPARATED FOR QUOTATION vs BILL) ====================
+    var extraCharge = parseFloat(document.getElementById('q_extra_charge') ? document.getElementById('q_extra_charge').value : 0) || 0;
+    var discAmt = parseFloat(document.getElementById('q_manual_disc') ? document.getElementById('q_manual_disc').value : 0) || 0;
+    var gstMode = document.getElementById('q_gst_mode') ? document.getElementById('q_gst_mode').value : '';
+    var hasGst = (gstMode && gstMode.indexOf('18') !== -1);
+    var taxable = Math.max(0, itemsSubTotal + extraCharge - discAmt);
+    var gstAmt = hasGst ? Math.round(taxable * 0.18) : 0;
+    var grandTotal = Math.round(taxable + gstAmt);
+    var advPaid = isQuote ? 0 : Math.round(parseFloat(document.getElementById('q_advance') ? document.getElementById('q_advance').value : 0) || 0);
+    var balanceDue = Math.max(0, grandTotal - advPaid);
+
+    // Right Column Summary Box (x = 120..196)
+    var rx = 120, rw = 76, ry = fy;
+    var sumRows = [['Items Sub-Total', formatINR(itemsSubTotal)]];
+    if (extraCharge > 0) sumRows.push(['Fitting / Extra Charges', formatINR(extraCharge)]);
+    if (discAmt > 0) sumRows.push(['Discount (-)', '- ' + formatINR(discAmt)]);
+    if (hasGst) sumRows.push(['GST (18%)', formatINR(gstAmt)]);
+
+    doc.setFontSize(8.4);
+    sumRows.forEach(function (sr) {
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(71, 85, 105);
+      doc.text(sr[0], rx + 2, ry + 4);
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(15, 23, 42);
+      doc.text(sr[1], rx + rw - 2, ry + 4, { align: 'right' });
+      ry += 6;
+    });
+
+    // Highlighted Total Bar
+    doc.setFillColor(15, 23, 42);
+    doc.roundedRect(rx, ry + 1, rw, 9, 1.8, 1.8, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.2);
+    doc.setTextColor(255, 255, 255);
+    doc.text(isQuote ? 'ESTIMATED TOTAL' : 'GRAND TOTAL', rx + 3, ry + 6.8);
+    doc.setTextColor(251, 191, 36);
+    doc.text(formatINR(grandTotal), rx + rw - 3, ry + 6.8, { align: 'right' });
+    ry += 12.5;
+
+    // ONLY show Advance Paid & Net Balance Due on BILL / INVOICE (NEVER on Quotation!)
+    if (!isQuote) {
+      doc.setFontSize(8.4);
+      doc.setFont('helvetica', 'normal'); doc.setTextColor(21, 128, 61);
+      doc.text('Advance / Paid (-)', rx + 2, ry + 3.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text('- ' + formatINR(advPaid), rx + rw - 2, ry + 3.5, { align: 'right' });
+      ry += 6.5;
+
+      doc.setFillColor(balanceDue > 0 ? 254 : 220, balanceDue > 0 ? 242 : 252, balanceDue > 0 ? 242 : 231);
+      doc.setDrawColor(balanceDue > 0 ? 220 : 22, balanceDue > 0 ? 38 : 163, balanceDue > 0 ? 38 : 74);
+      doc.roundedRect(rx, ry, rw, 8.5, 1.5, 1.5, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+      doc.setTextColor(balanceDue > 0 ? 185 : 22, balanceDue > 0 ? 28 : 101, balanceDue > 0 ? 28 : 52);
+      doc.text('NET BALANCE DUE', rx + 3, ry + 5.8);
+      doc.text(formatINR(balanceDue), rx + rw - 3, ry + 5.8, { align: 'right' });
+      ry += 11;
+    }
+
+    // Left Column: Amount in Words + Terms (Quotation) OR Filled Bank/UPI Details (Invoice)
+    var ly = fy;
+    var wordsStr = (typeof numberToWordsINR === 'function') ? numberToWordsINR(grandTotal) : ('Rupees ' + grandTotal + ' Only');
+    doc.setFillColor(241, 245, 249);
+    doc.roundedRect(margin, ly, 100, 12, 1.8, 1.8, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.4); doc.setTextColor(71, 85, 105);
+    doc.text('AMOUNT IN WORDS:', margin + 3, ly + 4.5);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8); doc.setTextColor(15, 23, 42);
+    doc.text(doc.splitTextToSize('INR ' + safePdfStr(wordsStr), 94).slice(0, 2), margin + 3, ly + 8.8);
+    ly += 15;
+
+    if (isQuote) {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(2, 132, 199);
+      doc.text('TERMS & CONDITIONS', margin, ly + 3);
+      ly += 6.5;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(51, 65, 85);
+      var qTerms = [
+        '1. Payment Schedule: ' + payTerms,
+        '2. Quote Validity: ' + validDays + ' Days  |  Est. Delivery: ' + delivDays + ' Days',
+        '3. Warranty: 12 Months Workmanship Warranty on Fabrication & Fitting.',
+        '4. Drawings shown are schematic (Inside View) for reference.'
+      ];
+      if (remarks) qTerms.push('5. Note: ' + remarks);
+      qTerms.forEach(function (line) {
+        var wrapped = doc.splitTextToSize(line, 100);
+        doc.text(wrapped, margin, ly);
+        ly += wrapped.length * 4.2;
+      });
+    } else {
+      // ONLY print Bank/UPI fields that are ACTUALLY filled in Profile (zero ugly ____ lines!)
+      var bankRows = [];
+      if (profile.bank_name) bankRows.push('Bank: ' + safePdfStr(profile.bank_name));
+      if (profile.ac_holder) bankRows.push('A/C Holder: ' + safePdfStr(profile.ac_holder));
+      if (profile.ac_no) bankRows.push('A/C No: ' + safePdfStr(profile.ac_no) + (profile.ifsc ? ('  |  IFSC: ' + safePdfStr(profile.ifsc)) : ''));
+      if (profile.upi_id) bankRows.push('UPI ID: ' + safePdfStr(profile.upi_id));
+
+      if (bankRows.length || customUpiQr) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(2, 132, 199);
+        doc.text('PAYMENT / BANK DETAILS', margin, ly + 3);
+        ly += 6.5;
+        var textMaxW = customUpiQr ? 72 : 100;
+        var qrStartY = ly - 2;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(51, 65, 85);
+        bankRows.forEach(function (br) {
+          var wl = doc.splitTextToSize(br, textMaxW);
+          doc.text(wl, margin, ly);
+          ly += wl.length * 4.3;
+        });
+        if (customUpiQr) {
+          try {
+            var qFmt = customUpiQr.indexOf('image/png') !== -1 ? 'PNG' : 'JPEG';
+            doc.addImage(customUpiQr, qFmt, margin + 76, qrStartY, 22, 22);
+            doc.setFontSize(6.5); doc.setTextColor(71, 85, 105);
+            doc.text('Scan to Pay', margin + 87, qrStartY + 25, { align: 'center' });
+            ly = Math.max(ly, qrStartY + 27);
+          } catch (e) {}
+        }
+      }
+      if (remarks) {
+        doc.setFont('helvetica', 'italic'); doc.setFontSize(7.4); doc.setTextColor(71, 85, 105);
+        doc.text(doc.splitTextToSize('Note: ' + remarks, 100), margin, ly + 2);
+        ly += 6;
+      }
+    }
+
+    // ==================== 5. CLEAN SIGNATURE FOOTER (ZERO GLASS FABRICATOR QR!) ====================
+    var sigY = Math.max(ly, ry) + 14;
+    if (sigY > 272) { doc.addPage(); sigY = 30; }
+
+    doc.setDrawColor(148, 163, 184);
+    doc.setLineWidth(0.35);
+    doc.line(margin, sigY, margin + 58, sigY);
+    doc.line(pageW - margin - 68, sigY, pageW - margin, sigY);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.8);
+    doc.setTextColor(71, 85, 105);
+    doc.text('Customer Signature', margin + 29, sigY + 4.5, { align: 'center' });
+    doc.text('For ' + shopName.slice(0, 32), pageW - margin - 34, sigY + 4.5, { align: 'center' });
+
+    var cleanClient = (cName || 'Customer').replace(/[^a-zA-Z0-9]+/g, '_');
+    var fname = (isQuote ? 'Quotation_' : 'Invoice_') + cleanClient + '_' + docSeq + '.pdf';
+    doc.save(fname);
+  };
+
+  // Hook into language switch & screen open safely
+  var _origOpenScreen = window.openScreen;
+  if (typeof _origOpenScreen === 'function') {
+    window.openScreen = function (screenName, title) {
+      var res = _origOpenScreen.apply(this, arguments);
+      if (screenName === 'quotation') {
+        try {
+          window.setBillingDocMode(_docMode);
+          window.applyBillingV143I18n();
+          window.renderEditableBillRows();
+        } catch (e) {}
+      }
+      return res;
+    };
+  }
+
+  var _origApplyLang = window.applyLanguageTranslations;
+  if (typeof _origApplyLang === 'function') {
+    window.applyLanguageTranslations = function (lang) {
+      var res = _origApplyLang.apply(this, arguments);
+      window.applyBillingV143I18n();
+      return res;
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    window.setBillingDocMode('quotation');
+    window.applyBillingV143I18n();
   });
 })();

@@ -52,7 +52,7 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v142') caches.delete(k);
+            if (k !== 'smart-worker-pro-v144') caches.delete(k);
           });
         });
       }
@@ -851,7 +851,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
    </div>
  </div>
 
- <!-- Active Project & New Project Bar (v142) -->
+ <!-- Active Project & New Project Bar (v144) -->
  <div style="padding: 10px 16px 0 16px;">
    <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:13px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 2px 6px rgba(15,23,42,0.05);">
      <div style="min-width:0; flex:1;">
@@ -1398,7 +1398,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-scissors"></i> <span>1. CUTTING PDF</span>
  </button>
  <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportGlassPdf('Euro_Series_Glass', 'Euro Series', dm_glass_dict, 'dm_alu_out')">
- <i class="fa-solid fa-qrcode"></i> <span>2. GLASS PDF + QR</span>
+ <i class="fa-solid fa-hashtag"></i> <span>2. GLASS PDF</span>
  </button>
  <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportAluPurchasePdf('Euro_Series_Order', 'Euro Series', dm_buckets)">
  <i class="fa-solid fa-ruler-horizontal"></i> <span>3. ALU PURCHASE</span>
@@ -1586,7 +1586,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-scissors"></i> <span>1. CUTTING PDF</span>
  </button>
  <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportGlassPdf('Sliding_Glass', 'Sliding Window', sl_glass_dict, 'sl_out')">
- <i class="fa-solid fa-qrcode"></i> <span>2. GLASS PDF + QR</span>
+ <i class="fa-solid fa-hashtag"></i> <span>2. GLASS PDF</span>
  </button>
  <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportAluPurchasePdf('Sliding_Alu_Order', 'Sliding Window', sl_buckets)">
  <i class="fa-solid fa-ruler-horizontal"></i> <span>3. ALU PURCHASE</span>
@@ -1880,7 +1880,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-scissors"></i> <span>1. CUTTING PDF</span>
  </button>
  <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportGlassPdf('Casement_Glass', 'Custom Casement', cc_glass_dict, 'cc_out')">
- <i class="fa-solid fa-qrcode"></i> <span>2. GLASS PDF + QR</span>
+ <i class="fa-solid fa-hashtag"></i> <span>2. GLASS PDF</span>
  </button>
  <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportAluPurchasePdf('Casement_Alu_Order', 'Custom Casement', cc_buckets)">
  <i class="fa-solid fa-ruler-horizontal"></i> <span>3. ALU PURCHASE</span>
@@ -2130,7 +2130,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-scissors"></i> <span>1. CUTTING PDF</span>
  </button>
  <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportGlassPdf('Door_Glass', 'Door Master', dr_glass_dict, 'dr_out')">
- <i class="fa-solid fa-qrcode"></i> <span>2. GLASS PDF + QR</span>
+ <i class="fa-solid fa-hashtag"></i> <span>2. GLASS PDF</span>
  </button>
  <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportAluPurchasePdf('Door_Alu_Order', 'Door Master', dr_buckets)">
  <i class="fa-solid fa-ruler-horizontal"></i> <span>3. ALU PURCHASE</span>
@@ -2357,7 +2357,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
       <button class="action-btn" style="background:#1e3a8a; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportCutPdf('uPVC_Casement_Cutting', 'uPVC Casement & French', 'uc_out', 'uc_mat_out')"><i class="fa-solid fa-scissors"></i> <span data-i18n="btn_cut_pdf">1. CUTTING PDF</span></button>
-      <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('uPVC_Casement_Glass', 'uPVC Casement & French', uc_glass_dict, 'uc_out')"><i class="fa-solid fa-qrcode"></i> <span data-i18n="btn_glass_pdf">2. GLASS PDF + QR</span></button>
+      <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('uPVC_Casement_Glass', 'uPVC Casement & French', uc_glass_dict, 'uc_out')"><i class="fa-solid fa-hashtag"></i> <span data-i18n="btn_glass_pdf">2. GLASS PDF</span></button>
       <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportUpvcPurchasePdf('uPVC_Casement_Material_Order', 'uPVC Casement & French', uc_buckets)"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="btn_upvc_order_pdf">3. uPVC ORDER PDF</span></button>
       <button class="action-btn" style="background:#b45309; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportHardwarePdf('uPVC_Casement_Hardware', 'uPVC Casement & French', 'uc_out')"><i class="fa-solid fa-screwdriver-wrench"></i> <span data-i18n="btn_hw_pdf">4. HARDWARE PDF</span></button>
     </div>
@@ -2526,7 +2526,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
       <button class="action-btn" style="background:#1e3a8a; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportCutPdf('uPVC_Sliding_Cutting', 'uPVC Sliding Window', 'us_out', 'us_mat_out')"><i class="fa-solid fa-scissors"></i> <span data-i18n="btn_cut_pdf">1. CUTTING PDF</span></button>
-      <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('uPVC_Sliding_Glass', 'uPVC Sliding Window', us_glass_dict, 'us_out')"><i class="fa-solid fa-qrcode"></i> <span data-i18n="btn_glass_pdf">2. GLASS PDF + QR</span></button>
+      <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('uPVC_Sliding_Glass', 'uPVC Sliding Window', us_glass_dict, 'us_out')"><i class="fa-solid fa-hashtag"></i> <span data-i18n="btn_glass_pdf">2. GLASS PDF</span></button>
       <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportUpvcPurchasePdf('uPVC_Sliding_Material_Order', 'uPVC Sliding Window', us_buckets)"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="btn_upvc_order_pdf">3. uPVC ORDER PDF</span></button>
       <button class="action-btn" style="background:#b45309; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportHardwarePdf('uPVC_Sliding_Hardware', 'uPVC Sliding Window', 'us_out')"><i class="fa-solid fa-screwdriver-wrench"></i> <span data-i18n="btn_hw_pdf">4. HARDWARE PDF</span></button>
     </div>
@@ -2684,7 +2684,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
       <button class="action-btn" style="background:#1e3a8a; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportCutPdf('uPVC_Door_Cutting', 'uPVC Door', 'ud_out', 'ud_mat_out')"><i class="fa-solid fa-scissors"></i> <span data-i18n="btn_cut_pdf">1. CUTTING PDF</span></button>
-      <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('uPVC_Door_Glass', 'uPVC Door', ud_glass_dict, 'ud_out')"><i class="fa-solid fa-qrcode"></i> <span data-i18n="btn_glass_pdf">2. GLASS PDF + QR</span></button>
+      <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('uPVC_Door_Glass', 'uPVC Door', ud_glass_dict, 'ud_out')"><i class="fa-solid fa-hashtag"></i> <span data-i18n="btn_glass_pdf">2. GLASS PDF</span></button>
       <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportUpvcPurchasePdf('uPVC_Door_Material_Order', 'uPVC Door', ud_buckets)"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="btn_upvc_order_pdf">3. uPVC ORDER PDF</span></button>
       <button class="action-btn" style="background:#b45309; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportHardwarePdf('uPVC_Door_Hardware', 'uPVC Door', 'ud_out')"><i class="fa-solid fa-screwdriver-wrench"></i> <span data-i18n="btn_hw_pdf">4. HARDWARE PDF</span></button>
     </div>
@@ -3032,7 +3032,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-scissors"></i> <span>1. CUTTING PDF</span>
  </button>
  <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportGlassPdf('Partition_Glass', 'Partition & Door', pt_glass_dict, 'pt_out')">
- <i class="fa-solid fa-qrcode"></i> <span>2. GLASS PDF + QR</span>
+ <i class="fa-solid fa-hashtag"></i> <span>2. GLASS PDF</span>
  </button>
  <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportAluPurchasePdf('Partition_Alu_Order', 'Partition & Door', pt_buckets)">
  <i class="fa-solid fa-ruler-horizontal"></i> <span>3. ALU PURCHASE</span>
@@ -3093,7 +3093,39 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <!-- ================= 8. PRO QUOTATION SCREEN ================= -->
  <div id="screen-quotation" class="screen">
  <div class="form-box">
- <!-- v142: Active Project Auto-Bill Sync Bar -->
+ <!-- v144: Separate QUOTATION vs BILL / INVOICE Mode Switcher -->
+ <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#e2e8f0; padding:4px; border-radius:12px; margin-bottom:10px;">
+   <button type="button" id="btnDocModeQuotation" onclick="setBillingDocMode('quotation')" style="border:none; border-radius:9px; padding:10px 6px; font-size:0.78rem; font-weight:800; cursor:pointer; background:#0284c7; color:#fff; display:flex; align-items:center; justify-content:center; gap:5px;">
+     <i class="fa-solid fa-file-lines"></i> <span data-qb-i18n="tab_quote">QUOTATION</span>
+   </button>
+   <button type="button" id="btnDocModeBill" onclick="setBillingDocMode('bill')" style="border:none; border-radius:9px; padding:10px 6px; font-size:0.78rem; font-weight:800; cursor:pointer; background:transparent; color:#334155; display:flex; align-items:center; justify-content:center; gap:5px;">
+     <i class="fa-solid fa-file-invoice-dollar"></i> <span data-qb-i18n="tab_bill">BILL / INVOICE</span>
+   </button>
+ </div>
+ <!-- Quotation Revision / Bill Stage Quick Bar -->
+ <div id="sw_qb_mode_bar" style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:7px 10px; margin-bottom:10px; flex-wrap:wrap;">
+   <div id="sw_quote_rev_wrap" style="display:flex; align-items:center; gap:6px;">
+     <span style="font-size:0.72rem; font-weight:800; color:#0369a1;" data-qb-i18n="lbl_rev">Revision:</span>
+     <select id="q_quote_rev" style="padding:4px 8px; border:1px solid #7dd3fc; border-radius:7px; font-size:0.74rem; font-weight:800; background:#fff; color:#0f172a;">
+       <option value="Rev-1" selected>Rev-1 (Initial)</option>
+       <option value="Rev-2">Rev-2 (Revised)</option>
+       <option value="Rev-3">Rev-3 (Final Quote)</option>
+     </select>
+   </div>
+   <div id="sw_bill_stage_wrap" style="display:none; align-items:center; gap:6px;">
+     <span style="font-size:0.72rem; font-weight:800; color:#0f172a;" data-qb-i18n="lbl_stage">Bill Stage:</span>
+     <select id="q_running_stage" onchange="syncRunningStageToQStage()" style="padding:4px 8px; border:1px solid #94a3b8; border-radius:7px; font-size:0.74rem; font-weight:800; background:#fff; color:#0f172a;">
+       <option value="1st Running Bill">1st Running Bill</option>
+       <option value="2nd Running Bill">2nd Running Bill</option>
+       <option value="3rd Running Bill">3rd Running Bill</option>
+       <option value="Final Invoice" selected>Final Invoice</option>
+     </select>
+   </div>
+   <button type="button" id="sw_top_export_pdf_btn" onclick="exportBillPdf()" style="background:#0f172a; color:#fbbf24; border:none; border-radius:8px; padding:6px 11px; font-size:0.72rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:5px;">
+     <i class="fa-solid fa-file-pdf"></i> <span id="sw_top_export_pdf_lbl" data-qb-i18n="btn_quote_pdf">QUOTATION PDF</span>
+   </button>
+ </div>
+ <!-- v144: Active Project Auto-Bill Sync Bar -->
  <div style="background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:11px; padding:9px 10px; margin-bottom:10px;">
    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
      <div style="min-width:0; flex:1;">
@@ -3107,7 +3139,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
    </div>
    <div id="sw_q_sync_status" style="font-size:0.68rem; font-weight:700; color:#0f766e; margin-top:4px; display:none;"></div>
  </div>
- <!-- v142: Live Editable Bill Items List (Rate / Qty / Remove) -->
+ <!-- v144: Live Editable Bill Items List (Rate / Qty / Remove) -->
  <div id="sw_editable_bill_box" style="display:none; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:11px; padding:9px; margin-bottom:10px;">
    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
      <span style="font-size:0.73rem; font-weight:800; color:#0f172a;"><i class="fa-solid fa-pen-to-square" style="color:#7c3aed;"></i> <span data-np-i18n="edit_bill_title">EDIT BILL RATES &amp; QTY</span></span>
@@ -4439,7 +4471,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
          <i class="fa-solid fa-calculator"></i> + CALCULATE ALL
        </button>
        <button type="button" class="action-btn" style="background:#0284c7; padding:11px 6px; font-size:0.78rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('CAD_Studio_Glass', 'Custom CAD Design', cad_glass_dict, 'cad_out')">
-         <i class="fa-solid fa-qrcode"></i> GLASS PDF + QR
+         <i class="fa-solid fa-hashtag"></i> GLASS PDF
        </button>
      </div>
    </div>
@@ -5793,7 +5825,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=142"></script>
+  <script src="app.js?v=144"></script>
 <!-- Instant PWA & Offline Service Worker Registration -->
 <script>
   if ('serviceWorker' in navigator) {
@@ -5895,7 +5927,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
   </div>
 
 
-<!-- v142: NEW PROJECT MODAL -->
+<!-- v144: NEW PROJECT MODAL -->
 <div id="swNewProjectModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99998; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#ffffff; border-radius:16px; width:100%; max-width:400px; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.35);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -5927,7 +5959,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
   </div>
 </div>
 
-<!-- v142: SAVED PROJECTS SWITCHER MODAL -->
+<!-- v144: SAVED PROJECTS SWITCHER MODAL -->
 <div id="swSavedProjectsModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99998; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#ffffff; border-radius:16px; width:100%; max-width:420px; max-height:82vh; display:flex; flex-direction:column; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.35);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -5941,6 +5973,67 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     <button type="button" onclick="closeSavedProjectsModal(); openNewProjectModal();" style="background:#0f766e; color:#fff; border:none; border-radius:10px; padding:10px; font-size:0.8rem; font-weight:800; cursor:pointer; width:100%;">
       <i class="fa-solid fa-plus"></i> <span data-np-i18n="btn_new_proj">New Project</span>
     </button>
+  </div>
+</div>
+
+
+<!-- v144: FULL BILL / QUOTATION ITEM EDIT MODAL -->
+<div id="swEditBillItemModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:99999; align-items:center; justify-content:center; padding:14px;">
+  <div style="background:#ffffff; border-radius:16px; width:100%; max-width:420px; max-height:88vh; overflow-y:auto; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.4);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="font-size:0.92rem; font-weight:800; color:#0f172a;">
+        <i class="fa-solid fa-pen-to-square" style="color:#0284c7;"></i>
+        <span data-qb-i18n="edit_modal_title">Edit Bill / Quotation Item</span>
+      </div>
+      <button type="button" onclick="closeEditBillItemModal()" style="background:#f1f5f9; border:none; border-radius:8px; padding:4px 10px; font-weight:800; cursor:pointer;">✕</button>
+    </div>
+    <input type="hidden" id="sw_eb_idx" value="-1">
+    <div class="form-group" style="margin-bottom:8px;">
+      <label style="font-size:0.74rem; font-weight:800; color:#334155;" data-qb-i18n="eb_type">Item Type / Description:</label>
+      <input type="text" id="sw_eb_type" style="width:100%; box-sizing:border-box; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.82rem; font-weight:700;">
+    </div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <label style="font-size:0.74rem; font-weight:800; color:#334155;" data-qb-i18n="eb_loc">Room / Location:</label>
+      <input type="text" id="sw_eb_loc" style="width:100%; box-sizing:border-box; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.82rem; font-weight:700;">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
+      <div class="form-group">
+        <label style="font-size:0.72rem; font-weight:800; color:#334155;" data-qb-i18n="eb_h">Height (ft):</label>
+        <input type="number" step="0.01" id="sw_eb_h" style="width:100%; box-sizing:border-box; padding:8px 6px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.82rem; font-weight:700;">
+      </div>
+      <div class="form-group">
+        <label style="font-size:0.72rem; font-weight:800; color:#334155;" data-qb-i18n="eb_w">Width (ft):</label>
+        <input type="number" step="0.01" id="sw_eb_w" style="width:100%; box-sizing:border-box; padding:8px 6px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.82rem; font-weight:700;">
+      </div>
+      <div class="form-group">
+        <label style="font-size:0.72rem; font-weight:800; color:#334155;" data-qb-i18n="eb_qty">Qty (Pcs):</label>
+        <input type="number" min="1" id="sw_eb_qty" style="width:100%; box-sizing:border-box; padding:8px 6px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.82rem; font-weight:700;">
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+      <div class="form-group">
+        <label style="font-size:0.72rem; font-weight:800; color:#334155;" data-qb-i18n="eb_alu">Alu / uPVC Color:</label>
+        <input type="text" id="sw_eb_color" style="width:100%; box-sizing:border-box; padding:8px 8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.8rem; font-weight:600;">
+      </div>
+      <div class="form-group">
+        <label style="font-size:0.72rem; font-weight:800; color:#334155;" data-qb-i18n="eb_thick">Profile Thickness:</label>
+        <input type="text" id="sw_eb_thick" style="width:100%; box-sizing:border-box; padding:8px 8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.8rem; font-weight:600;">
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+      <div class="form-group">
+        <label style="font-size:0.72rem; font-weight:800; color:#334155;" data-qb-i18n="eb_glass">Glass / Panel Spec:</label>
+        <input type="text" id="sw_eb_glass" style="width:100%; box-sizing:border-box; padding:8px 8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.8rem; font-weight:600;">
+      </div>
+      <div class="form-group">
+        <label style="font-size:0.72rem; font-weight:800; color:#0f766e;" data-qb-i18n="eb_rate">Rate (₹ / Sq.Ft):</label>
+        <input type="number" step="1" id="sw_eb_rate" style="width:100%; box-sizing:border-box; padding:8px 8px; border:1.5px solid #0284c7; border-radius:8px; font-size:0.84rem; font-weight:800; color:#0f172a;">
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:8px;">
+      <button type="button" onclick="closeEditBillItemModal()" style="background:#e2e8f0; color:#334155; border:none; border-radius:10px; padding:10px; font-size:0.8rem; font-weight:800; cursor:pointer;" data-qb-i18n="btn_cancel">Cancel</button>
+      <button type="button" onclick="saveEditedBillItem()" style="background:#0284c7; color:#fff; border:none; border-radius:10px; padding:10px; font-size:0.8rem; font-weight:800; cursor:pointer;" data-qb-i18n="btn_save_item">Save Changes</button>
+    </div>
   </div>
 </div>
 
