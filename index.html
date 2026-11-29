@@ -52,7 +52,7 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v139') caches.delete(k);
+            if (k !== 'smart-worker-pro-v140') caches.delete(k);
           });
         });
       }
@@ -5745,7 +5745,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=139"></script>
+  <script src="app.js?v=140"></script>
 <!-- Instant PWA & Offline Service Worker Registration -->
 <script>
   if ('serviceWorker' in navigator) {

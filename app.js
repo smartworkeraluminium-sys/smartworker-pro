@@ -13494,7 +13494,7 @@ function acceptAndClosePrivacyLegalModal() {
     if ('caches' in window) {
         caches.keys().then(keys => {
             keys.forEach(k => {
-                if (k !== 'smart-worker-pro-v139') caches.delete(k);
+                if (k !== 'smart-worker-pro-v140') caches.delete(k);
     try { renderDoorRowBuilder(); renderPtCadDesigner(); renderCasementSectionDesigner(); } catch(e){}
             });
         }).catch(() => {});
@@ -16885,26 +16885,9 @@ function toEnglishPdfSafe(text) {
 
 // Global jsPDF safety patch: guarantees ALL PDFs stay 100% clean English even if user typed Bengali/Hindi!
 function patchJsPdfSafeText() {
-  var jsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
-  if (!jsPDF || !jsPDF.API || jsPDF.API._swPdfSafePatched) return;
-  jsPDF.API._swPdfSafePatched = true;
-  var origText = jsPDF.API.text;
-  jsPDF.API.text = function(txt, x, y, opts, transform) {
-    if (typeof txt === 'string') txt = toEnglishPdfSafe(txt);
-    else if (Array.isArray(txt)) txt = txt.map(function(line) { return typeof line === 'string' ? toEnglishPdfSafe(line) : line; });
-    return origText.call(this, txt, x, y, opts, transform);
-  };
-  if (jsPDF.API.autoTable) {
-    var origAT = jsPDF.API.autoTable;
-    jsPDF.API.autoTable = function(opts) {
-      if (opts && Array.isArray(opts.head)) {
-        opts.head = opts.head.map(function(row) { return Array.isArray(row) ? row.map(function(c) { return typeof c === 'string' ? toEnglishPdfSafe(c) : c; }) : row; });
-      }
-      if (opts && Array.isArray(opts.body)) {
-        opts.body = opts.body.map(function(row) { return Array.isArray(row) ? row.map(function(c) { return typeof c === 'string' ? toEnglishPdfSafe(c) : c; }) : row; });
-      }
-      return origAT.call(this, opts);
-    };
+  // Handled safely per-instance by v140 constructor wrapper (jsPDF 2.5.1 defines text/save on instance, NOT jsPDF.API!)
+  if (typeof window._swInstallV140JsPdfWrapper === 'function') {
+    window._swInstallV140JsPdfWrapper();
   }
 }
 
@@ -20614,7 +20597,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
 
 
 
-// ==================== v139: UNIVERSAL ANDROID CHROME / PWA PDF ENGINE (DOWNLOAD + SHARE + OPEN + CDN FALLBACK) ====================
+// ==================== v140: INSTANCE-SAFE jsPDF 2.5.1 WRAPPER + ANDROID PWA PDF SHEET ====================
 (function () {
   var _lastPdfBlob = null;
   var _lastPdfUrl = '';
@@ -20626,31 +20609,6 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     s.onload = function () { if (cb) cb(true); };
     s.onerror = function () { if (cb) cb(false); };
     document.head.appendChild(s);
-  }
-
-  function ensureJsPdfLoaded(cb) {
-    var hasPdf = !!(window.jspdf && window.jspdf.jsPDF) || !!window.jsPDF;
-    var jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
-    var hasAT = !!(jsPDFCtor && jsPDFCtor.API && jsPDFCtor.API.autoTable);
-    if (hasPdf && hasAT) {
-      installUniversalPdfSave();
-      if (cb) cb(true);
-      return;
-    }
-    if (!hasPdf) {
-      loadScriptFallback('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', function (ok1) {
-        if (!ok1) { if (cb) cb(false); return; }
-        loadScriptFallback('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.28/dist/jspdf.plugin.autotable.min.js', function () {
-          installUniversalPdfSave();
-          if (cb) cb(true);
-        });
-      });
-    } else if (!hasAT) {
-      loadScriptFallback('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.28/dist/jspdf.plugin.autotable.min.js', function () {
-        installUniversalPdfSave();
-        if (cb) cb(true);
-      });
-    }
   }
 
   function triggerDirectBlobDownload(blobUrl, safeName) {
@@ -20685,16 +20643,13 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         return;
       }
     } catch (e) {}
-    // Fallback: open PDF so user can Save/Share from viewer
     window._swPdfActionOpen();
   };
 
   window._swPdfActionOpen = function () {
     if (!_lastPdfUrl) return;
     var w = window.open(_lastPdfUrl, '_blank');
-    if (!w) {
-      window.location.href = _lastPdfUrl;
-    }
+    if (!w) window.location.href = _lastPdfUrl;
   };
 
   function showPdfReadySheet(safeName) {
@@ -20721,43 +20676,111 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     sheet.style.display = 'block';
   }
 
-  function installUniversalPdfSave() {
-    if (typeof patchJsPdfSafeText === 'function') {
-      try { patchJsPdfSafeText(); } catch (e) {}
-    }
-    var jsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
-    if (!jsPDF || !jsPDF.API || jsPDF.API._swReliableSaveV139) return;
-    jsPDF.API._swReliableSaveV139 = true;
-    var origSave = jsPDF.API.save;
+  function enhanceDocInstance(doc) {
+    if (!doc || doc._swEnhancedV140) return doc;
+    doc._swEnhancedV140 = true;
 
-    jsPDF.API.save = function (filename, options) {
+    // 1. Safe English transliteration on doc.text (ONLY when doc.text is a real function!)
+    if (typeof doc.text === 'function') {
+      var origText = doc.text.bind(doc);
+      doc.text = function (txt, x, y, opts, transform) {
+        if (typeof toEnglishPdfSafe === 'function') {
+          if (typeof txt === 'string') txt = toEnglishPdfSafe(txt);
+          else if (Array.isArray(txt)) txt = txt.map(function (line) { return typeof line === 'string' ? toEnglishPdfSafe(line) : line; });
+        }
+        return origText(txt, x, y, opts, transform);
+      };
+    }
+
+    // 2. Safe English transliteration on doc.autoTable (ONLY when doc.autoTable is a real function!)
+    if (typeof doc.autoTable === 'function') {
+      var origAT = doc.autoTable.bind(doc);
+      doc.autoTable = function (opts) {
+        if (opts && typeof toEnglishPdfSafe === 'function') {
+          if (Array.isArray(opts.head)) {
+            opts.head = opts.head.map(function (row) { return Array.isArray(row) ? row.map(function (c) { return typeof c === 'string' ? toEnglishPdfSafe(c) : c; }) : row; });
+          }
+          if (Array.isArray(opts.body)) {
+            opts.body = opts.body.map(function (row) { return Array.isArray(row) ? row.map(function (c) { return typeof c === 'string' ? toEnglishPdfSafe(c) : c; }) : row; });
+          }
+        }
+        return origAT(opts);
+      };
+    }
+
+    // 3. Reliable Android Chrome + PWA doc.save()
+    var origSave = (typeof doc.save === 'function') ? doc.save.bind(doc) : null;
+    doc.save = function (filename, options) {
       var safeName = String(filename || ('SmartWorker_' + Date.now() + '.pdf')).replace(/[\\/:*?"<>|]/g, '_');
       if (!/\.pdf$/i.test(safeName)) safeName += '.pdf';
       try {
-        var blob = this.output('blob');
-        if (blob && typeof URL !== 'undefined' && URL.createObjectURL) {
-          if (_lastPdfUrl) {
-            var oldUrl = _lastPdfUrl;
-            setTimeout(function () { try { URL.revokeObjectURL(oldUrl); } catch (e) {} }, 5000);
+        if (typeof doc.output === 'function') {
+          var blob = doc.output('blob');
+          if (blob && typeof URL !== 'undefined' && URL.createObjectURL) {
+            if (_lastPdfUrl) {
+              var oldUrl = _lastPdfUrl;
+              setTimeout(function () { try { URL.revokeObjectURL(oldUrl); } catch (e) {} }, 5000);
+            }
+            _lastPdfBlob = blob;
+            _lastPdfName = safeName;
+            _lastPdfUrl = URL.createObjectURL(blob);
+            triggerDirectBlobDownload(_lastPdfUrl, safeName);
+            showPdfReadySheet(safeName);
+            return doc;
           }
-          _lastPdfBlob = blob;
-          _lastPdfName = safeName;
-          _lastPdfUrl = URL.createObjectURL(blob);
-
-          // 1. Trigger direct download immediately
-          triggerDirectBlobDownload(_lastPdfUrl, safeName);
-          // 2. Show Android PWA / Chrome Ready Sheet (Download + Share/WhatsApp + Open)
-          showPdfReadySheet(safeName);
-          return this;
         }
       } catch (err) {
-        console.warn('Universal PDF save fallback:', err);
+        console.warn('Blob PDF save fallback:', err);
       }
-      return origSave.call(this, safeName, options);
+      if (origSave) return origSave(safeName, options);
+      return doc;
     };
+
+    return doc;
   }
 
-  // Wrap all PDF export functions with clean error reporting & jsPDF auto-load
+  window._swInstallV140JsPdfWrapper = function () {
+    var rawCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
+    if (!rawCtor || rawCtor._swWrappedCtorV140) return;
+
+    var WrappedJsPDF = function () {
+      var args = Array.prototype.slice.call(arguments);
+      var inst = new (Function.prototype.bind.apply(rawCtor, [null].concat(args)))();
+      return enhanceDocInstance(inst);
+    };
+    WrappedJsPDF.prototype = rawCtor.prototype;
+    WrappedJsPDF.API = rawCtor.API;
+    WrappedJsPDF._swWrappedCtorV140 = true;
+
+    if (window.jspdf && window.jspdf.jsPDF) window.jspdf.jsPDF = WrappedJsPDF;
+    if (window.jsPDF) window.jsPDF = WrappedJsPDF;
+  };
+
+  function ensureJsPdfLoaded(cb) {
+    var rawCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
+    var hasPdf = !!rawCtor;
+    var hasAT = !!(rawCtor && rawCtor.API && typeof rawCtor.API.autoTable === 'function');
+    if (hasPdf && hasAT) {
+      window._swInstallV140JsPdfWrapper();
+      if (cb) cb(true);
+      return;
+    }
+    if (!hasPdf) {
+      loadScriptFallback('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', function (ok1) {
+        if (!ok1) { if (cb) cb(false); return; }
+        loadScriptFallback('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.28/dist/jspdf.plugin.autotable.min.js', function () {
+          window._swInstallV140JsPdfWrapper();
+          if (cb) cb(true);
+        });
+      });
+    } else if (!hasAT) {
+      loadScriptFallback('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.28/dist/jspdf.plugin.autotable.min.js', function () {
+        window._swInstallV140JsPdfWrapper();
+        if (cb) cb(true);
+      });
+    }
+  }
+
   function wrapPdfExporters() {
     var fnNames = [
       'exportCutPdf', 'exportGlassPdf', 'exportAluPurchasePdf', 'exportHardwarePdf',
@@ -20768,7 +20791,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     ];
     fnNames.forEach(function (name) {
       var orig = window[name];
-      if (typeof orig !== 'function' || orig._swWrappedV139) return;
+      if (typeof orig !== 'function' || orig._swWrappedV140) return;
       var wrapped = function () {
         var self = this;
         var args = arguments;
@@ -20783,19 +20806,19 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           });
           return;
         }
-        installUniversalPdfSave();
+        window._swInstallV140JsPdfWrapper();
         try {
           return orig.apply(self, args);
         } catch (err) {
           alert('PDF Error: ' + (err && err.message ? err.message : err));
         }
       };
-      wrapped._swWrappedV139 = true;
+      wrapped._swWrappedV140 = true;
       window[name] = wrapped;
     });
   }
 
-  installUniversalPdfSave();
+  window._swInstallV140JsPdfWrapper();
   window.addEventListener('DOMContentLoaded', function () {
     ensureJsPdfLoaded();
     wrapPdfExporters();
