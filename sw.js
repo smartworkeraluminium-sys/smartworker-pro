@@ -1,13 +1,15 @@
-const CACHE_NAME = 'smart-worker-pro-v137';
+const CACHE_NAME = 'smart-worker-pro-v139';
 const CORE_ASSETS = [
   './',
   './index.html',
   './index.html?source=pwa',
   './style.css?v=107',
-  './app.js?v=136',
+  './app.js?v=139',
   './manifest.json',
   './logo.png?v=34',
-  './icon-192.png'
+  './icon-192.png',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js'
 ];
 
 self.addEventListener('install', function(event) {

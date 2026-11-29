@@ -6214,6 +6214,23 @@ function calculatePartition() {
   if (totAcpPcs > 0) out += `• TOTAL 4'x8' ACP BOARD: ${packedAcp.length} Sheet(s) (${totAcpPcs} Cut Pcs)\n`;
   if (totJaliPcs > 0) out += `• TOTAL JALI / MESH: ${totJaliPcs} Pcs (${totJaliSqFt.toFixed(2)} Sq.Ft)\n`;
 
+  const ptDoorLeaves = leaves.reduce((s, lf) => s + (lf.mat === 'DOOR_2' ? 2 : (lf.mat === 'DOOR_1' ? 1 : 0)), 0) + (doorGroups ? doorGroups.length : 0);
+  const ptPerimFt = Math.max(8, Math.ceil(((d.h + d.w) * 2) / 12));
+  const ptRubberM = Math.max(4, Math.ceil((totGlassSqFt + (totAcpPcs * 6)) * 1.4));
+  const ptSilicone = Math.max(1, Math.ceil(netBillableSqFt / 45));
+  const ptScrews = Math.max(24, Math.ceil(netBillableSqFt * 1.2));
+  const ptFasteners = Math.max(8, Math.ceil(ptPerimFt / 2));
+  out += `\n--- HARDWARE & CONSUMABLES ---\n`;
+  if (ptDoorLeaves > 0) {
+    out += `> Heavy Door Hinges (SS): ${ptDoorLeaves * 3} Pcs\n`;
+    out += `> Mortise Door Lock + Handle Set: ${ptDoorLeaves} Set\n`;
+    out += `> Door Stopper / Buffer: ${ptDoorLeaves} Pcs\n`;
+  }
+  out += `> EPDM Glass / ACP Beading Rubber: ${ptRubberM} m\n`;
+  out += `> Self-Tapping Screws (1.5"): ${ptScrews} Pcs\n`;
+  out += `> Wall Fixing Fasteners / Rawl Plugs: ${ptFasteners} Pcs\n`;
+  out += `> Silicone Sealant Tube: ${ptSilicone} Pcs\n`;
+
   const prevOut = document.getElementById('pt_out').textContent;
   document.getElementById('pt_out').textContent = out + "===================================\n\n" + prevOut;
   document.getElementById('pt_mat_out').textContent = generateMaterialList(pt_buckets);
@@ -11610,8 +11627,15 @@ function applyLanguageTranslations(lang) {
         var _mutTimer = null;
         var obs = new MutationObserver(function() {
           if (_swI18nApplying || currentAppLang === 'en') return;
+          var act = document.activeElement;
+          if (act && (act.tagName === 'SELECT' || act.tagName === 'INPUT' || act.tagName === 'TEXTAREA')) return;
           if (_mutTimer) clearTimeout(_mutTimer);
-          _mutTimer = setTimeout(function() { applyLanguageTranslations(currentAppLang); }, 250);
+          _mutTimer = setTimeout(function() {
+            var a2 = document.activeElement;
+            if (_swI18nApplying || currentAppLang === 'en') return;
+            if (a2 && (a2.tagName === 'SELECT' || a2.tagName === 'INPUT' || a2.tagName === 'TEXTAREA')) return;
+            applyLanguageTranslations(currentAppLang);
+          }, 400);
         });
         obs.observe(document.body, { childList: true, subtree: true });
       }
@@ -13470,7 +13494,7 @@ function acceptAndClosePrivacyLegalModal() {
     if ('caches' in window) {
         caches.keys().then(keys => {
             keys.forEach(k => {
-                if (k !== 'smart-worker-pro-v137') caches.delete(k);
+                if (k !== 'smart-worker-pro-v139') caches.delete(k);
     try { renderDoorRowBuilder(); renderPtCadDesigner(); renderCasementSectionDesigner(); } catch(e){}
             });
         }).catch(() => {});
@@ -19483,7 +19507,12 @@ function loadPhaseByOrderCode(codeInput) {
   var origApplyLang = window.applyLanguageTranslations;
   window.applyLanguageTranslations = function(lang) {
     if (origApplyLang) origApplyLang(lang);
-    try { if (typeof renderPhaseMaterialBox === 'function') renderPhaseMaterialBox(); } catch (e) {}
+    if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
+    try {
+      var bcBox = document.getElementById('bc_phase_order_box');
+      if (bcBox && bcBox.style.display !== 'none' && typeof renderPhaseMaterialBox === 'function') renderPhaseMaterialBox();
+    } catch (e) {}
+    finally { if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false; }
   };
 
   // Override renderPhaseMaterialBox with 100% 3-Language UI + Unique Order Code + Auto-Remaining-% Lookup
@@ -20122,16 +20151,23 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
   };
 
   window.applyWastageV137I18n = function () {
-    document.querySelectorAll('[data-wq-i18n]').forEach(function (el) {
-      var k = el.getAttribute('data-wq-i18n');
-      if (k) el.textContent = tWq(k);
-    });
-    var codeIn = document.getElementById('wq_fab_code_input');
-    if (codeIn) codeIn.placeholder = tWq('ph_code');
-    var pinIn = document.getElementById('wq_fab_pin_input');
-    if (pinIn) pinIn.placeholder = tWq('ph_pin');
-    var srch = document.getElementById('wq_search_id');
-    if (srch) srch.placeholder = tWq('ph_search');
+    if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
+    try {
+      document.querySelectorAll('[data-wq-i18n]').forEach(function (el) {
+        var k = el.getAttribute('data-wq-i18n');
+        if (!k) return;
+        var next = tWq(k);
+        if (el.textContent !== next) el.textContent = next;
+      });
+      var codeIn = document.getElementById('wq_fab_code_input');
+      if (codeIn && codeIn.placeholder !== tWq('ph_code')) codeIn.placeholder = tWq('ph_code');
+      var pinIn = document.getElementById('wq_fab_pin_input');
+      if (pinIn && pinIn.placeholder !== tWq('ph_pin')) pinIn.placeholder = tWq('ph_pin');
+      var srch = document.getElementById('wq_search_id');
+      if (srch && srch.placeholder !== tWq('ph_search')) srch.placeholder = tWq('ph_search');
+    } finally {
+      if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false;
+    }
   };
 
   window.toggleWastageGlassFields = function () {
@@ -20546,7 +20582,9 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
   if (typeof _origApplyLang === 'function') {
     window.applyLanguageTranslations = function (lang) {
       var res = _origApplyLang.apply(this, arguments);
+      if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
       try { window.applyWastageV137I18n(); } catch (e) {}
+      finally { if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false; }
       return res;
     };
   }
@@ -20571,5 +20609,199 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       window.toggleWastageGlassFields();
       window.applyWastageV137I18n();
     } catch (e) {}
+  });
+})();
+
+
+
+// ==================== v139: UNIVERSAL ANDROID CHROME / PWA PDF ENGINE (DOWNLOAD + SHARE + OPEN + CDN FALLBACK) ====================
+(function () {
+  var _lastPdfBlob = null;
+  var _lastPdfUrl = '';
+  var _lastPdfName = 'SmartWorker.pdf';
+
+  function loadScriptFallback(src, cb) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = function () { if (cb) cb(true); };
+    s.onerror = function () { if (cb) cb(false); };
+    document.head.appendChild(s);
+  }
+
+  function ensureJsPdfLoaded(cb) {
+    var hasPdf = !!(window.jspdf && window.jspdf.jsPDF) || !!window.jsPDF;
+    var jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
+    var hasAT = !!(jsPDFCtor && jsPDFCtor.API && jsPDFCtor.API.autoTable);
+    if (hasPdf && hasAT) {
+      installUniversalPdfSave();
+      if (cb) cb(true);
+      return;
+    }
+    if (!hasPdf) {
+      loadScriptFallback('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js', function (ok1) {
+        if (!ok1) { if (cb) cb(false); return; }
+        loadScriptFallback('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.28/dist/jspdf.plugin.autotable.min.js', function () {
+          installUniversalPdfSave();
+          if (cb) cb(true);
+        });
+      });
+    } else if (!hasAT) {
+      loadScriptFallback('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.28/dist/jspdf.plugin.autotable.min.js', function () {
+        installUniversalPdfSave();
+        if (cb) cb(true);
+      });
+    }
+  }
+
+  function triggerDirectBlobDownload(blobUrl, safeName) {
+    try {
+      var a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = safeName;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); } catch (e) {}
+      }, 600);
+    } catch (e) {}
+  }
+
+  window._swPdfActionDownload = function () {
+    if (_lastPdfUrl) triggerDirectBlobDownload(_lastPdfUrl, _lastPdfName);
+  };
+
+  window._swPdfActionShare = function () {
+    if (!_lastPdfBlob) return;
+    try {
+      var pdfFile = new File([_lastPdfBlob], _lastPdfName, { type: 'application/pdf' });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))) {
+        navigator.share({
+          title: _lastPdfName,
+          text: 'Smart Worker Pro PDF',
+          files: [pdfFile]
+        }).catch(function () {});
+        return;
+      }
+    } catch (e) {}
+    // Fallback: open PDF so user can Save/Share from viewer
+    window._swPdfActionOpen();
+  };
+
+  window._swPdfActionOpen = function () {
+    if (!_lastPdfUrl) return;
+    var w = window.open(_lastPdfUrl, '_blank');
+    if (!w) {
+      window.location.href = _lastPdfUrl;
+    }
+  };
+
+  function showPdfReadySheet(safeName) {
+    var sheet = document.getElementById('sw_pdf_ready_sheet');
+    if (!sheet) {
+      sheet = document.createElement('div');
+      sheet.id = 'sw_pdf_ready_sheet';
+      sheet.style.cssText = 'position:fixed; left:10px; right:10px; bottom:74px; z-index:999999; background:#0f172a; color:#fff; border-radius:14px; padding:12px; box-shadow:0 10px 30px rgba(0,0,0,0.45); border:1.5px solid #38bdf8; max-width:480px; margin:0 auto;';
+      document.body.appendChild(sheet);
+    }
+    var canNativeShare = !!(navigator.share);
+    sheet.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">' +
+        '<div style="font-size:0.8rem; font-weight:800; color:#38bdf8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
+          '<i class="fa-solid fa-file-pdf" style="color:#f87171;"></i> PDF Ready: ' + safeName +
+        '</div>' +
+        '<button type="button" onclick="document.getElementById(\'sw_pdf_ready_sheet\').style.display=\'none\'" style="background:#334155; color:#fff; border:none; border-radius:7px; padding:3px 9px; font-weight:800; cursor:pointer;">✕</button>' +
+      '</div>' +
+      '<div style="display:grid; grid-template-columns:' + (canNativeShare ? '1fr 1fr 1fr' : '1fr 1fr') + '; gap:6px;">' +
+        '<button type="button" onclick="_swPdfActionDownload()" style="background:#16a34a; color:#fff; border:none; border-radius:9px; padding:9px 6px; font-size:0.74rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-download"></i> Download</button>' +
+        (canNativeShare ? '<button type="button" onclick="_swPdfActionShare()" style="background:#0284c7; color:#fff; border:none; border-radius:9px; padding:9px 6px; font-size:0.74rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-share-nodes"></i> Share / Save</button>' : '') +
+        '<button type="button" onclick="_swPdfActionOpen()" style="background:#f59e0b; color:#0f172a; border:none; border-radius:9px; padding:9px 6px; font-size:0.74rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-eye"></i> Open PDF</button>' +
+      '</div>';
+    sheet.style.display = 'block';
+  }
+
+  function installUniversalPdfSave() {
+    if (typeof patchJsPdfSafeText === 'function') {
+      try { patchJsPdfSafeText(); } catch (e) {}
+    }
+    var jsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
+    if (!jsPDF || !jsPDF.API || jsPDF.API._swReliableSaveV139) return;
+    jsPDF.API._swReliableSaveV139 = true;
+    var origSave = jsPDF.API.save;
+
+    jsPDF.API.save = function (filename, options) {
+      var safeName = String(filename || ('SmartWorker_' + Date.now() + '.pdf')).replace(/[\\/:*?"<>|]/g, '_');
+      if (!/\.pdf$/i.test(safeName)) safeName += '.pdf';
+      try {
+        var blob = this.output('blob');
+        if (blob && typeof URL !== 'undefined' && URL.createObjectURL) {
+          if (_lastPdfUrl) {
+            var oldUrl = _lastPdfUrl;
+            setTimeout(function () { try { URL.revokeObjectURL(oldUrl); } catch (e) {} }, 5000);
+          }
+          _lastPdfBlob = blob;
+          _lastPdfName = safeName;
+          _lastPdfUrl = URL.createObjectURL(blob);
+
+          // 1. Trigger direct download immediately
+          triggerDirectBlobDownload(_lastPdfUrl, safeName);
+          // 2. Show Android PWA / Chrome Ready Sheet (Download + Share/WhatsApp + Open)
+          showPdfReadySheet(safeName);
+          return this;
+        }
+      } catch (err) {
+        console.warn('Universal PDF save fallback:', err);
+      }
+      return origSave.call(this, safeName, options);
+    };
+  }
+
+  // Wrap all PDF export functions with clean error reporting & jsPDF auto-load
+  function wrapPdfExporters() {
+    var fnNames = [
+      'exportCutPdf', 'exportGlassPdf', 'exportAluPurchasePdf', 'exportHardwarePdf',
+      'exportAluPdf', 'exportHwPdf', 'exportPartitionProCutPdf', 'exportUpvcPurchasePdf',
+      'exportSiteKhataMasterPdf', 'exportKhataMaterialOrderPdf', 'exportBillPdf',
+      'downloadLedgerPdf', 'exportBcPhasePdf', 'exportBarCuttingPdf',
+      'exportGlassStockBillPdf', 'exportGlassSheetDrawingPdf', 'downloadGlassFabricatorPdf'
+    ];
+    fnNames.forEach(function (name) {
+      var orig = window[name];
+      if (typeof orig !== 'function' || orig._swWrappedV139) return;
+      var wrapped = function () {
+        var self = this;
+        var args = arguments;
+        var hasPdf = !!(window.jspdf && window.jspdf.jsPDF) || !!window.jsPDF;
+        if (!hasPdf) {
+          ensureJsPdfLoaded(function (ok) {
+            if (!ok) {
+              alert('PDF library could not load. Please check internet once and refresh the app.');
+              return;
+            }
+            try { orig.apply(self, args); } catch (err) { alert('PDF Error: ' + (err && err.message ? err.message : err)); }
+          });
+          return;
+        }
+        installUniversalPdfSave();
+        try {
+          return orig.apply(self, args);
+        } catch (err) {
+          alert('PDF Error: ' + (err && err.message ? err.message : err));
+        }
+      };
+      wrapped._swWrappedV139 = true;
+      window[name] = wrapped;
+    });
+  }
+
+  installUniversalPdfSave();
+  window.addEventListener('DOMContentLoaded', function () {
+    ensureJsPdfLoaded();
+    wrapPdfExporters();
+  });
+  window.addEventListener('load', function () {
+    ensureJsPdfLoaded();
+    wrapPdfExporters();
   });
 })();
