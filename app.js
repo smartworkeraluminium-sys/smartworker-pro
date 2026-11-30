@@ -9167,57 +9167,7 @@ function autofillCustomer() {
   doc.text(`Customer Signature: ___________________ Authorized Signature (${shop_name}): ___________________`, 14, footerY + 11);
 
 
-  // Draw Smart Glass Fabricator QR Auto-Load Box on the Bill PDF so Glass Fabricator can scan the Bill directly!
-  try {
-    const billSwgPayload = buildGlassOrderQrPayloadFromBillItems(effectiveItems, c_name);
-    if (billSwgPayload && typeof generateQrMatrix === 'function') {
-      window.lastGeneratedGlassOrderCode = billSwgPayload;
-      let qrBoxY = footerY + 13;
-      const pageH = doc.internal.pageSize.getHeight();
-      if (qrBoxY + 34 > pageH - 6) {
-        doc.addPage();
-        qrBoxY = 16;
-      }
-      doc.setFillColor(240, 249, 255);
-      doc.setDrawColor(2, 132, 199);
-      doc.setLineWidth(0.5);
-      doc.roundedRect(14, qrBoxY, 182, 32, 2, 2, 'FD');
-
-      const qrMat = generateQrMatrix(billSwgPayload);
-      const qrMm = 26;
-      const qx = 17;
-      const qy = qrBoxY + 3;
-      doc.setFillColor(255, 255, 255);
-      doc.rect(qx - 1, qy - 1, qrMm + 2, qrMm + 2, 'F');
-      const n = qrMat.length;
-      const cMm = qrMm / n;
-      doc.setFillColor(15, 23, 42);
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          if (qrMat[r][c]) doc.rect(qx + c * cMm, qy + r * cMm, cMm + 0.03, cMm + 0.03, 'F');
-        }
-      }
-
-      const tx = qx + qrMm + 5;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.8);
-      doc.setTextColor(3, 105, 161);
-      doc.text("FOR GLASS FABRICATOR / GLASS SHOP (1-SCAN AUTO-LOAD TO 4x8 SHEET):", tx, qrBoxY + 7);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.6);
-      doc.setTextColor(30, 41, 59);
-      doc.text("Scan this Bill QR Code in Smart Worker Pro -> Glass Cutting (4x8 Sheet) to auto-load all", tx, qrBoxY + 12.5);
-      doc.text("glass sizes, quantities, glass type, thickness & generate the 4x8 cutting layout chart!", tx, qrBoxY + 17);
-      doc.setFont("courier", "bold");
-      doc.setFontSize(6.6);
-      doc.setTextColor(15, 118, 110);
-      const billShortId = generateShortGlassOrderId(billSwgPayload);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10.5);
-      doc.setTextColor(2, 132, 199);
-      doc.text("4-DIGIT ORDER CODE: " + billShortId + "  (Type in Glass Cutting)", tx, qrBoxY + 25);
-    }
-  } catch (err) {}
+  // Legacy Bill QR removed in v146
 
   doc.save(`Invoice_${c_name.replace(/\s+/g, '_')}.pdf`);
 }
@@ -13468,7 +13418,7 @@ function acceptAndClosePrivacyLegalModal() {
     if ('caches' in window) {
         caches.keys().then(keys => {
             keys.forEach(k => {
-                if (k !== 'smart-worker-pro-v145') caches.delete(k);
+                if (k !== 'smart-worker-pro-v146') caches.delete(k);
     try { renderDoorRowBuilder(); renderPtCadDesigner(); renderCasementSectionDesigner(); } catch(e){}
             });
         }).catch(() => {});
@@ -22855,5 +22805,324 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     wrapAutoSaveHooks();
     window.restoreLiveSessionIfAvailable(false);
     setTimeout(window.restoreSavedProjectsFromFirebaseIfEmpty, 1800);
+  });
+})();
+
+
+
+// ==================== v146: ZERO-OVERLAP 4-LINE PDF HEADER + 1-CLICK ALL-IN-ONE MASTER PDF ====================
+(function () {
+  var MP_I18N = {
+    en: { btn_all_pdf: 'ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)' },
+    bn: { btn_all_pdf: 'অল-ইন-ওয়ান মাস্টার PDF (কাটিং + গ্লাস + মাল + হার্ডওয়্যার)' },
+    hi: { btn_all_pdf: 'ऑल-इन-वन मास्टर PDF (कटिंग + ग्लास + माल + हार्डवेयर)' }
+  };
+
+  function getLang() {
+    try {
+      var l = localStorage.getItem('sw_lang');
+      return (l === 'bn' || l === 'hi' || l === 'en') ? l : 'en';
+    } catch (e) { return 'en'; }
+  }
+
+  function safeStr(s) {
+    if (typeof toEnglishPdfSafe === 'function') return toEnglishPdfSafe(String(s || ''));
+    return String(s || '').replace(/[^\x20-\x7E]/g, '').trim();
+  }
+
+  window.applyMasterPdfV146I18n = function () {
+    if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = true;
+    try {
+      var l = getLang();
+      var txt = (MP_I18N[l] && MP_I18N[l].btn_all_pdf) || MP_I18N.en.btn_all_pdf;
+      document.querySelectorAll('[data-mp-i18n="btn_all_pdf"]').forEach(function (el) {
+        if (el.textContent !== txt) el.textContent = txt;
+      });
+    } finally {
+      if (typeof _swI18nApplying !== 'undefined') _swI18nApplying = false;
+    }
+  };
+
+  // Definitive Clean 4-Line Zero-Overlap Header (replaces old overlapping v141/v145 wrappers!)
+  // Line 1 (y=9):    Workshop Name
+  // Line 2 (y=14.5): Workshop Contact / Address / Email
+  // Line 3 (y=20.5): Document Title (Bold White)
+  // Line 4 (y=26.5): Party: <Name> | Site: <Site> | <Meta> (Own dedicated line — ZERO overlap, ZERO duplicate, ZERO customer phone!)
+  window.drawDocHeaderWithLogo = function (doc, title, subtitle, themeColor) {
+    themeColor = themeColor || [15, 23, 42];
+    var pageW = (doc.internal && doc.internal.pageSize && doc.internal.pageSize.getWidth) ? doc.internal.pageSize.getWidth() : 297;
+    var profile = {};
+    try { profile = JSON.parse(localStorage.getItem('sw_profile') || '{}'); } catch (e) {}
+
+    var shopName = safeStr(profile.shop_name || profile.companyName || 'ALUMINIUM & uPVC FABRICATION WORKSHOP').toUpperCase();
+    var ownerName = (profile.name && profile.name !== 'Fabricator') ? safeStr(profile.name) : '';
+    var contact = safeStr(profile.phone || '');
+    var email = (profile.email && profile.email.indexOf('@smartworker.app') === -1) ? safeStr(profile.email) : '';
+    var gst = safeStr(profile.gst || '');
+    var addr = (profile.address && profile.address !== 'Fabrication Workshop') ? safeStr(profile.address) : '';
+    var customLogo = null;
+    try { customLogo = localStorage.getItem('sw_custom_logo'); } catch (e) {}
+
+    // 31mm Banner + 1mm Steel Accent Strip
+    doc.setFillColor(themeColor[0], themeColor[1], themeColor[2]);
+    doc.rect(0, 0, pageW, 31, 'F');
+    doc.setFillColor(2, 132, 199);
+    doc.rect(0, 31, pageW, 1, 'F');
+
+    var textStartX = 14;
+    if (customLogo) {
+      try {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(12, 4, 23, 23, 2.5, 2.5, 'F');
+        var fmt = customLogo.indexOf('image/png') !== -1 ? 'PNG' : 'JPEG';
+        doc.addImage(customLogo, fmt, 13, 5, 21, 21);
+        textStartX = 40;
+      } catch (e) {
+        textStartX = 14;
+      }
+    }
+
+    var maxW = Math.max(80, pageW - textStartX - 14);
+
+    // Line 1 (y = 9): Workshop Name
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12.5);
+    doc.setTextColor(251, 191, 36);
+    var shopLine = doc.splitTextToSize(shopName, maxW)[0] || shopName;
+    doc.text(shopLine, textStartX, 9);
+
+    // Line 2 (y = 14.5): Workshop Details
+    var detailParts = [];
+    if (ownerName) detailParts.push('Prop: ' + ownerName);
+    if (addr) detailParts.push(addr);
+    if (contact) detailParts.push('Mob: ' + contact);
+    if (email) detailParts.push('Email: ' + email);
+    if (gst) detailParts.push('GSTIN: ' + gst);
+    var infoLine = detailParts.length ? detailParts.join(' | ') : 'Professional Aluminium, uPVC & Glass Fabrication';
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.6);
+    doc.setTextColor(226, 232, 240);
+    doc.text(doc.splitTextToSize(infoLine, maxW)[0] || infoLine, textStartX, 14.5);
+
+    // Line 3 (y = 20.5): Document Title (Own dedicated line!)
+    var cleanTitle = safeStr(title || 'WORKSHOP JOB SHEET').toUpperCase();
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(255, 255, 255);
+    doc.text(doc.splitTextToSize(cleanTitle, maxW)[0] || cleanTitle, textStartX, 20.5);
+
+    // Line 4 (y = 26.5): Party-Safe Subtitle (Single Party: Name | Site: Address — NEVER duplicates, NEVER leaks customer phone!)
+    var rawSub = safeStr(subtitle || '');
+    // Strip any accidental old Project: or Party: prefix before building one single clean prefix
+    rawSub = rawSub.replace(/Project:\s*[^|]+\|?\s*/gi, '').replace(/Party:\s*[^|]+\|?\s*/gi, '').replace(/Site:\s*[^|]+\|?\s*/gi, '').trim();
+    rawSub = rawSub.replace(/^\|\s*|\s*\|$/g, '').trim();
+
+    var act = (typeof window.getActiveProjectRecord === 'function') ? window.getActiveProjectRecord() : null;
+    var subParts = [];
+    if (act && act.name) {
+      var pName = safeStr(act.name);
+      var pSite = act.site ? safeStr(act.site) : '';
+      var custPhoneDigits = String(act.phone || '').replace(/\D/g, '');
+      if (custPhoneDigits.length >= 8) {
+        rawSub = rawSub.replace(new RegExp(custPhoneDigits, 'g'), '').trim();
+      }
+      subParts.push('Party: ' + pName);
+      if (pSite) subParts.push('Site: ' + pSite);
+    }
+    if (rawSub) subParts.push(rawSub);
+
+    var finalSub = subParts.join('  |  ');
+    if (finalSub) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(253, 224, 71);
+      doc.text(doc.splitTextToSize(finalSub, maxW)[0] || finalSub, textStartX, 26.5);
+    }
+  };
+
+  // ==================== 1-CLICK ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware) ====================
+  window.exportAllInOneMasterPdf = function (filePrefix, title, outId, matId, glassDict, buckets, isUpvc) {
+    if (typeof isAppActivated === 'function' && !isAppActivated()) {
+      alert('PRO activation is required to generate PDF documents.');
+      if (typeof openScreen === 'function') openScreen('activation', 'PRO UPGRADE & PLANS');
+      return;
+    }
+
+    var outEl = document.getElementById(outId);
+    var outText = outEl ? outEl.textContent.trim() : '';
+    if (!outText || outText.includes('here') || outText.indexOf('Cleared.') === 0) {
+      alert('Please calculate at least one window / door first!');
+      return;
+    }
+
+    var jsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
+    if (!jsPDF) {
+      alert('PDF library is loading, please try again in a moment.');
+      return;
+    }
+
+    var doc = new jsPDF('l', 'mm', 'a4');
+    var today = new Date().toLocaleDateString('en-GB');
+    var margin = 14;
+
+    // ---------- PAGE 1: CUTTING SIZE LIST ----------
+    window.drawDocHeaderWithLogo(doc, title + ' — MASTER JOB PACK (1/4: CUTTING LIST)', 'Date: ' + today, [15, 23, 42]);
+
+    var cutLines = outText.split('\n').map(function (l) { return safeStr(l); }).filter(Boolean);
+    var cutRows = [];
+    var curBlock = title;
+    cutLines.forEach(function (line) {
+      if (line.startsWith('====')) return;
+      if (line.startsWith('[') && line.indexOf(']') !== -1) {
+        curBlock = line.replace(/^\[|\]$/g, '');
+        cutRows.push([{ content: curBlock, colSpan: 2, styles: { fillColor: [224, 242, 254], textColor: [3, 105, 161], fontStyle: 'bold' } }]);
+      } else if (line.startsWith('---')) {
+        cutRows.push([{ content: line.replace(/-/g, '').trim(), colSpan: 2, styles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold' } }]);
+      } else if (line.indexOf(':') !== -1) {
+        var cleanL = line.replace(/^[>•-]\s*/, '');
+        var idx = cleanL.indexOf(':');
+        cutRows.push([cleanL.slice(0, idx).trim(), cleanL.slice(idx + 1).trim()]);
+      } else {
+        cutRows.push(['Note', line.replace(/^[>•-]\s*/, '')]);
+      }
+    });
+
+    doc.autoTable({
+      startY: 36,
+      head: [['Section / Component', 'Cutting Dimensions & Details']],
+      body: cutRows.length ? cutRows : [['Cutting List', outText.slice(0, 400)]],
+      theme: 'grid',
+      margin: { left: margin, right: margin },
+      headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
+      styles: { fontSize: 8.2, cellPadding: 2.4 },
+      columnStyles: { 0: { cellWidth: 85, fontStyle: 'bold' }, 1: { cellWidth: 184 } }
+    });
+
+    // ---------- PAGE 2: GLASS CUTTING LIST + ORDER CODE (IF GLASS EXISTS) ----------
+    var glassRows = [];
+    var sl = 1, totG = 0;
+    Object.keys(glassDict || {}).forEach(function (k) {
+      if (k.toUpperCase().indexOf('ACP BOARD') !== -1) return;
+      var q = glassDict[k] || 1;
+      var sizePart = k, specPart = '5 mm Clear Glass';
+      if (k.indexOf('||') !== -1) {
+        var pts = k.split('||');
+        sizePart = pts[0].trim();
+        specPart = pts[1].trim();
+      }
+      glassRows.push([String(sl++), safeStr(sizePart), safeStr(specPart), q + ' Pcs', '[  ] Cut   [  ] Checked']);
+      totG += q;
+    });
+
+    if (glassRows.length > 0) {
+      doc.addPage('a4', 'l');
+      window.drawDocHeaderWithLogo(doc, title + ' — MASTER JOB PACK (2/4: GLASS CUTTING)', 'Total Glass: ' + totG + ' Pcs | Date: ' + today, [2, 132, 199]);
+
+      doc.autoTable({
+        startY: 36,
+        head: [['SN', 'Glass Cut Size (H x W)', 'Glass Specification', 'Qty', 'Workshop Check']],
+        body: glassRows,
+        theme: 'grid',
+        margin: { left: margin, right: margin },
+        headStyles: { fillColor: [2, 132, 199], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
+        styles: { fontSize: 8.5, cellPadding: 2.8 },
+        columnStyles: { 0: { cellWidth: 14, halign: 'center' }, 3: { cellWidth: 24, halign: 'center', fontStyle: 'bold' }, 4: { cellWidth: 46, halign: 'center' } }
+      });
+
+      // Compact Code-Number-Only box (NO QR!)
+      try {
+        if (typeof buildGlassOrderQrPayload === 'function' && typeof generateShortGlassOrderId === 'function') {
+          var gPayload = buildGlassOrderQrPayload(glassDict, title);
+          if (gPayload) {
+            var gShort = generateShortGlassOrderId(gPayload);
+            var gy = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? (doc.lastAutoTable.finalY + 7) : 130;
+            if (gy + 18 < 200) {
+              doc.setFillColor(240, 249, 255);
+              doc.setDrawColor(2, 132, 199);
+              doc.roundedRect(margin, gy, 269, 16, 2, 2, 'FD');
+              doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(3, 105, 161);
+              doc.text('GLASS ORDER CODE: ' + gShort + '   —   Enter this code in Smart Worker Pro -> Glass Cutting', margin + 6, gy + 10);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    // ---------- PAGE 3: MATERIAL / BAR PURCHASE SUMMARY (IF BUCKETS EXIST) ----------
+    var bKeys = Object.keys(buckets || {}).filter(function (k) { return Array.isArray(buckets[k]) && buckets[k].length > 0; });
+    if (bKeys.length > 0) {
+      doc.addPage('a4', 'l');
+      window.drawDocHeaderWithLogo(doc, title + ' — MASTER JOB PACK (3/4: MATERIAL PURCHASE)', (isUpvc ? '5.95m uPVC / 6.0m GI Bars' : '12 Ft / 16 Ft Alu Bars') + ' | Date: ' + today, [15, 118, 110]);
+
+      var matRows = [];
+      bKeys.forEach(function (name, idx) {
+        var pcsIn = buckets[name];
+        var totalIn = pcsIn.reduce(function (a, b) { return a + (parseFloat(b) || 0); }, 0);
+        if (isUpvc) {
+          var totalM = (totalIn * 25.4) / 1000;
+          var isGI = name.indexOf('GI Steel') !== -1;
+          var barM = isGI ? 6.0 : 5.95;
+          var bars = Math.ceil((totalM * 1.05) / barM);
+          matRows.push([String(idx + 1), safeStr(name), pcsIn.length + ' Pcs', totalM.toFixed(2) + ' m (' + (totalIn / 12).toFixed(1) + ' ft)', bars + ' Bars (' + barM + 'm)']);
+        } else {
+          var totalFt = totalIn / 12;
+          var bars12 = Math.ceil((totalFt * 1.05) / 12);
+          var bars16 = Math.ceil((totalFt * 1.05) / 16);
+          matRows.push([String(idx + 1), safeStr(name), pcsIn.length + ' Pcs', totalFt.toFixed(1) + ' ft', bars12 + ' Bars (12\')  /  ' + bars16 + ' Bars (16\')']);
+        }
+      });
+
+      doc.autoTable({
+        startY: 36,
+        head: [['SN', 'Profile / Section Name', 'Cut Pcs', 'Total Length', 'Estimated Bars to Buy (incl. 5%)']],
+        body: matRows,
+        theme: 'grid',
+        margin: { left: margin, right: margin },
+        headStyles: { fillColor: [15, 118, 110], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
+        styles: { fontSize: 8.5, cellPadding: 2.8 },
+        columnStyles: { 0: { cellWidth: 14, halign: 'center' }, 2: { cellWidth: 26, halign: 'center' }, 4: { fontStyle: 'bold', textColor: [15, 118, 110] } }
+      });
+    }
+
+    // ---------- PAGE 4: HARDWARE & CONSUMABLES LIST (IF PRESENT) ----------
+    var hwMap = (typeof extractHardwareList === 'function') ? extractHardwareList(outText) : {};
+    var hwKeys = Object.keys(hwMap || {});
+    if (hwKeys.length > 0) {
+      doc.addPage('a4', 'l');
+      window.drawDocHeaderWithLogo(doc, title + ' — MASTER JOB PACK (4/4: HARDWARE LIST)', 'Date: ' + today, [180, 83, 9]);
+
+      var hwRows = hwKeys.map(function (k, idx) {
+        return [String(idx + 1), safeStr(k), hwMap[k].qty + ' ' + safeStr(hwMap[k].unit || 'Pcs'), '[  ] Issued'];
+      });
+
+      doc.autoTable({
+        startY: 36,
+        head: [['SN', 'Hardware / Consumable Item', 'Required Qty', 'Status']],
+        body: hwRows,
+        theme: 'grid',
+        margin: { left: margin, right: margin },
+        headStyles: { fillColor: [180, 83, 9], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
+        styles: { fontSize: 8.5, cellPadding: 2.8 },
+        columnStyles: { 0: { cellWidth: 14, halign: 'center' }, 2: { cellWidth: 38, halign: 'center', fontStyle: 'bold' }, 3: { cellWidth: 34, halign: 'center' } }
+      });
+    }
+
+    var actP = (typeof window.getActiveProjectRecord === 'function') ? window.getActiveProjectRecord() : null;
+    var pSlug = (actP && actP.name) ? ('_' + safeStr(actP.name).replace(/[^a-zA-Z0-9]+/g, '_')) : '';
+    doc.save('Master_Job_Pack_' + filePrefix + pSlug + '_' + today.replace(/\//g, '-') + '.pdf');
+  };
+
+  // Hook language switching cleanly
+  var _origApplyLang = window.applyLanguageTranslations;
+  if (typeof _origApplyLang === 'function') {
+    window.applyLanguageTranslations = function (lang) {
+      var res = _origApplyLang.apply(this, arguments);
+      window.applyMasterPdfV146I18n();
+      return res;
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    window.applyMasterPdfV146I18n();
   });
 })();

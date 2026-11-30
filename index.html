@@ -52,7 +52,7 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v145') caches.delete(k);
+            if (k !== 'smart-worker-pro-v146') caches.delete(k);
           });
         });
       }
@@ -851,7 +851,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
    </div>
  </div>
 
- <!-- Active Project & New Project Bar (v145) -->
+ <!-- Active Project & New Project Bar (v146) -->
  <div style="padding: 10px 16px 0 16px;">
    <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:13px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 2px 6px rgba(15,23,42,0.05);">
      <div style="min-width:0; flex:1;">
@@ -1407,6 +1407,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-screwdriver-wrench"></i> <span>4. HARDWARE PDF</span>
  </button>
  </div>
+ <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('Euro_Series', 'Euro Series', 'dm_alu_out', 'dm_mat_out', dm_glass_dict, dm_buckets, false)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
  </div>
  </div>
 
@@ -1595,6 +1596,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-screwdriver-wrench"></i> <span>4. HARDWARE PDF</span>
  </button>
  </div>
+ <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('Sliding_Window', 'Sliding Window', 'sl_out', 'sl_mat_out', sl_glass_dict, sl_buckets, false)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
  </div>
  </div>
 
@@ -1889,6 +1891,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-screwdriver-wrench"></i> <span>4. HARDWARE PDF</span>
  </button>
  </div>
+ <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('Custom_Casement', 'Custom Casement', 'cc_out', 'cc_mat_out', cc_glass_dict, cc_buckets, false)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
  </div>
  </div>
 
@@ -2142,6 +2145,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-compass-drafting"></i> <span>5. SHEET CUTTING DRAWING PDF (SHEET 1, 2...)</span>
  </button>
  </div>
+ <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('Door_Master', 'Door Master', 'dr_out', 'dr_mat_out', dr_glass_dict, dr_buckets, false)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
  </div>
  </div>
 
@@ -2361,6 +2365,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportUpvcPurchasePdf('uPVC_Casement_Material_Order', 'uPVC Casement & French', uc_buckets)"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="btn_upvc_order_pdf">3. uPVC ORDER PDF</span></button>
       <button class="action-btn" style="background:#b45309; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportHardwarePdf('uPVC_Casement_Hardware', 'uPVC Casement & French', 'uc_out')"><i class="fa-solid fa-screwdriver-wrench"></i> <span data-i18n="btn_hw_pdf">4. HARDWARE PDF</span></button>
     </div>
+ <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('uPVC_Casement', 'uPVC Casement & French', 'uc_out', 'uc_mat_out', uc_glass_dict, uc_buckets, true)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
   </div>
   <div class="output-label" style="color:#0d9488;" data-i18n="res_upvc_casement_cut">uPVC Casement Cutting &amp; GI Steel List</div>
   <div class="output-area" id="uc_out"></div>
@@ -2530,6 +2535,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportUpvcPurchasePdf('uPVC_Sliding_Material_Order', 'uPVC Sliding Window', us_buckets)"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="btn_upvc_order_pdf">3. uPVC ORDER PDF</span></button>
       <button class="action-btn" style="background:#b45309; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportHardwarePdf('uPVC_Sliding_Hardware', 'uPVC Sliding Window', 'us_out')"><i class="fa-solid fa-screwdriver-wrench"></i> <span data-i18n="btn_hw_pdf">4. HARDWARE PDF</span></button>
     </div>
+ <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('uPVC_Sliding', 'uPVC Sliding Window', 'us_out', 'us_mat_out', us_glass_dict, us_buckets, true)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
   </div>
   <div class="output-label" style="color:#0284c7;" data-i18n="res_upvc_sliding_cut">uPVC Sliding Cutting &amp; GI Steel List</div>
   <div class="output-area" id="us_out"></div>
@@ -2688,6 +2694,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportUpvcPurchasePdf('uPVC_Door_Material_Order', 'uPVC Door', ud_buckets)"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="btn_upvc_order_pdf">3. uPVC ORDER PDF</span></button>
       <button class="action-btn" style="background:#b45309; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px;" onclick="exportHardwarePdf('uPVC_Door_Hardware', 'uPVC Door', 'ud_out')"><i class="fa-solid fa-screwdriver-wrench"></i> <span data-i18n="btn_hw_pdf">4. HARDWARE PDF</span></button>
     </div>
+ <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('uPVC_Door', 'uPVC Door', 'ud_out', 'ud_mat_out', ud_glass_dict, ud_buckets, true)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
   </div>
   <div class="output-label" style="color:#e11d48;" data-i18n="res_upvc_door_cut">uPVC Door Cutting &amp; GI Steel List</div>
   <div class="output-area" id="ud_out"></div>
@@ -3044,6 +3051,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <i class="fa-solid fa-compass-drafting"></i> <span>5. SHEET CUTTING DRAWING PDF (SHEET 1, 2...)</span>
  </button>
  </div>
+ <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('Partition_Door', 'Partition & Door', 'pt_out', 'pt_mat_out', pt_glass_dict, pt_buckets, false)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
  </div>
  </div>
 
@@ -3093,7 +3101,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <!-- ================= 8. PRO QUOTATION SCREEN ================= -->
  <div id="screen-quotation" class="screen">
  <div class="form-box">
- <!-- v145: Separate QUOTATION vs BILL / INVOICE Mode Switcher -->
+ <!-- v146: Separate QUOTATION vs BILL / INVOICE Mode Switcher -->
  <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#e2e8f0; padding:4px; border-radius:12px; margin-bottom:10px;">
    <button type="button" id="btnDocModeQuotation" onclick="setBillingDocMode('quotation')" style="border:none; border-radius:9px; padding:10px 6px; font-size:0.78rem; font-weight:800; cursor:pointer; background:#0284c7; color:#fff; display:flex; align-items:center; justify-content:center; gap:5px;">
      <i class="fa-solid fa-file-lines"></i> <span data-qb-i18n="tab_quote">QUOTATION</span>
@@ -3125,7 +3133,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
      <i class="fa-solid fa-file-pdf"></i> <span id="sw_top_export_pdf_lbl" data-qb-i18n="btn_quote_pdf">QUOTATION PDF</span>
    </button>
  </div>
- <!-- v145: Active Project Auto-Bill Sync Bar -->
+ <!-- v146: Active Project Auto-Bill Sync Bar -->
  <div style="background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:11px; padding:9px 10px; margin-bottom:10px;">
    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
      <div style="min-width:0; flex:1;">
@@ -3139,7 +3147,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
    </div>
    <div id="sw_q_sync_status" style="font-size:0.68rem; font-weight:700; color:#0f766e; margin-top:4px; display:none;"></div>
  </div>
- <!-- v145: Live Editable Bill Items List (Rate / Qty / Remove) -->
+ <!-- v146: Live Editable Bill Items List (Rate / Qty / Remove) -->
  <div id="sw_editable_bill_box" style="display:none; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:11px; padding:9px; margin-bottom:10px;">
    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
      <span style="font-size:0.73rem; font-weight:800; color:#0f172a;"><i class="fa-solid fa-pen-to-square" style="color:#7c3aed;"></i> <span data-np-i18n="edit_bill_title">EDIT BILL RATES &amp; QTY</span></span>
@@ -5825,7 +5833,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=145"></script>
+  <script src="app.js?v=146"></script>
 <!-- Instant PWA & Offline Service Worker Registration -->
 <script>
   if ('serviceWorker' in navigator) {
@@ -5927,7 +5935,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
   </div>
 
 
-<!-- v145: NEW PROJECT MODAL -->
+<!-- v146: NEW PROJECT MODAL -->
 <div id="swNewProjectModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99998; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#ffffff; border-radius:16px; width:100%; max-width:400px; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.35);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -5959,7 +5967,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
   </div>
 </div>
 
-<!-- v145: SAVED PROJECTS SWITCHER MODAL -->
+<!-- v146: SAVED PROJECTS SWITCHER MODAL -->
 <div id="swSavedProjectsModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99998; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#ffffff; border-radius:16px; width:100%; max-width:420px; max-height:82vh; display:flex; flex-direction:column; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.35);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -5977,7 +5985,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 </div>
 
 
-<!-- v145: FULL BILL / QUOTATION ITEM EDIT MODAL -->
+<!-- v146: FULL BILL / QUOTATION ITEM EDIT MODAL -->
 <div id="swEditBillItemModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:99999; align-items:center; justify-content:center; padding:14px;">
   <div style="background:#ffffff; border-radius:16px; width:100%; max-width:420px; max-height:88vh; overflow-y:auto; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.4);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
