@@ -1,10 +1,10 @@
-const CACHE_NAME = 'smart-worker-pro-v146';
+const CACHE_NAME = 'smart-worker-pro-v147';
 const CORE_ASSETS = [
   './',
   './index.html',
   './index.html?source=pwa',
   './style.css?v=107',
-  './app.js?v=146',
+  './app.js?v=147',
   './manifest.json',
   './logo.png?v=34',
   './icon-192.png',
