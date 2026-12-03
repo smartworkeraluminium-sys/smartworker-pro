@@ -3497,7 +3497,7 @@ function sendModuleToBill(prefix) {
   if (prefix === 'dm') {
     var dmTrack = document.getElementById('dm_type') ? document.getElementById('dm_type').value.split(' ')[0] : '2-Track';
     var dmHan = document.getElementById('dm_handle_hw') ? document.getElementById('dm_handle_hw').value.split(' ')[0] : '27x65';
-    itemType = 'Domal ' + dmHan + ' (' + dmTrack + ')';
+    itemType = '27mm/40mm Series ' + dmHan + ' (' + dmTrack + ')';
   } else if (prefix === 'sl') {
     var slSys = document.getElementById('sl_sys') ? document.getElementById('sl_sys').value.replace(' System', '') : '18x40';
     var slTrk = document.getElementById('sl_type') ? document.getElementById('sl_type').value : '2-Track';
@@ -3508,7 +3508,7 @@ function sendModuleToBill(prefix) {
   } else if (prefix === 'dr') {
     var drType = document.getElementById('dr_type') ? document.getElementById('dr_type').value : 'Standard Door';
     var hasMid = document.getElementById('dr_has_mid') ? (document.getElementById('dr_has_mid').value === 'yes') : true;
-    if (drType !== 'Domal System Door' && hasMid && gType.indexOf('ACP') === -1) {
+    if (drType !== '27mm/40mm Series System Door' && hasMid && gType.indexOf('ACP') === -1) {
       gType = gType + ' + Bottom ACP Board';
     }
     itemType = drType;
@@ -5319,10 +5319,10 @@ function keypadEnter() {
  var cc_glass_dict = {};
 
  const EURO_CASEMENT_PRESETS = {
- "Euro 40 Series (21284)": { outerB: 24.8, mullionB: 24.8, overlap: 16, zGlass: 115, fixGlass: 7, tag: "Jindal 21284 / 21845" },
- "Euro 42 Series (21337)": { outerB: 27.0, mullionB: 27.0, overlap: 16, zGlass: 101, fixGlass: 7, tag: "Jindal 21337 / 21577" },
- "Euro 45 Series (21292)": { outerB: 28.0, mullionB: 28.0, overlap: 16, zGlass: 115, fixGlass: 7, tag: "Jindal 21292 / 21290" },
- "Euro 50 Series (21314)": { outerB: 24.6, mullionB: 24.6, overlap: 16, zGlass: 109, fixGlass: 7, tag: "Jindal 21314 / 21352" },
+ "Euro 40 Series (21284)": { outerB: 24.8, mullionB: 24.8, overlap: 16, zGlass: 115, fixGlass: 7, tag: "Heavy Alu 21284 / 21845" },
+ "Euro 42 Series (21337)": { outerB: 27.0, mullionB: 27.0, overlap: 16, zGlass: 101, fixGlass: 7, tag: "Heavy Alu 21337 / 21577" },
+ "Euro 45 Series (21292)": { outerB: 28.0, mullionB: 28.0, overlap: 16, zGlass: 115, fixGlass: 7, tag: "Heavy Alu 21292 / 21290" },
+ "Euro 50 Series (21314)": { outerB: 24.6, mullionB: 24.6, overlap: 16, zGlass: 109, fixGlass: 7, tag: "Heavy Alu 21314 / 21352" },
  "Custom Euro Series":     { outerB: 24.8, mullionB: 24.8, overlap: 16, zGlass: 100, fixGlass: 7, tag: "Custom Euro" }
 };
 
@@ -5572,7 +5572,7 @@ function onDoorTypeChanged() {
   var dType = document.getElementById('dr_type') ? document.getElementById('dr_type').value : "Standard Door";
   var box = document.getElementById('dr_custom_profile_box');
   if (box) {
-    box.style.display = (dType === "Domal System Door") ? 'none' : 'block';
+    box.style.display = (dType === "27mm/40mm Series System Door") ? 'none' : 'block';
   }
 }
 
@@ -5639,7 +5639,7 @@ function calculateDoor() {
   let out = `[Door #${dr_door_count}${loc_str} - ${d_type} (${palla_str}) (${disp(h)} x ${disp(w)})${qty_str}]\n`;
 
   // BRANCH 1: DOMAL SYSTEM DOOR
-  if (d_type === "Domal System Door") {
+  if (d_type === "27mm/40mm Series System Door") {
     let outer_v = h, outer_h = w - 3.0;
     let door_v = h - (25.0 / 25.4);
     let leaf_w = (palla_qty === 2) ? (((w - (38.0 / 25.4)) - 0.25) / 2.0) : (w - (38.0 / 25.4));
@@ -7780,7 +7780,7 @@ function saveMeasurementData(projectType, outId, matId) {
  alert(`Loaded ${itm.room} into Partition Calculator!`);
  } else if (cat.includes("Domal")) {
  // Route to Domal Screen
- openScreen('domal', 'DOMAL WINDOW');
+ openScreen('domal', '27mm/40mm SERIES WINDOW');
  document.getElementById('dm_unit').value = "Inch";
  document.getElementById('dm_type').value = cat.includes("3-Track") ? "3-Track (3-Sash)" : (cat.includes("4-Track") ? "4-Track (4-Sash)" : "2-Track (2-Sash)");
  document.getElementById('dm_h').value = itm.h;
@@ -7807,7 +7807,7 @@ function saveMeasurementData(projectType, outId, matId) {
  // Route to Door Screen
  openScreen('door', 'DOOR OPTION');
  document.getElementById('dr_unit').value = "Inch";
- document.getElementById('dr_type').value = cat.includes("Floor Spring") ? "Floor Spring Door" : (cat.includes("Domal") ? "Domal System Door" : "Standard Door");
+ document.getElementById('dr_type').value = cat.includes("Floor Spring") ? "Floor Spring Door" : (cat.includes("Domal") ? "27mm/40mm Series System Door" : "Standard Door");
  if (typeof onDoorTypeChanged === 'function') onDoorTypeChanged();
  document.getElementById('dr_h').value = itm.h;
  document.getElementById('dr_w').value = itm.w;
@@ -7890,7 +7890,7 @@ function saveMeasurementData(projectType, outId, matId) {
  } else if (cat.includes("Door")) {
  doorCount += itm.qty;
  document.getElementById('dr_unit').value = "Inch";
- document.getElementById('dr_type').value = cat.includes("Floor Spring") ? "Floor Spring Door" : (cat.includes("Domal") ? "Domal System Door" : "Standard Door");
+ document.getElementById('dr_type').value = cat.includes("Floor Spring") ? "Floor Spring Door" : (cat.includes("Domal") ? "27mm/40mm Series System Door" : "Standard Door");
  if (typeof onDoorTypeChanged === 'function') onDoorTypeChanged();
  document.getElementById('dr_h').value = itm.h;
  document.getElementById('dr_w').value = itm.w;
@@ -7910,7 +7910,7 @@ function saveMeasurementData(projectType, outId, matId) {
 
  function getLabourRateForCategory(cat) {
  const cost_data = JSON.parse(localStorage.getItem('sw_bill_settings') || '{}');
- if (cat.includes("Domal")) return parseFloat(cost_data['Domal Window Labour']) || 50.0;
+ if (cat.includes("Domal")) return parseFloat(cost_data['27mm/40mm Series Window Labour']) || 50.0;
  if (cat.includes("Casement")) return parseFloat(cost_data['Casement Labour']) || 60.0;
  if (cat.includes("Door")) return parseFloat(cost_data['Door Master Labour']) || 65.0;
  if (cat.includes("Partition")) return parseFloat(cost_data['Partition Labour']) || 40.0;
@@ -8342,11 +8342,11 @@ function saveMeasurementData(projectType, outId, matId) {
 
  let alu_kg_rate = 260.0;
  if (is_domal) {
- if (color.includes('Wooden')) alu_kg_rate = parseFloat(cost_data['Domal Wooden Finish (Rs/Kg)']) || 365.0;
- else if (color.includes('Powder')) alu_kg_rate = parseFloat(cost_data['Domal Powder Coated (Rs/Kg)']) || 310.0;
- else if (['Golden', 'Gold', 'Champagne', 'SS'].some(c => color.includes(c))) alu_kg_rate = (parseFloat(cost_data['Domal Anodized (Rs/Kg)']) || 295.0) + 15.0;
- else if (color.includes('Anodized')) alu_kg_rate = parseFloat(cost_data['Domal Anodized (Rs/Kg)']) || 295.0;
- else alu_kg_rate = parseFloat(cost_data['Domal Mill/Natural (Rs/Kg)']) || 280.0;
+ if (color.includes('Wooden')) alu_kg_rate = parseFloat(cost_data['27mm/40mm Series Wooden Finish (Rs/Kg)']) || 365.0;
+ else if (color.includes('Powder')) alu_kg_rate = parseFloat(cost_data['27mm/40mm Series Powder Coated (Rs/Kg)']) || 310.0;
+ else if (['Golden', 'Gold', 'Champagne', 'SS'].some(c => color.includes(c))) alu_kg_rate = (parseFloat(cost_data['27mm/40mm Series Anodized (Rs/Kg)']) || 295.0) + 15.0;
+ else if (color.includes('Anodized')) alu_kg_rate = parseFloat(cost_data['27mm/40mm Series Anodized (Rs/Kg)']) || 295.0;
+ else alu_kg_rate = parseFloat(cost_data['27mm/40mm Series Mill/Natural (Rs/Kg)']) || 280.0;
  } else if (w_type.includes('Door')) {
  alu_kg_rate = parseFloat(cost_data['Door Master Material (Rs/Kg)']) || 270.0;
  if (color.includes('Wooden')) alu_kg_rate += 75.0;
@@ -8410,8 +8410,8 @@ function saveMeasurementData(projectType, outId, matId) {
  const hw_cost = is_domal ? 55.0 : 35.0;
  let labour_cost = 35.0, margin = 0.15;
  if (is_domal) {
- labour_cost = parseFloat(cost_data['Domal Window Labour']) || 50.0;
- margin = (parseFloat(cost_data['Domal Profit (%)']) || 20.0) / 100.0;
+ labour_cost = parseFloat(cost_data['27mm/40mm Series Window Labour']) || 50.0;
+ margin = (parseFloat(cost_data['27mm/40mm Series Profit (%)']) || 20.0) / 100.0;
  } else if (w_type.includes('Casement')) {
  labour_cost = parseFloat(cost_data['Casement Labour']) || 60.0;
  margin = (parseFloat(cost_data['Casement Profit (%)']) || 25.0) / 100.0;
@@ -10657,10 +10657,10 @@ function removePaymentQr() {
  'Sliding Anodized (Rs/Kg)': document.getElementById('bs_sl_anod').value,
  'Sliding Powder Coated (Rs/Kg)': document.getElementById('bs_sl_powder').value,
  'Sliding Wooden Finish (Rs/Kg)': document.getElementById('bs_sl_wooden').value,
- 'Domal Mill/Natural (Rs/Kg)': document.getElementById('bs_dm_mill').value,
- 'Domal Anodized (Rs/Kg)': document.getElementById('bs_dm_anod').value,
- 'Domal Powder Coated (Rs/Kg)': document.getElementById('bs_dm_powder').value,
- 'Domal Wooden Finish (Rs/Kg)': document.getElementById('bs_dm_wooden').value,
+ '27mm/40mm Series Mill/Natural (Rs/Kg)': document.getElementById('bs_dm_mill').value,
+ '27mm/40mm Series Anodized (Rs/Kg)': document.getElementById('bs_dm_anod').value,
+ '27mm/40mm Series Powder Coated (Rs/Kg)': document.getElementById('bs_dm_powder').value,
+ '27mm/40mm Series Wooden Finish (Rs/Kg)': document.getElementById('bs_dm_wooden').value,
  'Door Master Material (Rs/Kg)': document.getElementById('bs_alu_door').value,
  'Partition Material (Rs/Kg)': document.getElementById('bs_alu_partition').value,
  'Casement Material (Rs/Kg)': document.getElementById('bs_alu_casement').value,
@@ -10668,12 +10668,12 @@ function removePaymentQr() {
  'Reflective Glass (Rs/Sq.Ft)': document.getElementById('bs_glass_refl').value,
  'Toughened Extra (Rs/Sq.Ft)': document.getElementById('bs_glass_tough').value,
  'Sliding Window Labour': document.getElementById('bs_labour_sliding').value,
- 'Domal Window Labour': document.getElementById('bs_labour_domal').value,
+ '27mm/40mm Series Window Labour': document.getElementById('bs_labour_domal').value,
  'Casement Labour': document.getElementById('bs_labour_casement').value,
  'Door Master Labour': document.getElementById('bs_labour_door').value,
  'Partition Labour': document.getElementById('bs_labour_partition').value,
  'Sliding Profit (%)': document.getElementById('bs_profit_sliding').value,
- 'Domal Profit (%)': document.getElementById('bs_profit_domal').value,
+ '27mm/40mm Series Profit (%)': document.getElementById('bs_profit_domal').value,
  'Casement Profit (%)': document.getElementById('bs_profit_casement').value,
  'Door Profit (%)': document.getElementById('bs_profit_door').value
  };
@@ -10693,10 +10693,10 @@ function setupDb() {
  'Sliding Anodized (Rs/Kg)': '275.0',
  'Sliding Powder Coated (Rs/Kg)': '290.0',
  'Sliding Wooden Finish (Rs/Kg)': '345.0',
- 'Domal Mill/Natural (Rs/Kg)': '280.0',
- 'Domal Anodized (Rs/Kg)': '295.0',
- 'Domal Powder Coated (Rs/Kg)': '310.0',
- 'Domal Wooden Finish (Rs/Kg)': '365.0',
+ '27mm/40mm Series Mill/Natural (Rs/Kg)': '280.0',
+ '27mm/40mm Series Anodized (Rs/Kg)': '295.0',
+ '27mm/40mm Series Powder Coated (Rs/Kg)': '310.0',
+ '27mm/40mm Series Wooden Finish (Rs/Kg)': '365.0',
  'Door Master Material (Rs/Kg)': '270.0',
  'Partition Material (Rs/Kg)': '265.0',
  'Casement Material (Rs/Kg)': '275.0',
@@ -10704,12 +10704,12 @@ function setupDb() {
  'Reflective Glass (Rs/Sq.Ft)': '55.0',
  'Toughened Extra (Rs/Sq.Ft)': '25.0',
  'Sliding Window Labour': '35.0',
- 'Domal Window Labour': '50.0',
+ '27mm/40mm Series Window Labour': '50.0',
  'Casement Labour': '60.0',
  'Door Master Labour': '65.0',
  'Partition Labour': '40.0',
  'Sliding Profit (%)': '15.0',
- 'Domal Profit (%)': '20.0',
+ '27mm/40mm Series Profit (%)': '20.0',
  'Casement Profit (%)': '25.0',
  'Door Profit (%)': '20.0'
  };
@@ -10735,10 +10735,10 @@ function setupDb() {
  if (s['Sliding Anodized (Rs/Kg)']) document.getElementById('bs_sl_anod').value = s['Sliding Anodized (Rs/Kg)'];
  if (s['Sliding Powder Coated (Rs/Kg)']) document.getElementById('bs_sl_powder').value = s['Sliding Powder Coated (Rs/Kg)'];
  if (s['Sliding Wooden Finish (Rs/Kg)']) document.getElementById('bs_sl_wooden').value = s['Sliding Wooden Finish (Rs/Kg)'];
- if (s['Domal Mill/Natural (Rs/Kg)']) document.getElementById('bs_dm_mill').value = s['Domal Mill/Natural (Rs/Kg)'];
- if (s['Domal Anodized (Rs/Kg)']) document.getElementById('bs_dm_anod').value = s['Domal Anodized (Rs/Kg)'];
- if (s['Domal Powder Coated (Rs/Kg)']) document.getElementById('bs_dm_powder').value = s['Domal Powder Coated (Rs/Kg)'];
- if (s['Domal Wooden Finish (Rs/Kg)']) document.getElementById('bs_dm_wooden').value = s['Domal Wooden Finish (Rs/Kg)'];
+ if (s['27mm/40mm Series Mill/Natural (Rs/Kg)']) document.getElementById('bs_dm_mill').value = s['27mm/40mm Series Mill/Natural (Rs/Kg)'];
+ if (s['27mm/40mm Series Anodized (Rs/Kg)']) document.getElementById('bs_dm_anod').value = s['27mm/40mm Series Anodized (Rs/Kg)'];
+ if (s['27mm/40mm Series Powder Coated (Rs/Kg)']) document.getElementById('bs_dm_powder').value = s['27mm/40mm Series Powder Coated (Rs/Kg)'];
+ if (s['27mm/40mm Series Wooden Finish (Rs/Kg)']) document.getElementById('bs_dm_wooden').value = s['27mm/40mm Series Wooden Finish (Rs/Kg)'];
  if (s['Door Master Material (Rs/Kg)']) document.getElementById('bs_alu_door').value = s['Door Master Material (Rs/Kg)'];
  if (s['Partition Material (Rs/Kg)']) document.getElementById('bs_alu_partition').value = s['Partition Material (Rs/Kg)'];
  if (s['Casement Material (Rs/Kg)']) document.getElementById('bs_alu_casement').value = s['Casement Material (Rs/Kg)'];
@@ -10746,12 +10746,12 @@ function setupDb() {
  if (s['Reflective Glass (Rs/Sq.Ft)']) document.getElementById('bs_glass_refl').value = s['Reflective Glass (Rs/Sq.Ft)'];
  if (s['Toughened Extra (Rs/Sq.Ft)']) document.getElementById('bs_glass_tough').value = s['Toughened Extra (Rs/Sq.Ft)'];
  if (s['Sliding Window Labour']) document.getElementById('bs_labour_sliding').value = s['Sliding Window Labour'];
- if (s['Domal Window Labour']) document.getElementById('bs_labour_domal').value = s['Domal Window Labour'];
+ if (s['27mm/40mm Series Window Labour']) document.getElementById('bs_labour_domal').value = s['27mm/40mm Series Window Labour'];
  if (s['Casement Labour']) document.getElementById('bs_labour_casement').value = s['Casement Labour'];
  if (s['Door Master Labour']) document.getElementById('bs_labour_door').value = s['Door Master Labour'];
  if (s['Partition Labour']) document.getElementById('bs_labour_partition').value = s['Partition Labour'];
  if (s['Sliding Profit (%)']) document.getElementById('bs_profit_sliding').value = s['Sliding Profit (%)'];
- if (s['Domal Profit (%)']) document.getElementById('bs_profit_domal').value = s['Domal Profit (%)'];
+ if (s['27mm/40mm Series Profit (%)']) document.getElementById('bs_profit_domal').value = s['27mm/40mm Series Profit (%)'];
  if (s['Casement Profit (%)']) document.getElementById('bs_profit_casement').value = s['Casement Profit (%)'];
  if (s['Door Profit (%)']) document.getElementById('bs_profit_door').value = s['Door Profit (%)'];
  }
@@ -13596,7 +13596,7 @@ function groupBarItemsByProfile(items) {
   (items || []).forEach(function(it) {
     var p = it.profile || 'Aluminium Bar';
     if (/^Domal Sash (Top\/Bottom|Handle)\s*\(([^)]+)\)$/i.test(p)) {
-      p = p.replace(/^Domal Sash (Top\/Bottom|Handle)\s*\(([^)]+)\)$/i, 'Domal Sash (Handle + Top/Bottom) ($2)');
+      p = p.replace(/^Domal Sash (Top\/Bottom|Handle)\s*\(([^)]+)\)$/i, '27mm/40mm Series Sash (Handle + Top/Bottom) ($2)');
     }
     if (!groups[p]) groups[p] = [];
     groups[p].push(it);
@@ -23634,8 +23634,8 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
   // ==================== D. 3-LANGUAGE TOGGLE BUTTONS + COLLAPSIBLE INTERACTIVE CAD ON CASEMENT ====================
   function setupCollapsibleInteractiveCad() {
     var icad = document.getElementById('cc_icad_wrap');
-    if (!icad || icad.dataset.swIcadCollapsed) return;
-    icad.dataset.swIcadCollapsed = '1';
+    if (icad) icad.style.display = 'block';
+    return;
 
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -23717,58 +23717,76 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
 })();
 
 
-// ==================== v151: EXACT TEST DEMO RA-STYLE 2D CAD + FULL 22 ALU / 12 uPVC COLORS & 35 GLASSES + Z/T PROFILE ====================
+// ==================== v152: LIGHTWEIGHT BRAND-NEUTRAL SMART 2D CAD STUDIO + UI CLEANUP ====================
 (function () {
   var ZT_KEY = 'sw_zt_profile_geom_v1';
 
-  var V151_I18N = {
+  var V152_I18N = {
     en: {
-      title_45: 'RA-Style 2D CAD Studio (45° Miter • 90° T-Mullion)',
-      title_90: 'RA-Style Partition 2D CAD (90° Cut • Door + Sliding)',
+      title_45: 'Smart 2D CAD Studio (45° Miter • 90° T-Mullion)',
+      title_90: 'Smart Partition 2D CAD (90° Cut • Door + Sliding)',
       bot_on: 'Bottom Frame: ON', bot_off: 'Bottom Frame: OFF',
       nobar_on: 'No Bar Under Door: ON', nobar_off: 'No Bar Under Door: OFF',
       arch_on: 'Arch Top: ON', arch_off: 'Arch Top: OFF',
       align_lvl: 'Align Level', undo: 'Undo', empty: 'Empty',
+      show_cut: 'Show Cut List', hide_cut: 'Hide Cut List',
       sync_pt: 'Sync Combined CAD to Partition Chart',
       zt_hdr: 'Profile Geometry (Z = Z-Sash, T = T-Mullion in mm)',
       pipe_lbl: 'T-MULLION / PIPE:'
     },
     bn: {
-      title_45: 'RA-স্টাইল 2D CAD স্টুডিও (45° মাইটার • 90° T-মুলিয়ন)',
-      title_90: 'RA-স্টাইল পার্টিশান 2D CAD (90° কাটিং • ডোর + স্লাইডিং)',
+      title_45: 'স্মার্ট 2D CAD স্টুডিও (45° মাইটার • 90° T-মুলিয়ন)',
+      title_90: 'স্মার্ট পার্টিশান 2D CAD (90° কাটিং • ডোর + স্লাইডিং)',
       bot_on: 'বটম ফ্রেম: ON', bot_off: 'বটম ফ্রেম: OFF',
       nobar_on: 'ডোরের নিচে নো-বার: ON', nobar_off: 'ডোরের নিচে নো-বার: OFF',
       arch_on: 'আর্চ টপ: ON', arch_off: 'আর্চ টপ: OFF',
       align_lvl: 'সমান লাইন', undo: 'আনডু', empty: 'খালি',
+      show_cut: 'কাটিং লিস্ট দেখুন', hide_cut: 'লুকান',
       sync_pt: 'কম্বাইন্ড পার্টিশান চার্টে যুক্ত করুন',
       zt_hdr: 'প্রোফাইল মাপ (Z = Z-স্যাশ, T = T-মুলিয়ন mm)',
       pipe_lbl: 'T-মুলিয়ন / পাইপ:'
     },
     hi: {
-      title_45: 'RA-स्टाइल 2D CAD स्टूडियो (45° माइटर • 90° T-मुलियन)',
-      title_90: 'RA-स्टाइल पार्टीशन 2D CAD (90° कट • डोर + स्लाइडिंग)',
+      title_45: 'स्मार्ट 2D CAD स्टूडियो (45° माइटर • 90° T-मुलियन)',
+      title_90: 'स्मार्ट पार्टीशन 2D CAD (90° कट • डोर + स्लाइडिंग)',
       bot_on: 'बॉटम फ्रेम: ON', bot_off: 'बॉटम फ्रेम: OFF',
       nobar_on: 'डोर के नीचे नो-बार: ON', nobar_off: 'डोर के नीचे नो-बार: OFF',
       arch_on: 'आर्च टॉप: ON', arch_off: 'आर्च टॉप: OFF',
       align_lvl: 'बराबर लाइन', undo: 'अंडू', empty: 'खाली',
+      show_cut: 'कटिंग लिस्ट देखें', hide_cut: 'छिपाएँ',
       sync_pt: 'कंबाइंड पार्टीशन चार्ट में जोड़ें',
       zt_hdr: 'प्रोफाइल माप (Z = Z-सैश, T = T-मुलियन mm)',
       pipe_lbl: 'T-मुलियन / पाइप:'
     }
   };
 
-  function getLang151() {
-    try {
-      var l = localStorage.getItem('sw_lang');
-      return (l === 'bn' || l === 'hi' || l === 'en') ? l : 'en';
-    } catch (e) { return 'en'; }
-  }
-  function t151(k) {
-    var l = getLang151();
-    return (V151_I18N[l] && V151_I18N[l][k]) || V151_I18N.en[k] || k;
+  function t152(k) {
+    var l = 'en';
+    try { var s = localStorage.getItem('sw_lang'); if (s === 'bn' || s === 'hi') l = s; } catch (e) {}
+    return (V152_I18N[l] && V152_I18N[l][k]) || V152_I18N.en[k] || k;
   }
 
-  // Exact mapper for ALL 22 Aluminium & 12 uPVC Colors in Smart Worker Pro!
+  // Hide obsolete manual grid inputs safely (kept in DOM for 100% formula safety, invisible on screen!)
+  function hideRedundantManualInputs() {
+    var redundantIds = [
+      'cc_bot_h', 'cc_mid_w', 'cc_top_cols', 'cc_top_open', 'cc_bot_cols', 'cc_bot_open', 'cc_french_mode',
+      'uc_top_cols', 'uc_top_open', 'uc_bot_h', 'uc_bot_cols', 'uc_bot_open', 'uc_french_mode',
+      'pt_cols', 'pt_rows', 'pt_type', 'pt_bot_face', 'pt_color_preview_box'
+    ];
+    redundantIds.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'pt_color_preview_box') { el.style.display = 'none'; return; }
+      var fg = el.closest('.form-group') || el.closest('label') || el.parentElement;
+      if (fg && fg.tagName !== 'FORM' && !fg.classList.contains('screen')) {
+        fg.style.display = 'none';
+      } else {
+        el.style.display = 'none';
+      }
+    });
+  }
+
+  // Exact mapper for ALL 22 Aluminium & 12 uPVC Colors
   function resolveProfileColorTheme(name) {
     var s = String(name || '').toLowerCase();
     if (s.indexOf('white') !== -1 && s.indexOf('dual') === -1) return { f1: '#ffffff', f2: '#e2e8f0', stroke: '#475569', inner: '#94a3b8', acp: '#f1f5f9', handle: '#cbd5e1' };
@@ -23787,13 +23805,13 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     return { f1: '#e2e8f0', f2: '#cbd5e1', stroke: '#64748b', inner: '#94a3b8', acp: '#cbd5e1', handle: '#475569' };
   }
 
-  // Exact mapper for ALL 35 Glass Types & Colors in Smart Worker Pro!
+  // Exact mapper for ALL 35 Glass Types & Colors
   function resolveGlassTheme(name) {
     var s = String(name || '').toLowerCase();
     if (s.indexOf('fluted') !== -1 || s.indexOf('reeded') !== -1) return { g1: '#e0f2fe', g2: '#bae6fd', sheen: 'rgba(255,255,255,0.55)', pattern: 'fluted' };
     if (s.indexOf('blue box') !== -1 || s.indexOf('decorative') !== -1) return { g1: '#38bdf8', g2: '#0284c7', sheen: 'rgba(255,255,255,0.5)', pattern: 'grid' };
-    if (s.indexOf('digital') !== -1 || s.indexOf('uv') !== -1) return { g1: '#c4b5fd', g2: '#60a5fa', sheen: 'rgba(255,255,255,0.5)', pattern: 'uv' };
-    if (s.indexOf('frosted') !== -1 || s.indexOf('acid') !== -1 || s.indexOf('pinhead') !== -1) return { g1: '#f1f5f9', g2: '#cbd5e1', sheen: 'rgba(255,255,255,0.3)', pattern: 'frost' };
+    if (s.indexOf('digital') !== -1 || s.indexOf('uv') !== -1) return { g1: '#c4b5fd', g2: '#60a5fa', sheen: 'rgba(255,255,255,0.5)' };
+    if (s.indexOf('frosted') !== -1 || s.indexOf('acid') !== -1 || s.indexOf('pinhead') !== -1) return { g1: '#f1f5f9', g2: '#cbd5e1', sheen: 'rgba(255,255,255,0.3)' };
     if (s.indexOf('black') !== -1) return { g1: '#334155', g2: '#0f172a', sheen: 'rgba(255,255,255,0.22)' };
     if (s.indexOf('brown') !== -1) return { g1: '#b45309', g2: '#78350f', sheen: 'rgba(255,255,255,0.35)' };
     if (s.indexOf('gold') !== -1) return { g1: '#fcd34d', g2: '#d97706', sheen: 'rgba(255,255,255,0.45)' };
@@ -23805,31 +23823,25 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     return { g1: '#dff2fe', g2: '#bae6fd', sheen: 'rgba(255,255,255,0.65)' };
   }
 
-  // Z (Z1,Z2,Z3) & T (T1,T2,T3) Profile Geometry Injection
+  // Compact Z (Z1,Z2,Z3) & T (T1,T2,T3) Profile Geometry inside Profile Setup
   function loadZT(scope) {
     try {
-      var all = JSON.parse(localStorage.getItem(ZT_KEY) || '{}');
-      var d = all[scope] || {};
+      var d = (JSON.parse(localStorage.getItem(ZT_KEY) || '{}'))[scope] || {};
       return { z1: +d.z1 || 8, z2: +d.z2 || 40, z3: +d.z3 || 18, t1: +d.t1 || 20, t2: +d.t2 || 40, t3: +d.t3 || 20 };
     } catch (e) { return { z1: 8, z2: 40, z3: 18, t1: 20, t2: 40, t3: 20 }; }
   }
   function saveZT(scope, zt) {
-    try {
-      var all = JSON.parse(localStorage.getItem(ZT_KEY) || '{}');
-      all[scope] = zt;
-      localStorage.setItem(ZT_KEY, JSON.stringify(all));
-    } catch (e) {}
+    try { var a = JSON.parse(localStorage.getItem(ZT_KEY) || '{}'); a[scope] = zt; localStorage.setItem(ZT_KEY, JSON.stringify(a)); } catch (e) {}
   }
   function injectZTBoxes() {
     ['cc', 'uc', 'ud'].forEach(function (scope) {
       var libBar = document.getElementById('sw_lib_bar_' + scope);
       if (!libBar || document.getElementById('sw_zt_box_' + scope)) return;
-      var zt = loadZT(scope);
-      var box = document.createElement('div');
+      var zt = loadZT(scope), box = document.createElement('div');
       box.id = 'sw_zt_box_' + scope;
       box.style.cssText = 'margin-top:6px;padding:7px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;';
       box.innerHTML =
-        '<div style="font-size:0.65rem;font-weight:800;color:#0f172a;margin-bottom:5px;">' + t151('zt_hdr') + '</div>' +
+        '<div style="font-size:0.65rem;font-weight:800;color:#0f172a;margin-bottom:5px;">' + t152('zt_hdr') + '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;">' +
         '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z1(Lip)</label><input id="sw_z1_' + scope + '" type="number" value="' + zt.z1 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
         '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z2(Body)</label><input id="sw_z2_' + scope + '" type="number" value="' + zt.z2 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
@@ -23840,13 +23852,10 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         '</div><div id="sw_zt_sum_' + scope + '" style="font-size:0.61rem;font-weight:700;color:#475569;margin-top:4px;"></div>';
       libBar.appendChild(box);
       function upd() {
-        var c = {
-          z1: +document.getElementById('sw_z1_' + scope).value || 0, z2: +document.getElementById('sw_z2_' + scope).value || 0, z3: +document.getElementById('sw_z3_' + scope).value || 0,
-          t1: +document.getElementById('sw_t1_' + scope).value || 0, t2: +document.getElementById('sw_t2_' + scope).value || 0, t3: +document.getElementById('sw_t3_' + scope).value || 0
-        };
+        var c = { z1: +document.getElementById('sw_z1_' + scope).value || 0, z2: +document.getElementById('sw_z2_' + scope).value || 0, z3: +document.getElementById('sw_z3_' + scope).value || 0, t1: +document.getElementById('sw_t1_' + scope).value || 0, t2: +document.getElementById('sw_t2_' + scope).value || 0, t3: +document.getElementById('sw_t3_' + scope).value || 0 };
         saveZT(scope, c);
         var sEl = document.getElementById('sw_zt_sum_' + scope);
-        if (sEl) sEl.textContent = 'Z-Sash Total: ' + (c.z1 + c.z2 + c.z3) + 'mm (Overlap +' + (c.z1 * 2) + 'mm) | T-Mullion Total: ' + (c.t1 + c.t2 + c.t3) + 'mm';
+        if (sEl) sEl.textContent = 'Z-Sash: ' + (c.z1 + c.z2 + c.z3) + 'mm (Overlap +' + (c.z1 * 2) + 'mm) | T-Mullion: ' + (c.t1 + c.t2 + c.t3) + 'mm';
       }
       ['z1', 'z2', 'z3', 't1', 't2', 't3'].forEach(function (k) { var e = document.getElementById('sw_' + k + '_' + scope); if (e) e.addEventListener('input', upd); });
       upd();
@@ -23855,36 +23864,31 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
 
   // Shared In-Page Exact Dimension Edit Modal
   var activeModalCb = null;
-  function ensureModal() {
-    var m = document.getElementById('swRaDimModal');
-    if (m) return m;
-    m = document.createElement('div');
-    m.id = 'swRaDimModal';
-    m.className = 'ra-modal-bg';
-    m.innerHTML =
-      '<div class="ra-modal-box">' +
-        '<div id="swRaModTitle" style="font-size:0.86rem;font-weight:800;margin-bottom:6px;color:#0f172a;">Edit Exact Size</div>' +
-        '<div class="ra-fld" style="margin-bottom:10px;"><label id="swRaModLbl">Size</label><input type="number" step="0.125" id="swRaModInp"></div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;">' +
-          '<button type="button" class="ra-btn-sm" id="swRaModCancel" style="padding:7px;">Cancel</button>' +
-          '<button type="button" class="ra-btn-sm blue" id="swRaModApply" style="padding:7px;">Apply</button>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(m);
-    document.getElementById('swRaModCancel').onclick = function () { m.classList.remove('open'); };
-    document.getElementById('swRaModApply').onclick = function () {
-      var v = parseFloat(document.getElementById('swRaModInp').value);
-      m.classList.remove('open');
-      if (v > 0 && typeof activeModalCb === 'function') activeModalCb(v);
-    };
-    return m;
-  }
-  function openRaModal(title, lbl, val, cb) {
-    var m = ensureModal();
+  function openCadModal(title, lbl, val, cb) {
+    var m = document.getElementById('swCadDimModal');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'swCadDimModal'; m.className = 'ra-modal-bg';
+      m.innerHTML =
+        '<div class="ra-modal-box">' +
+          '<div id="swCadModTitle" style="font-size:0.86rem;font-weight:800;margin-bottom:6px;color:#0f172a;">Edit Exact Size</div>' +
+          '<div class="ra-fld" style="margin-bottom:10px;"><label id="swCadModLbl">Size</label><input type="number" step="0.125" id="swCadModInp"></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;">' +
+            '<button type="button" class="ra-btn-sm" id="swCadModCancel" style="padding:7px;">Cancel</button>' +
+            '<button type="button" class="ra-btn-sm blue" id="swCadModApply" style="padding:7px;">Apply</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(m);
+      document.getElementById('swCadModCancel').onclick = function () { m.classList.remove('open'); };
+      document.getElementById('swCadModApply').onclick = function () {
+        var v = parseFloat(document.getElementById('swCadModInp').value);
+        m.classList.remove('open');
+        if (v > 0 && typeof activeModalCb === 'function') activeModalCb(v);
+      };
+    }
     activeModalCb = cb;
-    document.getElementById('swRaModTitle').textContent = title;
-    document.getElementById('swRaModLbl').textContent = lbl;
-    document.getElementById('swRaModInp').value = val;
+    document.getElementById('swCadModTitle').textContent = title;
+    document.getElementById('swCadModLbl').textContent = lbl;
+    document.getElementById('swCadModInp').value = val;
     m.classList.add('open');
   }
 
@@ -23914,59 +23918,40 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     { kind: 'WALL_MINUS', label: 'Wall Minus',   svg: '<rect x="4" y="4" width="16" height="16" fill="#e7e5e4" stroke="#78716c" stroke-width="1.6" stroke-dasharray="2,1.5"/><line x1="6" y1="18" x2="18" y2="6" stroke="#78716c" stroke-width="1.2"/>' }
   ];
 
-  function createExactRaStudio(hostEl, scope, isMiter45Default) {
-    if (!hostEl || hostEl.dataset.raMounted === '1') return;
-    hostEl.dataset.raMounted = '1';
+  function createSmartCadStudio(hostEl, scope, isMiter45Default) {
+    if (!hostEl || hostEl.dataset.swCadMounted === '1') return null;
+    hostEl.dataset.swCadMounted = '1';
 
     var st = {
-      scope: scope,
-      miter45: !!isMiter45Default,
+      scope: scope, miter45: !!isMiter45Default,
       unit: scope === 'pt' ? 'in' : 'mm',
       frameW: scope === 'pt' ? 72 : (1500 / 25.4),
       frameH: scope === 'pt' ? 84 : (1500 / 25.4),
       outerFace: scope === 'pt' ? 1.75 : (scope === 'cc' ? 1.85 : 2.36),
-      hasBottomFrame: true,
-      noBarUnderDoor: true,
-      isArchTop: false,
-      pipeDir: 'V',
-      activePipeSize: { thick: 1.75, label: '1.75" Tube' },
-      nextId: 2,
-      tree: { id: 1, kind: 'LEAF', mat: 'EMPTY' },
-      selectedId: 1,
-      history: [],
-      dragSplit: null,
-      dragTrayItem: null,
-      hoverBayId: null,
-      needsDraw: true,
-      hitRegions: { leaves: [], splits: [], dims: [] }
+      hasBottomFrame: true, noBarUnderDoor: true, isArchTop: false,
+      pipeDir: 'V', activePipeSize: { thick: 1.75, label: '1.75" Tube' },
+      nextId: 2, tree: { id: 1, kind: 'LEAF', mat: 'EMPTY' }, selectedId: 1,
+      history: [], dragSplit: null, dragTrayItem: null, hoverBayId: null,
+      rafPending: false, hitRegions: { leaves: [], splits: [], dims: [] }
     };
 
     hostEl.innerHTML =
       '<div class="ra-card">' +
         '<div class="ra-hdr">' +
-          '<span class="ra-title">' + t151(st.miter45 ? 'title_45' : 'title_90') + '</span>' +
-          '<div class="ra-pill-sw" data-ra="unitsw">' +
-            '<button type="button" data-u="in"' + (st.unit === 'in' ? ' class="active"' : '') + '>Inch</button>' +
-            '<button type="button" data-u="mm"' + (st.unit === 'mm' ? ' class="active"' : '') + '>mm</button>' +
+          '<span class="ra-title">' + t152(st.miter45 ? 'title_45' : 'title_90') + '</span>' +
+          '<div style="display:flex;gap:4px;">' +
+            '<button type="button" class="ra-btn-sm" data-ra-act="undo">' + t152('undo') + '</button>' +
+            '<button type="button" class="ra-btn-sm danger" data-ra-act="empty">' + t152('empty') + '</button>' +
           '</div>' +
-        '</div>' +
-        '<div class="ra-top-grid">' +
-          '<div class="ra-fld"><label data-ra="lblW">Frame Width</label><input type="number" data-ra="inpW" value="' + (st.unit === 'mm' ? Math.round(st.frameW * 25.4) : Math.round(st.frameW)) + '"></div>' +
-          '<div class="ra-fld"><label data-ra="lblH">Frame Height</label><input type="number" data-ra="inpH" value="' + (st.unit === 'mm' ? Math.round(st.frameH * 25.4) : Math.round(st.frameH)) + '"></div>' +
         '</div>' +
         '<div class="ra-opt-bar">' +
           '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' +
-            '<button type="button" class="ra-tog on" data-ra-tog="bot">' + t151('bot_on') + '</button>' +
-            '<button type="button" class="ra-tog on" data-ra-tog="nobar">' + t151('nobar_on') + '</button>' +
-            '<button type="button" class="ra-tog" data-ra-tog="arch">' + t151('arch_off') + '</button>' +
+            '<button type="button" class="ra-tog on" data-ra-tog="bot">' + t152('bot_on') + '</button>' +
+            '<button type="button" class="ra-tog on" data-ra-tog="nobar">' + t152('nobar_on') + '</button>' +
+            '<button type="button" class="ra-tog" data-ra-tog="arch">' + t152('arch_off') + '</button>' +
             '<button type="button" class="ra-tog" data-ra-pre="LL">L-Left</button>' +
             '<button type="button" class="ra-tog" data-ra-pre="LR">L-Right</button>' +
             '<button type="button" class="ra-tog" data-ra-pre="T">T-Shape</button>' +
-            '<span class="ra-badge" data-ra="badge">Outer: ' + (st.miter45 ? '45° Miter' : '90° Cut') + ' | T-Mullion: 90°</span>' +
-          '</div>' +
-          '<div style="display:flex;gap:4px;">' +
-            '<button type="button" class="ra-btn-sm" data-ra-act="undo">' + t151('undo') + '</button>' +
-            '<button type="button" class="ra-btn-sm danger" data-ra-act="empty">' + t151('empty') + '</button>' +
           '</div>' +
         '</div>' +
         '<div class="ra-canvas-box" data-ra="box"><canvas></canvas></div>' +
@@ -23974,7 +23959,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         '<div class="ra-bay-opt" data-ra="bayopts"></div>' +
         '<div class="ra-pipe-bar">' +
           '<div class="ra-pipe-top">' +
-            '<span style="font-size:0.65rem;font-weight:800;color:#334155;">' + t151('pipe_lbl') + '</span>' +
+            '<span style="font-size:0.65rem;font-weight:800;color:#334155;">' + t152('pipe_lbl') + '</span>' +
             '<div style="display:flex;gap:4px;align-items:center;">' +
               '<div class="ra-dir-pills" data-ra="dirsw"><button type="button" data-d="V" class="active">| Vertical</button><button type="button" data-d="H">— Horizontal</button></div>' +
               '<button type="button" class="ra-btn-sm" data-ra-act="custompipe" style="border-color:#1d4ed8;color:#1d4ed8;">+ Custom</button>' +
@@ -23983,39 +23968,42 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           '<div class="ra-size-chips" data-ra="sizes"></div>' +
         '</div>' +
         '<div class="ra-tray-grid" data-ra="tray"></div>' +
-        '<div class="ra-kpi-row">' +
-          '<div class="ra-kpi"><div class="ra-kpi-l">Frame + Pipes</div><div class="ra-kpi-v" data-ra="kpiBars">4 Pcs</div></div>' +
-          '<div class="ra-kpi"><div class="ra-kpi-l">Net Area</div><div class="ra-kpi-v" data-ra="kpiArea">0.0 Sq.Ft</div></div>' +
-          '<div class="ra-kpi"><div class="ra-kpi-l">Glass Spec</div><div class="ra-kpi-v" data-ra="kpiGlass" style="font-size:0.66rem;">5mm Clear</div></div>' +
+        '<div class="ra-sum-bar">' +
+          '<span data-ra="sumtxt">4 Pcs • 0.0 Sq.Ft • 5mm Clear</span>' +
+          '<button type="button" class="ra-btn-sm" data-ra-act="togglecut">' + t152('show_cut') + '</button>' +
         '</div>' +
-        '<div style="max-height:210px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">' +
+        '<div data-ra="cutwrap" style="display:none;margin-top:6px;max-height:200px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">' +
           '<table class="ra-cut-tbl"><thead><tr><th>Profile / Bay</th><th>Cut Size</th><th>Joint</th><th>Qty</th></tr></thead><tbody data-ra="cutbody"></tbody></table>' +
         '</div>' +
-        (scope === 'pt' ? '<button type="button" data-ra-act="syncpt" style="width:100%;margin-top:8px;background:#0f766e;color:#fff;border:none;border-radius:8px;padding:9px;font-size:0.75rem;font-weight:800;cursor:pointer;">' + t151('sync_pt') + '</button>' : '') +
+        (scope === 'pt' ? '<button type="button" data-ra-act="syncpt" style="width:100%;margin-top:7px;background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px;font-size:0.74rem;font-weight:800;cursor:pointer;">' + t152('sync_pt') + '</button>' : '') +
       '</div>';
 
     var boxEl = hostEl.querySelector('[data-ra="box"]');
     var canvas = boxEl.querySelector('canvas');
     var ctx = canvas.getContext('2d');
 
+    function scheduleDraw() {
+      if (st.rafPending) return;
+      st.rafPending = true;
+      requestAnimationFrame(function () { st.rafPending = false; drawScene(); });
+    }
+
     function getLiveSpecs() {
-      var colorName = 'Silver', glassName = 'Clear', glassThick = '5 mm', glassGrade = '';
+      var colorName = 'Silver', glassName = 'Clear', glassThick = '5 mm';
       if (scope === 'cc') {
         colorName = document.getElementById('cc_alu_color')?.value || 'Powder Coated Black';
         glassName = document.getElementById('cc_g_type')?.value || 'Clear';
         glassThick = document.getElementById('cc_g_thick')?.value || '5 mm';
-        glassGrade = document.getElementById('cc_g_grade')?.value || '';
-      } else if (scope === 'uc' || scope === 'us' || scope === 'ud') {
-        colorName = document.getElementById(scope + '_color')?.value || 'uPVC Classic White';
-        glassName = document.getElementById(scope + '_g_type')?.value || 'Clear';
-        glassThick = document.getElementById(scope + '_g_thick')?.value || '5 mm';
-        glassGrade = document.getElementById(scope + '_g_grade')?.value || '';
       } else if (scope === 'pt') {
         colorName = document.getElementById('pt_alu_color')?.value || 'Anodized Silver Glossy';
         glassName = document.getElementById('pt_g_type')?.value || 'Clear';
         glassThick = document.getElementById('pt_g_thick')?.value || '5 mm';
+      } else {
+        colorName = document.getElementById(scope + '_color')?.value || 'uPVC Classic White';
+        glassName = document.getElementById(scope + '_g_type')?.value || 'Clear';
+        glassThick = document.getElementById(scope + '_g_thick')?.value || '5 mm';
       }
-      return { colorName: colorName, glassName: glassName, glassThick: glassThick, glassGrade: glassGrade };
+      return { colorName: colorName, glassName: glassName, glassThick: glassThick };
     }
 
     function fmt(inches) {
@@ -24026,26 +24014,24 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var g = gcd(r, 8);
       return w + ' ' + (r / g) + '/' + (8 / g) + '"';
     }
-    function syncDimInputsUI() {
-      hostEl.querySelector('[data-ra="lblW"]').textContent = st.unit === 'mm' ? 'Frame Width (mm)' : 'Frame Width (In)';
-      hostEl.querySelector('[data-ra="lblH"]').textContent = st.unit === 'mm' ? 'Frame Height (mm)' : 'Frame Height (In)';
-      hostEl.querySelector('[data-ra="inpW"]').value = st.unit === 'mm' ? Math.round(st.frameW * 25.4) : Math.round(st.frameW * 10) / 10;
-      hostEl.querySelector('[data-ra="inpH"]').value = st.unit === 'mm' ? Math.round(st.frameH * 25.4) : Math.round(st.frameH * 10) / 10;
+
+    function syncFromMainScreen() {
+      var uEl = document.getElementById(scope + '_unit');
+      var isMm = uEl && (uEl.value.indexOf('Millimeter') !== -1 || uEl.value.toLowerCase() === 'mm');
+      st.unit = isMm ? 'mm' : 'in';
+      var wEl = document.getElementById(scope + '_w'), hEl = document.getElementById(scope + '_h');
+      var wRaw = wEl ? (typeof safeEval === 'function' ? safeEval(wEl.value) : parseFloat(wEl.value)) : 0;
+      var hRaw = hEl ? (typeof safeEval === 'function' ? safeEval(hEl.value) : parseFloat(hEl.value)) : 0;
+      if (wRaw > 0) st.frameW = Math.max(18, isMm ? wRaw / 25.4 : wRaw);
+      if (hRaw > 0) st.frameH = Math.max(18, isMm ? hRaw / 25.4 : hRaw);
     }
-    function syncFromForm() {
-      if (scope === 'cc' || scope === 'uc' || scope === 'us' || scope === 'ud') {
-        var uEl = document.getElementById(scope + '_unit');
-        var isMm = uEl && uEl.value.indexOf('Millimeter') !== -1;
-        st.unit = isMm ? 'mm' : 'in';
-        hostEl.querySelectorAll('[data-ra="unitsw"] button').forEach(function (b) { b.classList.toggle('active', b.dataset.u === st.unit); });
-        var wRaw = parseFloat(document.getElementById(scope + '_w')?.value) || 0;
-        var hRaw = parseFloat(document.getElementById(scope + '_h')?.value) || 0;
-        if (wRaw > 0) st.frameW = Math.max(18, isMm ? wRaw / 25.4 : wRaw);
-        if (hRaw > 0) st.frameH = Math.max(18, isMm ? hRaw / 25.4 : hRaw);
-        syncDimInputsUI();
-      }
+
+    function pushDimBackToMainScreen(kind, valInUnit) {
+      var el = document.getElementById(scope + (kind === 'W' ? '_w' : '_h'));
+      if (el) el.value = String(valInUnit);
     }
-    function pushUndo() { st.history.push(JSON.stringify(st.tree)); if (st.history.length > 20) st.history.shift(); }
+
+    function pushUndo() { st.history.push(JSON.stringify(st.tree)); if (st.history.length > 15) st.history.shift(); }
     function findNode(node, id, parent, branch) {
       if (!node) return null;
       if (node.id === id) return { node: node, parent: parent, branch: branch };
@@ -24065,7 +24051,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           hingeSide: node.hingeSide || 'L', doorStyle: node.doorStyle || 'GLASS_ACP',
           tracks: node.tracks || (node.mat === 'SLIDE_4T' || node.mat === 'SLIDE_2T4' ? 4 : (node.mat === 'SLIDE_3T' || node.mat === 'SLIDE_3J' ? 3 : 2)),
           hasJali: node.hasJali !== undefined ? node.hasJali : (node.mat === 'SLIDE_3J'),
-          glass: node.glass || '', x: x, y: y, w: w, h: h
+          x: x, y: y, w: w, h: h
         });
         return;
       }
@@ -24193,9 +24179,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var dw = st.frameW * scale, dh = st.frameH * scale;
       var ox = padL + ((cw - padL - padR) - dw) / 2, oy = padT + ((ch - padT - padB) - dh) / 2;
       var oPx = Math.max(5, st.outerFace * scale);
-      var specs = getLiveSpecs();
-      var col = resolveProfileColorTheme(specs.colorName);
-      var defGls = resolveGlassTheme(specs.glassName);
+      var specs = getLiveSpecs(), col = resolveProfileColorTheme(specs.colorName), gls = resolveGlassTheme(specs.glassName);
       var archR = st.isArchTop ? Math.min(dw / 2, dh * 0.42) : 0;
 
       ctx.save();
@@ -24210,7 +24194,6 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       leaves.forEach(function (lf) {
         var px = ox + lf.x * scale, py = oy + lf.y * scale, pw = Math.max(12, lf.w * scale), ph = Math.max(12, lf.h * scale);
         var sPx = Math.max(4.5, 1.8 * scale), m = lf.mat;
-        var gls = lf.glass ? resolveGlassTheme(lf.glass) : defGls;
         st.hitRegions.leaves.push({ id: lf.id, x: px, y: py, w: pw, h: ph, leaf: lf, ox: ox, oy: oy, scale: scale });
         if (m === 'EMPTY') {
           ctx.fillStyle = '#f8fafc'; ctx.fillRect(px, py, pw, ph);
@@ -24234,8 +24217,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
             if (lf.hasJali && t === tr - 1) drawJali(sgx, sgy, sgw, sgh);
             else drawGlass(sgx, sgy, sgw, sgh, gls);
             ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 1.4;
-            var cy = sgy + sgh / 2, ax1 = sgx + sgw * 0.25, ax2 = sgx + sgw * 0.75;
-            ctx.beginPath(); ctx.moveTo(ax1, cy); ctx.lineTo(ax2, cy); ctx.stroke();
+            var cy = sgy + sgh / 2; ctx.beginPath(); ctx.moveTo(sgx + sgw * 0.25, cy); ctx.lineTo(sgx + sgw * 0.75, cy); ctx.stroke();
           }
         } else {
           drawFrame(px, py, pw, ph, sPx, col, st.miter45, false);
@@ -24308,34 +24290,33 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       if (rightL.length > 1) rightL.forEach(function (lf) { drawDim(ox + dw + 15, oy + lf.y * scale, ox + dw + 15, oy + (lf.y + lf.h) * scale, fmt(lf.h), true, { kind: 'leafH', leafId: lf.id, curIn: lf.h }); });
     }
 
-    function updateTable() {
-      var lay = computeResolved(), leaves = lay.leaves, splits = lay.splits;
-      var specs = getLiveSpecs();
+    function updateSummaryAndTable() {
+      var lay = computeResolved(), leaves = lay.leaves, splits = lay.splits, specs = getLiveSpecs();
       var selF = findNode(st.tree, st.selectedId, null, null);
       var statusEl = hostEl.querySelector('[data-ra="status"]'), actEl = hostEl.querySelector('[data-ra="actions"]'), bayOptEl = hostEl.querySelector('[data-ra="bayopts"]');
       actEl.innerHTML = ''; bayOptEl.innerHTML = ''; bayOptEl.classList.remove('show');
 
       if (selF && selF.node.kind === 'SPLIT') {
         var curSp = splits.find(function (s) { return s.nodeId === selF.node.id; });
-        statusEl.textContent = 'T-Mullion: ' + (selF.node.pipeLabel || 'T-Bar') + ' (90° Cut — Drag to move)';
+        statusEl.textContent = 'T-Mullion: ' + (selF.node.pipeLabel || 'T-Bar') + ' (90° Cut)';
         var same = splits.filter(function (s) { return s.dir === selF.node.dir && s.nodeId !== selF.node.id; });
         if (same.length > 0 && curSp) {
-          var bA = document.createElement('button'); bA.type = 'button'; bA.className = 'ra-btn-sm blue'; bA.textContent = t151('align_lvl');
+          var bA = document.createElement('button'); bA.type = 'button'; bA.className = 'ra-btn-sm blue'; bA.textContent = t152('align_lvl');
           bA.onclick = function () {
             var tgt = same[0], pos = tgt.dir === 'V' ? tgt.x : tgt.y, nr = (pos - curSp.pStart) / curSp.pAvail;
-            if (nr >= 0.14 && nr <= 0.86) { pushUndo(); selF.node.ratio = nr; updateTable(); st.needsDraw = true; }
+            if (nr >= 0.14 && nr <= 0.86) { pushUndo(); selF.node.ratio = nr; updateSummaryAndTable(); scheduleDraw(); }
           };
           actEl.appendChild(bA);
         }
         var bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'ra-btn-sm danger'; bDel.textContent = 'Remove';
-        bDel.onclick = function () { pushUndo(); selF.node.kind = 'LEAF'; selF.node.mat = 'EMPTY'; delete selF.node.dir; delete selF.node.ratio; delete selF.node.a; delete selF.node.b; st.selectedId = selF.node.id; updateTable(); st.needsDraw = true; };
+        bDel.onclick = function () { pushUndo(); selF.node.kind = 'LEAF'; selF.node.mat = 'EMPTY'; delete selF.node.dir; delete selF.node.ratio; delete selF.node.a; delete selF.node.b; st.selectedId = selF.node.id; updateSummaryAndTable(); scheduleDraw(); };
         actEl.appendChild(bDel);
       } else if (selF) {
         var lf = leaves.find(function (l) { return l.id === selF.node.id; });
         statusEl.textContent = 'Bay: ' + (lf ? lf.mat.replace('_', ' ') : 'EMPTY') + (lf ? (' (' + fmt(lf.w) + ' × ' + fmt(lf.h) + ')') : '');
         if (lf && lf.mat !== 'EMPTY' && lf.mat !== 'WALL_MINUS') {
           var bClr = document.createElement('button'); bClr.type = 'button'; bClr.className = 'ra-btn-sm'; bClr.textContent = 'Clear';
-          bClr.onclick = function () { pushUndo(); selF.node.mat = 'EMPTY'; updateTable(); st.needsDraw = true; };
+          bClr.onclick = function () { pushUndo(); selF.node.mat = 'EMPTY'; updateSummaryAndTable(); scheduleDraw(); };
           actEl.appendChild(bClr);
           var bh = '';
           if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') {
@@ -24350,19 +24331,18 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           if (bh) {
             bayOptEl.innerHTML = bh; bayOptEl.classList.add('show');
             var bBo = function (a, fn) { var e = bayOptEl.querySelector('[data-bo="' + a + '"]'); if (e) e.onchange = fn; };
-            bBo('hinge', function (e) { selF.node.hingeSide = e.target.value; updateTable(); st.needsDraw = true; });
-            bBo('dstyle', function (e) { selF.node.doorStyle = e.target.value; updateTable(); st.needsDraw = true; });
-            bBo('mid', function (e) { selF.node.midRail = parseFloat(e.target.value); updateTable(); st.needsDraw = true; });
-            bBo('bot', function (e) { selF.node.botRail = parseFloat(e.target.value); updateTable(); st.needsDraw = true; });
-            bBo('tracks', function (e) { selF.node.tracks = parseInt(e.target.value, 10); updateTable(); st.needsDraw = true; });
-            bBo('jali', function (e) { selF.node.hasJali = e.target.value === '1'; updateTable(); st.needsDraw = true; });
+            bBo('hinge', function (e) { selF.node.hingeSide = e.target.value; updateSummaryAndTable(); scheduleDraw(); });
+            bBo('dstyle', function (e) { selF.node.doorStyle = e.target.value; updateSummaryAndTable(); scheduleDraw(); });
+            bBo('mid', function (e) { selF.node.midRail = parseFloat(e.target.value); updateSummaryAndTable(); scheduleDraw(); });
+            bBo('bot', function (e) { selF.node.botRail = parseFloat(e.target.value); updateSummaryAndTable(); scheduleDraw(); });
+            bBo('tracks', function (e) { selF.node.tracks = parseInt(e.target.value, 10); updateSummaryAndTable(); scheduleDraw(); });
+            bBo('jali', function (e) { selF.node.hasJali = e.target.value === '1'; updateSummaryAndTable(); scheduleDraw(); });
           }
         }
       }
 
-      var outerCut = st.miter45 ? '45° Miter' : '90° Cut';
-      var rows = [];
-      rows.push(['Outer Vert (' + specs.colorName.split(' ')[0] + ')', fmt(st.frameH), outerCut, '2 pc']);
+      var outerCut = st.miter45 ? '45° Miter' : '90° Cut', rows = [], netSqFt = 0;
+      rows.push(['Outer Vert Frame', fmt(st.frameH), outerCut, '2 pc']);
       rows.push(['Outer Top Frame', fmt(st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2)), outerCut, '1 pc']);
       if (st.hasBottomFrame) {
         var allBot = leaves.filter(function (lf) { return lf.y + lf.h >= st.frameH - st.outerFace - 0.5; });
@@ -24372,7 +24352,6 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         else rows.push(['Outer Bottom Frame', '0 (No Bar Under Door)', '—', '0 pc']);
       }
       splits.forEach(function (sp, i) { rows.push([(sp.dir === 'V' ? 'V-T-Mullion #' : 'H-T-Mullion #') + (i + 1) + ' (' + sp.label + ')', fmt(sp.dir === 'V' ? sp.h : sp.w), '90° Cut', '1 pc']); });
-      var netSqFt = 0;
       leaves.forEach(function (lf, i) {
         if (lf.mat === 'EMPTY') return;
         if (lf.mat !== 'WALL_MINUS') netSqFt += (lf.w * lf.h) / 144;
@@ -24386,12 +24365,11 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           rows.push(['Bay #' + (i + 1) + ' ' + lf.tracks + 'T Slide Sash', fmt(lf.h - 1.5) + ' × ' + fmt(sw), '90° Cut', (lf.hasJali ? lf.tracks - 1 : lf.tracks) + ' Sash']);
           if (lf.hasJali) rows.push(['Bay #' + (i + 1) + ' SS Jali Sash', fmt(lf.h - 1.5) + ' × ' + fmt(sw), '90° Cut', '1 Sash']);
         } else {
-          rows.push(['Bay #' + (i + 1) + ' ' + lf.mat.replace('_', ' ') + (lf.mat === 'FIX' ? ' (' + specs.glassThick + ' ' + specs.glassName + ')' : ''), fmt(lf.h) + ' × ' + fmt(lf.w), (lf.mat === 'FIX' || lf.mat === 'ACP' || lf.mat === 'WALL_MINUS') ? '—' : outerCut, lf.mat === 'WALL_MINUS' ? 'Minus' : '1 pc']);
+          rows.push(['Bay #' + (i + 1) + ' ' + lf.mat.replace('_', ' '), fmt(lf.h) + ' × ' + fmt(lf.w), (lf.mat === 'FIX' || lf.mat === 'ACP' || lf.mat === 'WALL_MINUS') ? '—' : outerCut, lf.mat === 'WALL_MINUS' ? 'Minus' : '1 pc']);
         }
       });
-      hostEl.querySelector('[data-ra="kpiBars"]').textContent = (st.hasBottomFrame ? 4 : 3) + splits.length + ' Pcs';
-      hostEl.querySelector('[data-ra="kpiArea"]').textContent = netSqFt.toFixed(1) + ' Sq.Ft';
-      hostEl.querySelector('[data-ra="kpiGlass"]').textContent = specs.glassThick + ' ' + specs.glassName;
+      var barCnt = (st.hasBottomFrame ? 4 : 3) + splits.length;
+      hostEl.querySelector('[data-ra="sumtxt"]').textContent = barCnt + ' Pcs • ' + netSqFt.toFixed(1) + ' Sq.Ft • ' + specs.glassThick + ' ' + specs.glassName;
       hostEl.querySelector('[data-ra="cutbody"]').innerHTML = rows.map(function (r) {
         return '<tr><td>' + r[0] + '</td><td style="color:#1d4ed8;">' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
       }).join('');
@@ -24407,8 +24385,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         var reg = st.hitRegions.leaves.find(function (r) { return r.id === bayId; });
         if (reg && cx && cy) {
           var rb = canvas.getBoundingClientRect();
-          ratio = st.pipeDir === 'V' ? ((cx - rb.left - reg.x) / reg.w) : ((cy - rb.top - reg.y) / reg.h);
-          ratio = Math.min(0.84, Math.max(0.16, ratio));
+          ratio = Math.min(0.84, Math.max(0.16, st.pipeDir === 'V' ? ((cx - rb.left - reg.x) / reg.w) : ((cy - rb.top - reg.y) / reg.h)));
         }
         f.node.kind = 'SPLIT'; f.node.dir = st.pipeDir; f.node.ratio = ratio;
         f.node.pipeThick = st.activePipeSize.thick; f.node.pipeLabel = st.activePipeSize.label;
@@ -24423,7 +24400,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         if (kind === 'SLIDE_4T') { f.node.tracks = 4; f.node.hasJali = false; }
         st.selectedId = f.node.id;
       }
-      updateTable(); st.needsDraw = true;
+      updateSummaryAndTable(); scheduleDraw();
     }
 
     function renderSizes() {
@@ -24437,7 +24414,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           var s = PIPE_SIZES[parseInt(b.dataset.idx, 10)];
           st.activePipeSize = { thick: s.thick, label: s.label };
           var f = findNode(st.tree, st.selectedId, null, null);
-          if (f && f.node.kind === 'SPLIT') { f.node.pipeThick = s.thick; f.node.pipeLabel = s.label; updateTable(); st.needsDraw = true; }
+          if (f && f.node.kind === 'SPLIT') { f.node.pipeThick = s.thick; f.node.pipeLabel = s.label; updateSummaryAndTable(); scheduleDraw(); }
           renderSizes();
         };
       });
@@ -24457,7 +24434,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           ev.preventDefault();
           var r = canvas.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
           var hit = st.hitRegions.leaves.find(function (l) { return px >= l.x && px <= l.x + l.w && py >= l.y && py <= l.y + l.h; });
-          st.hoverBayId = hit ? hit.id : null; st.needsDraw = true;
+          st.hoverBayId = hit ? hit.id : null; scheduleDraw();
         }
       });
       el.addEventListener('pointerup', function (ev) {
@@ -24468,7 +24445,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           if (!f || f.node.kind !== 'LEAF') tgt = firstLeaf(st.tree).id;
           applyDrop(tgt, st.dragTrayItem);
         }
-        st.hoverBayId = null; st.dragTrayItem = null; dragging = false; st.needsDraw = true;
+        st.hoverBayId = null; st.dragTrayItem = null; dragging = false; scheduleDraw();
       });
     });
 
@@ -24477,28 +24454,28 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       for (var i = 0; i < st.hitRegions.splits.length; i++) {
         var sp = st.hitRegions.splits[i];
         var hit = sp.dir === 'V' ? (pt.x >= sp.sx - 10 && pt.x <= sp.sx + sp.sw + 10 && pt.y >= sp.sy && pt.y <= sp.sy + sp.sh) : (pt.y >= sp.sy - 10 && pt.y <= sp.sy + sp.sh + 10 && pt.x >= sp.sx && pt.x <= sp.sx + sp.sw);
-        if (hit) { ev.preventDefault(); var f = findNode(st.tree, sp.nodeId, null, null); if (f) { pushUndo(); st.dragSplit = { node: f.node, meta: sp }; st.selectedId = sp.nodeId; updateTable(); st.needsDraw = true; } return; }
+        if (hit) { ev.preventDefault(); var f = findNode(st.tree, sp.nodeId, null, null); if (f) { pushUndo(); st.dragSplit = { node: f.node, meta: sp }; st.selectedId = sp.nodeId; updateSummaryAndTable(); scheduleDraw(); } return; }
       }
       for (var d = 0; d < st.hitRegions.dims.length; d++) {
         var dm = st.hitRegions.dims[d];
         if (pt.x >= dm.x - 4 && pt.x <= dm.x + dm.w + 4 && pt.y >= dm.y - 4 && pt.y <= dm.y + dm.h + 4) {
           var m = dm.meta, curIn = m.kind === 'W' ? st.frameW : (m.kind === 'H' ? st.frameH : m.curIn);
-          openRaModal(m.kind === 'W' ? 'Frame Width' : (m.kind === 'H' ? 'Frame Height' : 'Bay Size'), 'Exact Size (' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? Math.round(curIn * 25.4) : Math.round(curIn * 10) / 10, function (nv) {
+          openCadModal(m.kind === 'W' ? 'Frame Width' : (m.kind === 'H' ? 'Frame Height' : 'Bay Size'), 'Exact Size (' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? Math.round(curIn * 25.4) : Math.round(curIn * 10) / 10, function (nv) {
             var ni = st.unit === 'mm' ? nv / 25.4 : nv;
-            if (m.kind === 'W') { st.frameW = Math.max(18, ni); syncDimInputsUI(); }
-            else if (m.kind === 'H') { st.frameH = Math.max(18, ni); syncDimInputsUI(); }
+            if (m.kind === 'W') { st.frameW = Math.max(18, ni); pushDimBackToMainScreen('W', nv); }
+            else if (m.kind === 'H') { st.frameH = Math.max(18, ni); pushDimBackToMainScreen('H', nv); }
             else {
               var fb = findNode(st.tree, m.leafId, null, null);
               if (fb && fb.parent) { var spn = m.curIn / (fb.branch === 'a' ? fb.parent.ratio : (1 - fb.parent.ratio)); var nr = ni / spn; if (nr >= 0.14 && nr <= 0.86) { pushUndo(); fb.parent.ratio = fb.branch === 'a' ? nr : (1 - nr); } }
             }
-            updateTable(); st.needsDraw = true;
+            updateSummaryAndTable(); scheduleDraw();
           });
           return;
         }
       }
       for (var j = 0; j < st.hitRegions.leaves.length; j++) {
         var lf = st.hitRegions.leaves[j];
-        if (pt.x >= lf.x && pt.x <= lf.x + lf.w && pt.y >= lf.y && pt.y <= lf.y + lf.h) { st.selectedId = lf.id; updateTable(); st.needsDraw = true; return; }
+        if (pt.x >= lf.x && pt.x <= lf.x + lf.w && pt.y >= lf.y && pt.y <= lf.y + lf.h) { st.selectedId = lf.id; updateSummaryAndTable(); scheduleDraw(); return; }
       }
     });
     window.addEventListener('pointermove', function (ev) {
@@ -24508,48 +24485,46 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var wPos = m.dir === 'V' ? ((pt.x - m.ox) / m.scale) : ((pt.y - m.oy) / m.scale);
       var snap = st.unit === 'mm' ? (10 / 25.4) : 0.5;
       st.dragSplit.node.ratio = Math.min(0.86, Math.max(0.14, (Math.round((wPos - m.pStart) / snap) * snap) / m.pAvail));
-      st.needsDraw = true;
+      scheduleDraw();
     });
-    window.addEventListener('pointerup', function () { if (st.dragSplit) { st.dragSplit = null; updateTable(); st.needsDraw = true; } });
+    window.addEventListener('pointerup', function () { if (st.dragSplit) { st.dragSplit = null; updateSummaryAndTable(); scheduleDraw(); } });
 
-    hostEl.querySelectorAll('[data-ra="unitsw"] button').forEach(function (b) {
-      b.onclick = function () {
-        st.unit = b.dataset.u;
-        hostEl.querySelectorAll('[data-ra="unitsw"] button').forEach(function (x) { x.classList.toggle('active', x.dataset.u === st.unit); });
-        syncDimInputsUI(); updateTable(); st.needsDraw = true;
-      };
-    });
-    hostEl.querySelector('[data-ra="inpW"]').addEventListener('input', function (e) { var v = parseFloat(e.target.value); if (v > 0) { st.frameW = Math.max(18, st.unit === 'mm' ? v / 25.4 : v); updateTable(); st.needsDraw = true; } });
-    hostEl.querySelector('[data-ra="inpH"]').addEventListener('input', function (e) { var v = parseFloat(e.target.value); if (v > 0) { st.frameH = Math.max(18, st.unit === 'mm' ? v / 25.4 : v); updateTable(); st.needsDraw = true; } });
     hostEl.querySelectorAll('[data-ra="dirsw"] button').forEach(function (b) {
       b.onclick = function () { st.pipeDir = b.dataset.d; hostEl.querySelectorAll('[data-ra="dirsw"] button').forEach(function (x) { x.classList.toggle('active', x.dataset.d === st.pipeDir); }); };
     });
     hostEl.querySelectorAll('[data-ra-tog]').forEach(function (b) {
       b.onclick = function () {
         var k = b.dataset.raTog;
-        if (k === 'bot') { st.hasBottomFrame = !st.hasBottomFrame; b.textContent = t151(st.hasBottomFrame ? 'bot_on' : 'bot_off'); b.classList.toggle('on', st.hasBottomFrame); }
-        if (k === 'nobar') { st.noBarUnderDoor = !st.noBarUnderDoor; b.textContent = t151(st.noBarUnderDoor ? 'nobar_on' : 'nobar_off'); b.classList.toggle('on', st.noBarUnderDoor); }
-        if (k === 'arch') { st.isArchTop = !st.isArchTop; b.textContent = t151(st.isArchTop ? 'arch_on' : 'arch_off'); b.classList.toggle('on', st.isArchTop); }
-        updateTable(); st.needsDraw = true;
+        if (k === 'bot') { st.hasBottomFrame = !st.hasBottomFrame; b.textContent = t152(st.hasBottomFrame ? 'bot_on' : 'bot_off'); b.classList.toggle('on', st.hasBottomFrame); }
+        if (k === 'nobar') { st.noBarUnderDoor = !st.noBarUnderDoor; b.textContent = t152(st.noBarUnderDoor ? 'nobar_on' : 'nobar_off'); b.classList.toggle('on', st.noBarUnderDoor); }
+        if (k === 'arch') { st.isArchTop = !st.isArchTop; b.textContent = t152(st.isArchTop ? 'arch_on' : 'arch_off'); b.classList.toggle('on', st.isArchTop); }
+        updateSummaryAndTable(); scheduleDraw();
       };
     });
     hostEl.querySelectorAll('[data-ra-pre]').forEach(function (b) {
       b.onclick = function () {
         pushUndo(); var m = b.dataset.raPre;
-        st.frameW = m === 'T' ? 108 : 78; st.frameH = 84; syncDimInputsUI();
+        st.frameW = m === 'T' ? 108 : 78; st.frameH = 84;
+        pushDimBackToMainScreen('W', st.unit === 'mm' ? Math.round(st.frameW * 25.4) : st.frameW);
+        pushDimBackToMainScreen('H', st.unit === 'mm' ? Math.round(st.frameH * 25.4) : st.frameH);
         if (m === 'LL') st.tree = { id: ++st.nextId, kind: 'SPLIT', dir: 'V', ratio: 0.45, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'DOOR_1', hingeSide: 'L' }, b: { id: ++st.nextId, kind: 'SPLIT', dir: 'H', ratio: 0.56, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'TURN_R' }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'WALL_MINUS' } } };
         else if (m === 'LR') st.tree = { id: ++st.nextId, kind: 'SPLIT', dir: 'V', ratio: 0.55, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'SPLIT', dir: 'H', ratio: 0.56, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'TURN_L' }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'WALL_MINUS' } }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'DOOR_1', hingeSide: 'R' } };
         else st.tree = { id: ++st.nextId, kind: 'SPLIT', dir: 'V', ratio: 0.33, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'SPLIT', dir: 'H', ratio: 0.56, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'TURN_L' }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'WALL_MINUS' } }, b: { id: ++st.nextId, kind: 'SPLIT', dir: 'V', ratio: 0.5, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'DOOR_1', hingeSide: 'L' }, b: { id: ++st.nextId, kind: 'SPLIT', dir: 'H', ratio: 0.56, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'TURN_R' }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'WALL_MINUS' } } } };
-        st.selectedId = firstLeaf(st.tree).id; updateTable(); st.needsDraw = true;
+        st.selectedId = firstLeaf(st.tree).id; updateSummaryAndTable(); scheduleDraw();
       };
     });
     hostEl.querySelectorAll('[data-ra-act]').forEach(function (b) {
       b.onclick = function () {
         var a = b.dataset.raAct;
-        if (a === 'undo' && st.history.length) { st.tree = JSON.parse(st.history.pop()); st.selectedId = firstLeaf(st.tree).id; updateTable(); st.needsDraw = true; }
-        else if (a === 'empty') { pushUndo(); st.tree = { id: ++st.nextId, kind: 'LEAF', mat: 'EMPTY' }; st.selectedId = st.tree.id; updateTable(); st.needsDraw = true; }
-        else if (a === 'custompipe') {
-          openRaModal('Custom Pipe Width', 'Size (' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? 50 : 2, function (v) {
+        if (a === 'undo' && st.history.length) { st.tree = JSON.parse(st.history.pop()); st.selectedId = firstLeaf(st.tree).id; updateSummaryAndTable(); scheduleDraw(); }
+        else if (a === 'empty') { pushUndo(); st.tree = { id: ++st.nextId, kind: 'LEAF', mat: 'EMPTY' }; st.selectedId = st.tree.id; updateSummaryAndTable(); scheduleDraw(); }
+        else if (a === 'togglecut') {
+          var cw = hostEl.querySelector('[data-ra="cutwrap"]');
+          var open = cw.style.display !== 'none';
+          cw.style.display = open ? 'none' : 'block';
+          b.textContent = t152(open ? 'show_cut' : 'hide_cut');
+        } else if (a === 'custompipe') {
+          openCadModal('Custom Pipe Width', 'Size (' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? 50 : 2, function (v) {
             var inc = st.unit === 'mm' ? v / 25.4 : v;
             st.activePipeSize = { thick: Math.max(0.5, Math.min(8, inc)), label: fmt(inc) + ' Pipe' };
             renderSizes();
@@ -24568,12 +24543,15 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       };
     });
 
-    // Live-listen to parent calculator Color / Glass / Thickness selects!
-    var watchIds = scope === 'cc' ? ['cc_alu_color', 'cc_g_type', 'cc_g_thick', 'cc_g_grade', 'cc_w', 'cc_h', 'cc_unit'] :
-                   (scope === 'pt' ? ['pt_alu_color', 'pt_g_type', 'pt_g_thick'] : [scope + '_color', scope + '_g_type', scope + '_g_thick', scope + '_g_grade', scope + '_w', scope + '_h', scope + '_unit']);
+    // Live-listen to main screen's W, H, Unit, Color, Glass, Thickness selects!
+    var watchIds = scope === 'cc' ? ['cc_w', 'cc_h', 'cc_unit', 'cc_alu_color', 'cc_g_type', 'cc_g_thick'] :
+                   (scope === 'pt' ? ['pt_w', 'pt_h', 'pt_unit', 'pt_alu_color', 'pt_g_type', 'pt_g_thick'] : [scope + '_w', scope + '_h', scope + '_unit', scope + '_color', scope + '_g_type', scope + '_g_thick']);
     watchIds.forEach(function (wid) {
       var el = document.getElementById(wid);
-      if (el) el.addEventListener('change', function () { syncFromForm(); updateTable(); st.needsDraw = true; });
+      if (el) {
+        el.addEventListener('change', function () { syncFromMainScreen(); updateSummaryAndTable(); scheduleDraw(); });
+        el.addEventListener('input', function () { syncFromMainScreen(); updateSummaryAndTable(); scheduleDraw(); });
+      }
     });
 
     function resize() {
@@ -24582,43 +24560,52 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      st.needsDraw = true;
+      scheduleDraw();
     }
-    function tick() { if (st.needsDraw) { st.needsDraw = false; drawScene(); } requestAnimationFrame(tick); }
     window.addEventListener('resize', resize);
-    syncFromForm(); renderSizes(); resize(); updateTable();
-    requestAnimationFrame(tick);
+    syncFromMainScreen(); renderSizes(); resize(); updateSummaryAndTable();
 
-    return { sync: function () { syncFromForm(); updateTable(); st.needsDraw = true; }, resize: resize };
+    return { sync: function () { syncFromMainScreen(); updateSummaryAndTable(); scheduleDraw(); }, resize: resize };
   }
 
-  var raMap = {};
-  function initV151() {
+  // Lazy-Mount ONLY the screen the user actually opens (ultra-light RAM & fast boot!)
+  var cadInstances = {};
+  var SCREEN_MAP = {
+    casement: ['cc_icad_wrap', 'cc', true],
+    upvc_casement: ['uc_icad_wrap', 'uc', true],
+    upvc_sliding: ['us_cad_wrap', 'us', true],
+    upvc_door: ['ud_cad_wrap', 'ud', true],
+    partition: ['pt_cad_designer_wrapper', 'pt', false]
+  };
+
+  function mountForScreen(screenKey) {
+    hideRedundantManualInputs();
     injectZTBoxes();
-    var targets = [
-      ['cc_icad_wrap', 'cc', true],
-      ['uc_icad_wrap', 'uc', true],
-      ['us_cad_wrap', 'us', true],
-      ['ud_cad_wrap', 'ud', true],
-      ['pt_cad_designer_wrapper', 'pt', false]
-    ];
-    targets.forEach(function (t) {
-      var el = document.getElementById(t[0]);
-      if (el && !raMap[t[1]]) raMap[t[1]] = createExactRaStudio(el, t[1], t[2]);
-    });
+    var cfg = SCREEN_MAP[screenKey];
+    if (!cfg) return;
+    var el = document.getElementById(cfg[0]);
+    if (el && !cadInstances[cfg[1]]) cadInstances[cfg[1]] = createSmartCadStudio(el, cfg[1], cfg[2]);
+    if (cadInstances[cfg[1]]) { cadInstances[cfg[1]].resize(); cadInstances[cfg[1]].sync(); }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(initV151, 300); });
-  else setTimeout(initV151, 300);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { hideRedundantManualInputs(); injectZTBoxes(); }, 250); });
+  else setTimeout(function () { hideRedundantManualInputs(); injectZTBoxes(); }, 250);
 
   if (typeof window.openScreen === 'function') {
     var origOpen = window.openScreen;
-    window.openScreen = function () {
+    window.openScreen = function (name) {
       var res = origOpen.apply(this, arguments);
-      setTimeout(function () {
-        initV151();
-        Object.keys(raMap).forEach(function (k) { if (raMap[k]) { raMap[k].resize(); raMap[k].sync(); } });
-      }, 120);
+      setTimeout(function () { mountForScreen(name); }, 100);
+      return res;
+    };
+  }
+
+  // Hook custom Keypad close so changing W/H via Keypad updates the 2D CAD immediately!
+  if (typeof window.closeKeypad === 'function') {
+    var origCloseKp = window.closeKeypad;
+    window.closeKeypad = function () {
+      var res = origCloseKp.apply(this, arguments);
+      Object.keys(cadInstances).forEach(function (k) { if (cadInstances[k]) cadInstances[k].sync(); });
       return res;
     };
   }
