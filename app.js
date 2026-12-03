@@ -5027,6 +5027,8 @@ function keypadEnter() {
     keypadTarget.value = keypadDisplay;
     if (typeof keypadTarget.oninput === "function") keypadTarget.oninput();
     if (typeof keypadTarget.onchange === "function") keypadTarget.onchange();
+    keypadTarget.dispatchEvent(new Event('input', { bubbles: true }));
+    keypadTarget.dispatchEvent(new Event('change', { bubbles: true }));
   }
   closeKeypadModal();
 }
@@ -23723,6 +23725,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
 // ==================== v153: SMART 2D CAD STUDIO (TOUCH/MOUSE DND + Z/T FORMULAS + CALC SYNC + LIVE 3-LANG + ANDROID FALLBACK) ====================
 (function () {
   var ZT_KEY = 'sw_zt_profile_geom_v1';
+  var BEND_ALLOW_KEY = 'sw_bend_allow_mm_v1';
 
   var V153_I18N = {
     en: {
@@ -23747,7 +23750,12 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       tr_SLIDE_3J: '3T + Jali', tr_SLIDE_4T: '4T Slide', tr_TURN_L: 'Open Left',
       tr_TURN_R: 'Open Right', tr_TILT_R: 'Tilt + Turn', tr_TOP_H: 'Top Hung',
       tr_LOUVER: 'Louvers', tr_FIX: 'Fixed Glass', tr_ACP: 'ACP Board',
-      tr_JALI: 'SS Jali', tr_WALL_MINUS: 'Wall Minus'
+      tr_JALI: 'SS Jali', tr_WALL_MINUS: 'Wall Minus',
+      bo_open: 'Open', bo_left: '◀ Left', bo_right: 'Right ▶', bo_style: 'Style',
+      bo_mid: 'Mid', bo_bot: 'Bot', bo_tracks: 'Tracks', bo_jali: 'Jali', bo_no: 'No', bo_ss_jali: '+ SS Jali',
+      th_prof: 'Profile / Bay', th_cut: 'Cut Size', th_joint: 'Joint', th_qty: 'Qty',
+      sh_RECT: 'Rect', sh_ARCH: 'Arch Top', sh_ROUND: 'Round', sh_TRI_GABLE: 'Gable ▲', sh_TRI_RIGHT: 'Slope ◣',
+      flip_slope: 'Flip Slope (L/R)', bend_lbl: 'Bending Allowance (+):'
     },
     bn: {
       title_45: 'স্মার্ট 2D CAD স্টুডিও (45° মাইটার • 90° T-মুলিয়ন)',
@@ -23771,7 +23779,12 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       tr_SLIDE_3J: '3T + জালি', tr_SLIDE_4T: '4T স্লাইড', tr_TURN_L: 'বাম ওপেন',
       tr_TURN_R: 'ডান ওপেন', tr_TILT_R: 'টিল্ট+টার্ন', tr_TOP_H: 'টপ হাং',
       tr_LOUVER: 'লুভার', tr_FIX: 'ফিক্সড গ্লাস', tr_ACP: 'এসিপি বোর্ড',
-      tr_JALI: 'SS জালি', tr_WALL_MINUS: 'ওয়াল মাইনাস'
+      tr_JALI: 'SS জালি', tr_WALL_MINUS: 'ওয়াল মাইনাস',
+      bo_open: 'খোলা', bo_left: '◀ বাম', bo_right: 'ডান ▶', bo_style: 'স্টাইল',
+      bo_mid: 'মিড', bo_bot: 'বটম', bo_tracks: 'ট্র্যাক', bo_jali: 'জালি', bo_no: 'না', bo_ss_jali: '+ SS জালি',
+      th_prof: 'প্রোফাইল / বে', th_cut: 'কাটিং সাইজ', th_joint: 'জয়েন্ট', th_qty: 'সংখ্যা',
+      sh_RECT: 'চৌকো', sh_ARCH: 'আর্চ টপ', sh_ROUND: 'গোল', sh_TRI_GABLE: 'ত্রিভুজ ▲', sh_TRI_RIGHT: 'ঢালু ◣',
+      flip_slope: 'ঢাল উল্টান (L/R)', bend_lbl: 'বেন্ডিং অ্যালাউন্স (+):'
     },
     hi: {
       title_45: 'स्मार्ट 2D CAD स्टूडियो (45° माइटर • 90° T-मुलियन)',
@@ -23795,7 +23808,12 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       tr_SLIDE_3J: '3T + जाली', tr_SLIDE_4T: '4T स्लाइड', tr_TURN_L: 'बायाँ ओपन',
       tr_TURN_R: 'दायाँ ओपन', tr_TILT_R: 'टिल्ट+टर्न', tr_TOP_H: 'टॉप हंग',
       tr_LOUVER: 'लूवर', tr_FIX: 'फिक्स्ड ग्लास', tr_ACP: 'एसीपी बोर्ड',
-      tr_JALI: 'SS जाली', tr_WALL_MINUS: 'वॉल माइनस'
+      tr_JALI: 'SS जाली', tr_WALL_MINUS: 'वॉल माइनस',
+      bo_open: 'खोलना', bo_left: '◀ बायाँ', bo_right: 'दायाँ ▶', bo_style: 'स्टाइल',
+      bo_mid: 'मिड', bo_bot: 'बॉटम', bo_tracks: 'ट्रैक', bo_jali: 'जाली', bo_no: 'नहीं', bo_ss_jali: '+ SS जाली',
+      th_prof: 'प्रोफाइल / बे', th_cut: 'कटिंग साइज़', th_joint: 'जॉइंट', th_qty: 'मात्रा',
+      sh_RECT: 'आयत', sh_ARCH: 'आर्च टॉप', sh_ROUND: 'गोल', sh_TRI_GABLE: 'त्रिकोण ▲', sh_TRI_RIGHT: 'ढलान ◣',
+      flip_slope: 'ढलान पलटें (L/R)', bend_lbl: 'बेंडिंग अलाउंस (+):'
     }
   };
 
@@ -23875,15 +23893,16 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
   // Fix #5: Z (Z1, Z2, Z3) & T (T1, T2, T3) Profile Geometry synced live with CAD cutting formulas
   var cadInstances = {};
   function loadZT(scope) {
+    function numOr(v, def) { var n = parseFloat(v); return (!isNaN(n) && n >= 0) ? n : def; }
     try {
       var d = (JSON.parse(localStorage.getItem(ZT_KEY) || '{}'))[scope] || {};
       return {
-        z1: parseFloat(d.z1) > 0 ? parseFloat(d.z1) : 8,
-        z2: parseFloat(d.z2) > 0 ? parseFloat(d.z2) : 40,
-        z3: parseFloat(d.z3) > 0 ? parseFloat(d.z3) : 18,
-        t1: parseFloat(d.t1) > 0 ? parseFloat(d.t1) : 20,
-        t2: parseFloat(d.t2) > 0 ? parseFloat(d.t2) : 40,
-        t3: parseFloat(d.t3) > 0 ? parseFloat(d.t3) : 20
+        z1: numOr(d.z1, 8),
+        z2: numOr(d.z2, 40),
+        z3: numOr(d.z3, 18),
+        t1: numOr(d.t1, 20),
+        t2: numOr(d.t2, 40),
+        t3: numOr(d.t3, 20)
       };
     } catch (e) { return { z1: 8, z2: 40, z3: 18, t1: 20, t2: 40, t3: 20 }; }
   }
@@ -24040,6 +24059,8 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       frameH: scope === 'pt' ? 84 : (1500 / 25.4),
       outerFace: scope === 'pt' ? 1.75 : (scope === 'cc' ? 1.85 : 2.36),
       hasBottomFrame: true, noBarUnderDoor: true, isArchTop: false,
+      shape: 'RECT', triFlip: false,
+      bendAllowMm: (function(){ try { var v = parseFloat(localStorage.getItem(BEND_ALLOW_KEY)); return (!isNaN(v) && v >= 0) ? v : 300; } catch(e){ return 300; } })(),
       pipeDir: 'V', activePipeSize: { thick: 1.75, label: '1.75" Tube' },
       nextId: 2, tree: { id: 1, kind: 'LEAF', mat: 'EMPTY' }, selectedId: 1,
       history: [], dragSplit: null, hoverBayId: null,
@@ -24056,11 +24077,23 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
             '<button type="button" class="ra-btn-sm danger" data-ra-act="empty"></button>' +
           '</div>' +
         '</div>' +
+        '<div class="ra-shape-bar" data-ra="shapebar">' +
+          '<button type="button" class="ra-shape-btn active" data-ra-shape="RECT"></button>' +
+          '<button type="button" class="ra-shape-btn" data-ra-shape="ARCH"></button>' +
+          '<button type="button" class="ra-shape-btn" data-ra-shape="ROUND"></button>' +
+          '<button type="button" class="ra-shape-btn" data-ra-shape="TRI_GABLE"></button>' +
+          '<button type="button" class="ra-shape-btn" data-ra-shape="TRI_RIGHT"></button>' +
+          '<button type="button" class="ra-btn-sm" data-ra-act="flipslope" style="display:none;border-color:#0f766e;color:#0f766e;"></button>' +
+        '</div>' +
+        '<div class="ra-bend-box" data-ra="bendbox">' +
+          '<span data-ra="bendlbl"></span>' +
+          '<input type="number" min="0" step="1" data-ra="bendinp">' +
+          '<span data-ra="bendunit">mm</span>' +
+        '</div>' +
         '<div class="ra-opt-bar">' +
           '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' +
             '<button type="button" class="ra-tog on" data-ra-tog="bot"></button>' +
             '<button type="button" class="ra-tog on" data-ra-tog="nobar"></button>' +
-            '<button type="button" class="ra-tog" data-ra-tog="arch"></button>' +
             '<button type="button" class="ra-tog" data-ra-pre="LL"></button>' +
             '<button type="button" class="ra-tog" data-ra-pre="LR"></button>' +
             '<button type="button" class="ra-tog" data-ra-pre="T"></button>' +
@@ -24085,7 +24118,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           '<button type="button" class="ra-btn-sm" data-ra-act="togglecut"></button>' +
         '</div>' +
         '<div data-ra="cutwrap" style="display:none;margin-top:6px;max-height:200px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">' +
-          '<table class="ra-cut-tbl"><thead><tr><th>Profile / Bay</th><th>Cut Size</th><th>Joint</th><th>Qty</th></tr></thead><tbody data-ra="cutbody"></tbody></table>' +
+          '<table class="ra-cut-tbl"><thead><tr><th data-ra-th="th_prof">Profile / Bay</th><th data-ra-th="th_cut">Cut Size</th><th data-ra-th="th_joint">Joint</th><th data-ra-th="th_qty">Qty</th></tr></thead><tbody data-ra="cutbody"></tbody></table>' +
         '</div>' +
         (scope === 'pt' ? '<button type="button" data-ra-act="syncpt" style="width:100%;margin-top:7px;background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px;font-size:0.74rem;font-weight:800;cursor:pointer;"></button>' : '') +
       '</div>';
@@ -24106,7 +24139,22 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       hostEl.querySelector('[data-ra-act="empty"]').textContent = t153('empty');
       hostEl.querySelector('[data-ra-tog="bot"]').textContent = t153(st.hasBottomFrame ? 'bot_on' : 'bot_off');
       hostEl.querySelector('[data-ra-tog="nobar"]').textContent = t153(st.noBarUnderDoor ? 'nobar_on' : 'nobar_off');
-      hostEl.querySelector('[data-ra-tog="arch"]').textContent = t153(st.isArchTop ? 'arch_on' : 'arch_off');
+      hostEl.querySelectorAll('[data-ra-shape]').forEach(function (sb) {
+        sb.textContent = t153('sh_' + sb.dataset.raShape);
+        sb.classList.toggle('active', sb.dataset.raShape === st.shape);
+      });
+      var flBtn = hostEl.querySelector('[data-ra-act="flipslope"]');
+      if (flBtn) { flBtn.textContent = t153('flip_slope'); flBtn.style.display = st.shape === 'TRI_RIGHT' ? 'inline-block' : 'none'; }
+      var bBox = hostEl.querySelector('[data-ra="bendbox"]');
+      if (bBox) {
+        bBox.classList.toggle('show', st.shape === 'ARCH' || st.shape === 'ROUND');
+        hostEl.querySelector('[data-ra="bendlbl"]').textContent = t153('bend_lbl');
+        hostEl.querySelector('[data-ra="bendunit"]').textContent = st.unit === 'mm' ? 'mm' : 'Inch';
+        var bInp = hostEl.querySelector('[data-ra="bendinp"]');
+        if (bInp && document.activeElement !== bInp) {
+          bInp.value = st.unit === 'mm' ? Math.round(st.bendAllowMm) : Math.round((st.bendAllowMm / 25.4) * 10) / 10;
+        }
+      }
       hostEl.querySelector('[data-ra-pre="LL"]').textContent = t153('l_left');
       hostEl.querySelector('[data-ra-pre="LR"]').textContent = t153('l_right');
       hostEl.querySelector('[data-ra-pre="T"]').textContent = t153('t_shape');
@@ -24121,6 +24169,9 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       hostEl.querySelectorAll('.ra-tray-item').forEach(function (el) {
         var sp = el.querySelector('span');
         if (sp) sp.textContent = t153('tr_' + el.dataset.kind);
+      });
+      hostEl.querySelectorAll('[data-ra-th]').forEach(function (th) {
+        th.textContent = t153(th.dataset.raTh);
       });
       var ztHdr = document.querySelector('#sw_zt_box_' + scope + ' [data-zt-hdr]');
       if (ztHdr) ztHdr.textContent = t153('zt_hdr');
@@ -24214,7 +24265,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var botDed = st.hasBottomFrame ? st.outerFace : 0, innerBottomY = st.frameH - botDed;
       var leaves = [], splits = [];
       computeLayout(st.tree, st.outerFace, st.outerFace, st.frameW - st.outerFace * 2, st.frameH - st.outerFace - botDed, leaves, splits, ztTMulIn);
-      if (st.hasBottomFrame) {
+      if (st.hasBottomFrame && (sh === 'RECT' || sh === 'ARCH')) {
         leaves.forEach(function (lf) { if (isDoorNoBarBay(lf, innerBottomY)) { lf.noBottomBar = true; lf.h += st.outerFace; } });
         splits.forEach(function (sp) {
           if (sp.dir === 'V' && (sp.y + sp.h >= innerBottomY - 0.5)) {
@@ -24222,7 +24273,63 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           }
         });
       }
+      // Clip internal T-mullions accurately to the true geometric boundary of Special Shapes!
+      var W = st.frameW, H = st.frameH, oF = st.outerFace;
+      if (st.shape !== 'RECT' && splits.length > 0) {
+        var archRIn = Math.min(W / 2, H * 0.42);
+        var D = Math.min(W, H), radIn = Math.max(2, D / 2 - oF);
+        splits.forEach(function (sp) {
+          if (st.shape === 'ARCH') {
+            if (sp.dir === 'V') {
+              var cx = (sp.x + sp.w / 2) - W / 2;
+              var a = Math.max(2, W / 2 - oF), b = Math.max(2, archRIn - oF);
+              var ratio = Math.min(0.99, Math.abs(cx) / a);
+              var topY = archRIn - b * Math.sqrt(Math.max(0, 1 - ratio * ratio));
+              var botY = Math.min(sp.y + sp.h, H - (st.hasBottomFrame ? oF : 0));
+              sp.clippedLen = Math.max(3, botY - Math.max(sp.y, topY));
+            } else {
+              var cy = sp.y + sp.h / 2;
+              if (cy < archRIn) {
+                var a2 = Math.max(2, W / 2 - oF), b2 = Math.max(2, archRIn - oF);
+                var dy = Math.min(0.99, (archRIn - cy) / b2);
+                var chord = 2 * a2 * Math.sqrt(Math.max(0, 1 - dy * dy));
+                sp.clippedLen = Math.max(3, Math.min(sp.w, chord));
+              }
+            }
+          } else if (st.shape === 'ROUND') {
+            var cX = W / 2, cY = H / 2;
+            var offset = sp.dir === 'V' ? Math.abs((sp.x + sp.w / 2) - cX) : Math.abs((sp.y + sp.h / 2) - cY);
+            var chordR = 2 * Math.sqrt(Math.max(0, radIn * radIn - offset * offset));
+            sp.clippedLen = Math.max(3, Math.min(sp.dir === 'V' ? sp.h : sp.w, chordR));
+          } else if (st.shape === 'TRI_GABLE') {
+            var inW = Math.max(4, W - 2 * oF), inH = Math.max(4, H - 2 * oF);
+            if (sp.dir === 'V') {
+              var dx = Math.abs((sp.x + sp.w / 2) - W / 2);
+              var maxH = Math.max(3, inH * (1 - dx / (W / 2)));
+              sp.clippedLen = Math.max(3, Math.min(sp.h, maxH));
+            } else {
+              var fracY = Math.max(0.05, Math.min(1, (sp.y + sp.h / 2) / H));
+              sp.clippedLen = Math.max(3, Math.min(sp.w, inW * fracY));
+            }
+          } else if (st.shape === 'TRI_RIGHT') {
+            var inW2 = Math.max(4, W - 2 * oF), inH2 = Math.max(4, H - 2 * oF);
+            if (sp.dir === 'V') {
+              var pxMid = sp.x + sp.w / 2;
+              var fracX = st.triFlip ? (pxMid / W) : (1 - pxMid / W);
+              sp.clippedLen = Math.max(3, Math.min(sp.h, inH2 * Math.max(0.05, Math.min(1, fracX))));
+            } else {
+              var fracY2 = Math.max(0.05, Math.min(1, (sp.y + sp.h / 2) / H));
+              sp.clippedLen = Math.max(3, Math.min(sp.w, inW2 * fracY2));
+            }
+          }
+        });
+      }
       return { leaves: leaves, splits: splits, zt: zt };
+    }
+
+    function ramanujanSemiEllipseArc(a, b) {
+      var h = Math.pow((a - b) / Math.max(0.001, a + b), 2);
+      return 0.5 * Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(Math.max(0.001, 4 - 3 * h))));
     }
     function drawFrame(x, y, w, h, t, col, miter, skipBottom) {
       t = Math.min(t, w * 0.35, h * 0.35);
@@ -24322,12 +24429,24 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var ox = padL + ((cw - padL - padR) - dw) / 2, oy = padT + ((ch - padT - padB) - dh) / 2;
       var oPx = Math.max(5, st.outerFace * scale);
       var specs = getLiveSpecs(), col = resolveProfileColorTheme(specs.colorName), gls = resolveGlassTheme(specs.glassName);
-      var archR = st.isArchTop ? Math.min(dw / 2, dh * 0.42) : 0;
+      var sh = st.shape || 'RECT';
+      var archR = sh === 'ARCH' ? Math.min(dw / 2, dh * 0.42) : 0;
+      var circR = Math.min(dw, dh) / 2;
+      var circCx = ox + dw / 2, circCy = oy + dh / 2;
 
       ctx.save();
-      if (st.isArchTop) {
+      if (sh === 'ARCH') {
         ctx.beginPath(); ctx.moveTo(ox, oy + dh); ctx.lineTo(ox, oy + archR);
         ctx.ellipse(ox + dw / 2, oy + archR, dw / 2, archR, 0, Math.PI, 0, false); ctx.lineTo(ox + dw, oy + dh); ctx.closePath(); ctx.clip();
+      } else if (sh === 'ROUND') {
+        ctx.beginPath(); ctx.arc(circCx, circCy, circR, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      } else if (sh === 'TRI_GABLE') {
+        ctx.beginPath(); ctx.moveTo(ox, oy + dh); ctx.lineTo(ox + dw / 2, oy); ctx.lineTo(ox + dw, oy + dh); ctx.closePath(); ctx.clip();
+      } else if (sh === 'TRI_RIGHT') {
+        ctx.beginPath();
+        if (!st.triFlip) { ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + dh); ctx.lineTo(ox + dw, oy + dh); }
+        else { ctx.moveTo(ox + dw, oy); ctx.lineTo(ox + dw, oy + dh); ctx.lineTo(ox, oy + dh); }
+        ctx.closePath(); ctx.clip();
       } else {
         ctx.save(); ctx.shadowColor = 'rgba(15,23,42,0.14)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
         ctx.fillStyle = '#f8fafc'; ctx.fillRect(ox, oy, dw, dh); ctx.restore();
@@ -24379,13 +24498,27 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       });
 
       var wmCorners = leaves.filter(function (l) { return l.mat === 'WALL_MINUS' && (l.y + l.h >= st.frameH - st.outerFace - 0.5); });
-      if (st.isArchTop) {
+      if (sh === 'ARCH') {
         ctx.fillStyle = col.f1; ctx.strokeStyle = col.stroke; ctx.lineWidth = 1.1;
         ctx.beginPath(); ctx.moveTo(ox, oy + dh); ctx.lineTo(ox, oy + archR);
         ctx.ellipse(ox + dw / 2, oy + archR, dw / 2, archR, 0, Math.PI, 0, false); ctx.lineTo(ox + dw, oy + dh);
         ctx.lineTo(ox + dw - oPx, oy + dh); ctx.lineTo(ox + dw - oPx, oy + archR);
         ctx.ellipse(ox + dw / 2, oy + archR, Math.max(4, dw / 2 - oPx), Math.max(4, archR - oPx), 0, 0, Math.PI, true);
         ctx.lineTo(ox + oPx, oy + dh); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (sh === 'ROUND') {
+        ctx.fillStyle = col.f1; ctx.strokeStyle = col.stroke; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(circCx, circCy, circR, 0, Math.PI * 2, false);
+        ctx.arc(circCx, circCy, Math.max(4, circR - oPx), 0, Math.PI * 2, true);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (sh === 'TRI_GABLE' || sh === 'TRI_RIGHT') {
+        ctx.strokeStyle = col.f1; ctx.lineWidth = oPx * 2; ctx.lineJoin = 'miter';
+        ctx.beginPath();
+        if (sh === 'TRI_GABLE') { ctx.moveTo(ox, oy + dh); ctx.lineTo(ox + dw / 2, oy); ctx.lineTo(ox + dw, oy + dh); }
+        else if (!st.triFlip) { ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + dh); ctx.lineTo(ox + dw, oy + dh); }
+        else { ctx.moveTo(ox + dw, oy); ctx.lineTo(ox + dw, oy + dh); ctx.lineTo(ox, oy + dh); }
+        ctx.closePath(); ctx.stroke();
+        ctx.strokeStyle = col.stroke; ctx.lineWidth = 1.4; ctx.stroke();
       } else if (wmCorners.length > 0) {
         var wmL = wmCorners.find(function (l) { return Math.abs(l.x - st.outerFace) < 0.6; });
         var wmR = wmCorners.find(function (l) { return Math.abs((l.x + l.w) - (st.frameW - st.outerFace)) < 0.6; });
@@ -24421,8 +24554,30 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       });
       ctx.restore();
 
-      drawDim(ox, oy - 30, ox + dw, oy - 30, fmt(st.frameW), false, { kind: 'W' });
-      drawDim(ox - 30, oy, ox - 30, oy + dh, fmt(st.frameH), true, { kind: 'H' });
+      if (sh === 'ROUND') {
+        var dIn = Math.min(st.frameW, st.frameH);
+        drawDim(circCx - circR, circCy - circR - 18, circCx + circR, circCy - circR - 18, 'Ø ' + fmt(dIn), false, { kind: 'W' });
+      } else {
+        drawDim(ox, oy - 30, ox + dw, oy - 30, fmt(st.frameW), false, { kind: 'W' });
+        drawDim(ox - 30, oy, ox - 30, oy + dh, fmt(st.frameH), true, { kind: 'H' });
+      }
+      if (sh === 'ARCH') {
+        var archRInDraw = Math.min(st.frameW / 2, st.frameH * 0.42);
+        ctx.fillStyle = '#1d4ed8'; ctx.font = '800 9px Inter,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('R: ' + fmt(archRInDraw), ox + dw / 2, oy + Math.max(14, archR * 0.55));
+      } else if (sh === 'TRI_GABLE') {
+        var slantG = Math.hypot(st.frameW / 2, st.frameH);
+        var thG = Math.atan2(st.frameH, st.frameW / 2) * 180 / Math.PI;
+        var pkG = 180 - 2 * thG;
+        ctx.fillStyle = '#1d4ed8'; ctx.font = '800 8.5px Inter,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Slant: ' + fmt(slantG) + ' | ' + thG.toFixed(1) + '° / Peak ' + pkG.toFixed(1) + '°', ox + dw / 2, oy + dh + 13);
+      } else if (sh === 'TRI_RIGHT') {
+        var hypR = Math.hypot(st.frameW, st.frameH);
+        var bAng = Math.atan2(st.frameH, st.frameW) * 180 / Math.PI;
+        var tAng = 90 - bAng;
+        ctx.fillStyle = '#1d4ed8'; ctx.font = '800 8.5px Inter,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Slant: ' + fmt(hypR) + ' | 90° / ' + bAng.toFixed(1) + '° / ' + tAng.toFixed(1) + '°', ox + dw / 2, oy + dh + 13);
+      }
       var topL = leaves.filter(function (l) { return Math.abs(l.y - st.outerFace) < 0.5; }).sort(function (a, b) { return a.x - b.x; });
       if (topL.length > 1) topL.forEach(function (lf) { drawDim(ox + lf.x * scale, oy - 13, ox + (lf.x + lf.w) * scale, oy - 13, fmt(lf.w), false, { kind: 'leafW', leafId: lf.id, curIn: lf.w }); });
       var leftL = leaves.filter(function (l) { return Math.abs(l.x - st.outerFace) < 0.5; }).sort(function (a, b) { return a.y - b.y; });
@@ -24468,13 +24623,13 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           actEl.appendChild(bClr);
           var bh = '';
           if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') {
-            if (lf.mat === 'DOOR_1') bh += '<label>Open: <select data-bo="hinge"><option value="L"' + ((selF.node.hingeSide || 'L') === 'L' ? ' selected' : '') + '>◀ Left</option><option value="R"' + (selF.node.hingeSide === 'R' ? ' selected' : '') + '>Right ▶</option></select></label>';
-            bh += '<label>Style: <select data-bo="dstyle">' + ['GLASS_ACP', 'JALI_ACP', 'JALI_GLASS', 'FULL_GLASS', 'FULL_ACP', 'FULL_JALI'].map(function (v) { return '<option value="' + v + '"' + ((selF.node.doorStyle || 'GLASS_ACP') === v ? ' selected' : '') + '>' + v.replace('_', '+') + '</option>'; }).join('') + '</select></label>';
-            bh += '<label>Mid: <select data-bo="mid">' + ['1.75', '2', '2.5', '3', '4'].map(function (v) { return '<option value="' + v + '"' + (String(selF.node.midRail || 2.5) === v ? ' selected' : '') + '>' + v + '"</option>'; }).join('') + '</select></label>';
-            bh += '<label>Bot: <select data-bo="bot">' + ['3', '4', '5', '6'].map(function (v) { return '<option value="' + v + '"' + (String(selF.node.botRail || 4) === v ? ' selected' : '') + '>' + v + '"</option>'; }).join('') + '</select></label>';
+            if (lf.mat === 'DOOR_1') bh += '<label>' + t153('bo_open') + ': <select data-bo="hinge"><option value="L"' + ((selF.node.hingeSide || 'L') === 'L' ? ' selected' : '') + '>' + t153('bo_left') + '</option><option value="R"' + (selF.node.hingeSide === 'R' ? ' selected' : '') + '>' + t153('bo_right') + '</option></select></label>';
+            bh += '<label>' + t153('bo_style') + ': <select data-bo="dstyle">' + ['GLASS_ACP', 'JALI_ACP', 'JALI_GLASS', 'FULL_GLASS', 'FULL_ACP', 'FULL_JALI'].map(function (v) { return '<option value="' + v + '"' + ((selF.node.doorStyle || 'GLASS_ACP') === v ? ' selected' : '') + '>' + v.replace('_', '+') + '</option>'; }).join('') + '</select></label>';
+            bh += '<label>' + t153('bo_mid') + ': <select data-bo="mid">' + ['1.75', '2', '2.5', '3', '4'].map(function (v) { return '<option value="' + v + '"' + (String(selF.node.midRail || 2.5) === v ? ' selected' : '') + '>' + v + '"</option>'; }).join('') + '</select></label>';
+            bh += '<label>' + t153('bo_bot') + ': <select data-bo="bot">' + ['3', '4', '5', '6'].map(function (v) { return '<option value="' + v + '"' + (String(selF.node.botRail || 4) === v ? ' selected' : '') + '>' + v + '"</option>'; }).join('') + '</select></label>';
           } else if (lf.mat.indexOf('SLIDE') === 0) {
-            bh += '<label>Tracks: <select data-bo="tracks">' + ['2', '3', '4'].map(function (v) { return '<option value="' + v + '"' + (String(lf.tracks) === v ? ' selected' : '') + '>' + v + '-Track</option>'; }).join('') + '</select></label>';
-            bh += '<label>Jali: <select data-bo="jali"><option value="0"' + (!lf.hasJali ? ' selected' : '') + '>No</option><option value="1"' + (lf.hasJali ? ' selected' : '') + '>+ SS Jali</option></select></label>';
+            bh += '<label>' + t153('bo_tracks') + ': <select data-bo="tracks">' + ['2', '3', '4'].map(function (v) { return '<option value="' + v + '"' + (String(lf.tracks) === v ? ' selected' : '') + '>' + v + '-Track</option>'; }).join('') + '</select></label>';
+            bh += '<label>' + t153('bo_jali') + ': <select data-bo="jali"><option value="0"' + (!lf.hasJali ? ' selected' : '') + '>' + t153('bo_no') + '</option><option value="1"' + (lf.hasJali ? ' selected' : '') + '>' + t153('bo_ss_jali') + '</option></select></label>';
           }
           if (bh) {
             bayOptEl.innerHTML = bh; bayOptEl.classList.add('show');
@@ -24490,22 +24645,115 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       }
 
       var outerCut = st.miter45 ? '45° Miter' : '90° Cut', rows = [], netSqFt = 0;
-      rows.push(['Outer Vert Frame', fmt(st.frameH), outerCut, '2 pc']);
-      rows.push(['Outer Top Frame', fmt(Math.max(minCutIn, st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2))), outerCut, '1 pc']);
-      if (st.hasBottomFrame) {
-        var allBot = leaves.filter(function (lf) { return lf.y + lf.h >= st.frameH - st.outerFace - 0.5; });
-        var botSegs = allBot.filter(function (lf) { return !lf.noBottomBar; });
-        if (botSegs.length === allBot.length) rows.push(['Outer Bottom Frame', fmt(Math.max(minCutIn, st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2))), outerCut, '1 pc']);
-        else if (botSegs.length > 0) botSegs.forEach(function (sg, idx) { rows.push(['Bottom Frame #' + (idx + 1), fmt(Math.max(minCutIn, sg.w)), st.miter45 ? '45° / 90°' : '90° Cut', '1 pc']); });
-        else rows.push(['Outer Bottom Frame', '0 (No Bar Under Door)', '—', '0 pc']);
+      var bendAllowIn = (st.bendAllowMm || 0) / 25.4;
+      var sh = st.shape || 'RECT';
+      var specialSummaryLines = [];
+
+      if (sh === 'ARCH') {
+        var archRIn = Math.min(st.frameW / 2, st.frameH * 0.42);
+        var netArc = ramanujanSemiEllipseArc(st.frameW / 2, archRIn);
+        var totBendArc = netArc + bendAllowIn;
+        var vertLeg = Math.max(minCutIn, st.frameH - archRIn);
+        rows.push(['Outer Vert Legs', fmt(vertLeg), '90° / Arch Joint', '2 pc']);
+        rows.push(['Outer Arch Bending Bar', fmt(totBendArc) + ' (Net ' + fmt(netArc) + ')', 'Bending', '1 pc']);
+        if (st.hasBottomFrame) {
+          var allBotA = leaves.filter(function (lf) { return lf.y + lf.h >= st.frameH - st.outerFace - 0.5; });
+          var botSegsA = allBotA.filter(function (lf) { return !lf.noBottomBar; });
+          if (botSegsA.length === allBotA.length) rows.push(['Outer Bottom Frame', fmt(Math.max(minCutIn, st.frameW)), outerCut, '1 pc']);
+          else if (botSegsA.length > 0) botSegsA.forEach(function (sg, idx) { rows.push(['Bottom Frame #' + (idx + 1), fmt(Math.max(minCutIn, sg.w)), outerCut, '1 pc']); });
+          else rows.push(['Outer Bottom Frame', '0 (No Bar Under Door)', '—', '0 pc']);
+        }
+        var agW = Math.max(minCutIn, st.frameW - 2 * st.outerFace - glassClearIn);
+        var agH = Math.max(minCutIn, st.frameH - st.outerFace - (st.hasBottomFrame ? st.outerFace : 0) - glassClearIn);
+        rows.push(['Arch Template Cut', fmt(agH) + ' × ' + fmt(agW), 'Template', '1 pc']);
+        netSqFt = ((st.frameW * (st.frameH - archRIn)) + (0.5 * Math.PI * (st.frameW / 2) * archRIn)) / 144;
+        specialSummaryLines = [
+          'Shape: ARCH TOP | Size: ' + fmt(st.frameW) + ' W x ' + fmt(st.frameH) + ' H (Rise R=' + fmt(archRIn) + ')',
+          '- Outer Arch Bending Bar: ' + fmt(totBendArc) + ' (Net Arc ' + fmt(netArc) + ' + Bend Allowance ' + fmt(bendAllowIn) + ') x 1 pc',
+          '- Outer Vertical Legs: ' + fmt(vertLeg) + ' [90° / Arch Joint] x 2 pc',
+          '- Arch Glass Template: ' + fmt(agH) + ' H x ' + fmt(agW) + ' W (Arch Template Cut)'
+        ];
+      } else if (sh === 'ROUND') {
+        var D = Math.min(st.frameW, st.frameH);
+        var netCirc = Math.PI * D;
+        var totCirc = netCirc + bendAllowIn;
+        var isLargeRound = (D * 25.4) > 1500;
+        rows.push(['Outer Circle Bending Bar', fmt(totCirc) + ' (Net ' + fmt(netCirc) + ')', 'Bending', isLargeRound ? '2 Half-Arcs' : '1 pc']);
+        var rgD = Math.max(minCutIn, D - 2 * st.outerFace - glassClearIn);
+        rows.push(['Round Glass (Diameter)', 'Ø ' + fmt(rgD), 'Circle Cut', '1 pc']);
+        netSqFt = (Math.PI * Math.pow(D / 2, 2)) / 144;
+        specialSummaryLines = [
+          'Shape: FULL ROUND | Diameter: Ø ' + fmt(D) + ' | Net Area: ' + netSqFt.toFixed(1) + ' Sq.Ft',
+          '- Outer Circle Bending Bar: ' + fmt(totCirc) + ' (Net ' + fmt(netCirc) + ' + Bend Allowance ' + fmt(bendAllowIn) + ') [' + (isLargeRound ? '2 Half-Arcs (>1500mm)' : '1 pc') + ']',
+          '- Round Glass (Diameter): Ø ' + fmt(rgD)
+        ];
+      } else if (sh === 'TRI_GABLE') {
+        var slantLen = Math.hypot(st.frameW / 2, st.frameH);
+        var thetaRad = Math.atan2(st.frameH, st.frameW / 2);
+        var thetaDeg = thetaRad * 180 / Math.PI;
+        var peakDeg = 180 - 2 * thetaDeg;
+        var baseSaw = (thetaDeg / 2).toFixed(1) + '°';
+        var peakSaw = (peakDeg / 2).toFixed(1) + '°';
+        rows.push(['Base Frame', fmt(st.frameW), 'Saw ' + baseSaw + ' (Corner ' + thetaDeg.toFixed(1) + '°)', '1 pc']);
+        rows.push(['Sloped Side Frames', fmt(slantLen), 'Base ' + baseSaw + ' / Peak ' + peakSaw + ' (' + peakDeg.toFixed(1) + '°)', '2 pc']);
+        var tgBase = Math.max(minCutIn, st.frameW - 2 * st.outerFace * (1 / Math.sin(thetaRad) + 1 / Math.tan(thetaRad)) - glassClearIn);
+        var tgH = Math.max(minCutIn, st.frameH - st.outerFace * (1 + 1 / Math.cos((peakDeg / 2) * Math.PI / 180)) - glassClearIn);
+        rows.push(['Gable Triangle Glass', fmt(tgH) + ' H × ' + fmt(tgBase) + ' Base', 'Triangle', '1 pc']);
+        netSqFt = (st.frameW * st.frameH) / 2 / 144;
+        specialSummaryLines = [
+          'Shape: GABLE TRIANGLE | Base: ' + fmt(st.frameW) + ' x H: ' + fmt(st.frameH) + ' | Area: ' + netSqFt.toFixed(1) + ' Sq.Ft',
+          '- Base Frame: ' + fmt(st.frameW) + ' [Miter Saw ' + baseSaw + '] x 1 pc',
+          '- Sloped Sides: ' + fmt(slantLen) + ' [Base Corner ' + thetaDeg.toFixed(1) + '°, Peak ' + peakDeg.toFixed(1) + '°] x 2 pc',
+          '- Gable Triangle Glass: ' + fmt(tgH) + ' H x ' + fmt(tgBase) + ' Base'
+        ];
+      } else if (sh === 'TRI_RIGHT') {
+        var hypLen = Math.hypot(st.frameW, st.frameH);
+        var bRad = Math.atan2(st.frameH, st.frameW);
+        var bDeg = bRad * 180 / Math.PI;
+        var tDeg = 90 - bDeg;
+        rows.push(['Base Frame', fmt(st.frameW), '90° / ' + (bDeg / 2).toFixed(1) + '° (' + bDeg.toFixed(1) + '°)', '1 pc']);
+        rows.push(['Vertical Frame (' + (st.triFlip ? 'Right' : 'Left') + ')', fmt(st.frameH), '90° / ' + (tDeg / 2).toFixed(1) + '° (' + tDeg.toFixed(1) + '°)', '1 pc']);
+        rows.push(['Slant / Hypotenuse Frame', fmt(hypLen), (bDeg / 2).toFixed(1) + '° / ' + (tDeg / 2).toFixed(1) + '°', '1 pc']);
+        var rtBase = Math.max(minCutIn, st.frameW - st.outerFace * (1 + 1 / Math.sin(bRad) + 1 / Math.tan(bRad)) - glassClearIn);
+        var rtH = Math.max(minCutIn, st.frameH - st.outerFace * (1 + 1 / Math.cos(bRad) + Math.tan(bRad)) - glassClearIn);
+        rows.push(['Right Triangle Glass', fmt(rtH) + ' H × ' + fmt(rtBase) + ' Base', 'Triangle', '1 pc']);
+        netSqFt = (st.frameW * st.frameH) / 2 / 144;
+        specialSummaryLines = [
+          'Shape: RIGHT TRIANGLE (' + (st.triFlip ? 'Right Vert' : 'Left Vert') + ') | Base: ' + fmt(st.frameW) + ' x H: ' + fmt(st.frameH) + ' | Area: ' + netSqFt.toFixed(1) + ' Sq.Ft',
+          '- Base Frame: ' + fmt(st.frameW) + ' | Vertical Frame: ' + fmt(st.frameH) + ' | Slant Frame: ' + fmt(hypLen),
+          '- Corner Angles: 90° | Base Slope: ' + bDeg.toFixed(1) + '° | Top Angle: ' + tDeg.toFixed(1) + '°',
+          '- Right Triangle Glass: ' + fmt(rtH) + ' H x ' + fmt(rtBase) + ' Base'
+        ];
+      } else {
+        rows.push(['Outer Vert Frame', fmt(st.frameH), outerCut, '2 pc']);
+        rows.push(['Outer Top Frame', fmt(Math.max(minCutIn, st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2))), outerCut, '1 pc']);
+        if (st.hasBottomFrame) {
+          var allBot = leaves.filter(function (lf) { return lf.y + lf.h >= st.frameH - st.outerFace - 0.5; });
+          var botSegs = allBot.filter(function (lf) { return !lf.noBottomBar; });
+          if (botSegs.length === allBot.length) rows.push(['Outer Bottom Frame', fmt(Math.max(minCutIn, st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2))), outerCut, '1 pc']);
+          else if (botSegs.length > 0) botSegs.forEach(function (sg, idx) { rows.push(['Bottom Frame #' + (idx + 1), fmt(Math.max(minCutIn, sg.w)), st.miter45 ? '45° / 90°' : '90° Cut', '1 pc']); });
+          else rows.push(['Outer Bottom Frame', '0 (No Bar Under Door)', '—', '0 pc']);
+        }
       }
+      st.specialSummaryLines = specialSummaryLines;
       splits.forEach(function (sp, i) {
-        rows.push([(sp.dir === 'V' ? 'V-T-Mullion #' : 'H-T-Mullion #') + (i + 1) + ' (' + sp.label + ')', fmt(Math.max(minCutIn, sp.dir === 'V' ? sp.h : sp.w)), '90° Cut', '1 pc']);
+        var cutL = (sp.clippedLen !== undefined) ? sp.clippedLen : (sp.dir === 'V' ? sp.h : sp.w);
+        rows.push([(sp.dir === 'V' ? 'V-T-Mullion #' : 'H-T-Mullion #') + (i + 1) + ' (' + sp.label + ')', fmt(Math.max(minCutIn, cutL)), '90° Cut', '1 pc']);
       });
+
+      // Read live uPVC Sliding parameters when on 'us' screen (never Z/T!)
+      var usP = null;
+      if (scope === 'us') {
+        var rUs = function (id, def) { var el = document.getElementById(id); var v = el ? parseFloat(el.value) : NaN; return (!isNaN(v) && v >= 0) ? (v / 25.4) : (def / 25.4); };
+        usP = {
+          frameF: rUs('us_frame_f', 50), sashS: rUs('us_sash_s', 66), beadH: rUs('us_bead_h', 16),
+          gClear: rUs('us_g_clear', 7), weld: rUs('us_weld', 6), hEngage: rUs('us_h_engage', 16)
+        };
+      }
 
       leaves.forEach(function (lf, i) {
         if (lf.mat === 'EMPTY') return;
-        if (lf.mat !== 'WALL_MINUS') netSqFt += (lf.w * lf.h) / 144;
+        if (sh === 'RECT' && lf.mat !== 'WALL_MINUS') netSqFt += (lf.w * lf.h) / 144;
         if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') {
           var nL = lf.mat === 'DOOR_2' ? 2 : 1;
           var lw = (lf.w + (st.miter45 ? 2 * z1In : 0)) / nL;
@@ -24515,29 +24763,42 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           rows.push(['Door #' + (i + 1) + ' Stile', fmt(stileH), outerCut, (2 * nL) + ' pc']);
           rows.push(['Door #' + (i + 1) + ' Top/Mid (' + lf.midRail + '")', fmt(railCut), '90° Cut', (2 * nL) + ' pc']);
           rows.push(['Door #' + (i + 1) + ' Bot (' + lf.botRail + '")', fmt(railCut), outerCut, nL + ' pc']);
-          var gW = Math.max(minCutIn, lw - 2 * (z2In + z3In) + glassClearIn);
-          var gH = Math.max(minCutIn, stileH - lf.midRail - lf.botRail - 2 * z3In);
+          var gW = Math.max(minCutIn, lw - 2 * (z1In + z2In) - glassClearIn);
+          var gH = Math.max(minCutIn, stileH - lf.midRail - lf.botRail - 2 * z3In - glassClearIn);
           rows.push(['Door #' + (i + 1) + ' Glass/Panel', fmt(gH) + ' × ' + fmt(gW), '—', nL + ' pc']);
         } else if (lf.mat.indexOf('SLIDE') === 0) {
-          var sH = Math.max(minCutIn, lf.h - (z2In * 0.95));
-          var sW = Math.max(minCutIn, (lf.w / lf.tracks) + (z1In * 1.6));
-          var sgH = Math.max(minCutIn, sH - 2 * (z2In + z3In) + glassClearIn);
-          var sgW = Math.max(minCutIn, sW - 2 * (z2In + z3In) + glassClearIn);
-          rows.push(['Bay #' + (i + 1) + ' ' + lf.tracks + 'T Slide Sash', fmt(sH) + ' × ' + fmt(sW), '90° Cut', (lf.hasJali ? lf.tracks - 1 : lf.tracks) + ' Sash']);
-          rows.push(['Bay #' + (i + 1) + ' Slide Glass', fmt(sgH) + ' × ' + fmt(sgW), '—', (lf.hasJali ? lf.tracks - 1 : lf.tracks) + ' pc']);
-          if (lf.hasJali) rows.push(['Bay #' + (i + 1) + ' SS Jali Sash', fmt(sH) + ' × ' + fmt(sW), '90° Cut', '1 Sash']);
+          var sH, sW, sgH, sgW, slideJoint;
+          if (usP) {
+            sH = Math.max(minCutIn, lf.h + usP.hEngage + usP.weld);
+            sW = Math.max(minCutIn, (lf.w / lf.tracks) + (usP.sashS * 0.5) + usP.weld);
+            var usGlassDed = 2 * Math.max(0, usP.sashS - usP.beadH) + usP.gClear;
+            sgH = Math.max(minCutIn, sH - usP.weld - usGlassDed);
+            sgW = Math.max(minCutIn, sW - usP.weld - usGlassDed);
+            slideJoint = '45° Miter';
+          } else {
+            sH = Math.max(minCutIn, lf.h - (z2In * 0.95));
+            sW = Math.max(minCutIn, (lf.w / lf.tracks) + (z1In * 1.6));
+            sgH = Math.max(minCutIn, sH - 2 * (z1In + z2In) - glassClearIn);
+            sgW = Math.max(minCutIn, sW - 2 * (z1In + z2In) - glassClearIn);
+            slideJoint = '90° Cut';
+          }
+          var glassCnt = lf.hasJali ? Math.max(1, lf.tracks - 1) : lf.tracks;
+          rows.push(['Bay #' + (i + 1) + ' ' + lf.tracks + 'T Slide Sash', fmt(sH) + ' × ' + fmt(sW), slideJoint, glassCnt + ' Sash']);
+          rows.push(['Bay #' + (i + 1) + ' Slide Glass', fmt(sgH) + ' × ' + fmt(sgW), '—', glassCnt + ' pc']);
+          if (lf.hasJali) rows.push(['Bay #' + (i + 1) + ' SS Jali Sash', fmt(sH) + ' × ' + fmt(sW), slideJoint, '1 Sash']);
         } else if (lf.mat === 'TURN_L' || lf.mat === 'TURN_R' || lf.mat === 'TILT_R' || lf.mat === 'TOP_H') {
           var sashH = Math.max(minCutIn, lf.h + 2 * z1In);
           var sashW = Math.max(minCutIn, lf.w + 2 * z1In);
-          var zGlassH = Math.max(minCutIn, sashH - 2 * (z2In + z3In) + glassClearIn);
-          var zGlassW = Math.max(minCutIn, sashW - 2 * (z2In + z3In) + glassClearIn);
+          var zGlassH = Math.max(minCutIn, sashH - 2 * (z1In + z2In) - glassClearIn);
+          var zGlassW = Math.max(minCutIn, sashW - 2 * (z1In + z2In) - glassClearIn);
           rows.push(['Bay #' + (i + 1) + ' Z-Sash (' + lf.mat.replace('_', ' ') + ')', fmt(sashH) + ' × ' + fmt(sashW), outerCut, '1 Sash']);
           rows.push(['Bay #' + (i + 1) + ' Sash Glass', fmt(zGlassH) + ' × ' + fmt(zGlassW), '—', '1 pc']);
         } else if (lf.mat === 'WALL_MINUS') {
           rows.push(['Bay #' + (i + 1) + ' Wall Minus', fmt(lf.h) + ' × ' + fmt(lf.w), '—', 'Minus']);
         } else {
-          var fixH = Math.max(minCutIn, lf.h - glassClearIn);
-          var fixW = Math.max(minCutIn, lf.w - glassClearIn);
+          var clr = usP ? usP.gClear : glassClearIn;
+          var fixH = Math.max(minCutIn, lf.h - clr);
+          var fixW = Math.max(minCutIn, lf.w - clr);
           rows.push(['Bay #' + (i + 1) + ' ' + lf.mat.replace('_', ' '), fmt(fixH) + ' × ' + fmt(fixW), '—', '1 pc']);
         }
       });
@@ -24674,12 +24935,33 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     hostEl.querySelectorAll('[data-ra="dirsw"] button').forEach(function (b) {
       b.onclick = function () { st.pipeDir = b.dataset.d; hostEl.querySelectorAll('[data-ra="dirsw"] button').forEach(function (x) { x.classList.toggle('active', x.dataset.d === st.pipeDir); }); };
     });
+    hostEl.querySelectorAll('[data-ra-shape]').forEach(function (sb) {
+      sb.onclick = function () {
+        st.shape = sb.dataset.raShape;
+        st.isArchTop = (st.shape === 'ARCH');
+        applyLocale(); updateSummaryAndTable(); scheduleDraw();
+      };
+    });
+    var flipBtn = hostEl.querySelector('[data-ra-act="flipslope"]');
+    if (flipBtn) {
+      flipBtn.onclick = function () { st.triFlip = !st.triFlip; updateSummaryAndTable(); scheduleDraw(); };
+    }
+    var bendInp = hostEl.querySelector('[data-ra="bendinp"]');
+    if (bendInp) {
+      bendInp.addEventListener('input', function (e) {
+        var v = parseFloat(e.target.value);
+        if (!isNaN(v) && v >= 0) {
+          st.bendAllowMm = st.unit === 'mm' ? v : (v * 25.4);
+          try { localStorage.setItem(BEND_ALLOW_KEY, String(Math.round(st.bendAllowMm))); } catch (err) {}
+          updateSummaryAndTable();
+        }
+      });
+    }
     hostEl.querySelectorAll('[data-ra-tog]').forEach(function (b) {
       b.onclick = function () {
         var k = b.dataset.raTog;
         if (k === 'bot') { st.hasBottomFrame = !st.hasBottomFrame; b.textContent = t153(st.hasBottomFrame ? 'bot_on' : 'bot_off'); b.classList.toggle('on', st.hasBottomFrame); }
         if (k === 'nobar') { st.noBarUnderDoor = !st.noBarUnderDoor; b.textContent = t153(st.noBarUnderDoor ? 'nobar_on' : 'nobar_off'); b.classList.toggle('on', st.noBarUnderDoor); }
-        if (k === 'arch') { st.isArchTop = !st.isArchTop; b.textContent = t153(st.isArchTop ? 'arch_on' : 'arch_off'); b.classList.toggle('on', st.isArchTop); }
         updateSummaryAndTable(); scheduleDraw();
       };
     });
@@ -24742,7 +25024,9 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     });
 
     var watchIds = scope === 'cc' ? ['cc_w', 'cc_h', 'cc_unit', 'cc_alu_color', 'cc_g_type', 'cc_g_thick'] :
-                   (scope === 'pt' ? ['pt_w', 'pt_h', 'pt_unit', 'pt_alu_color', 'pt_g_type', 'pt_g_thick'] : [scope + '_w', scope + '_h', scope + '_unit', scope + '_color', scope + '_g_type', scope + '_g_thick']);
+                   (scope === 'pt' ? ['pt_w', 'pt_h', 'pt_unit', 'pt_alu_color', 'pt_g_type', 'pt_g_thick'] :
+                   (scope === 'us' ? ['us_w', 'us_h', 'us_unit', 'us_color', 'us_g_type', 'us_g_thick', 'us_frame_f', 'us_sash_s', 'us_bead_h', 'us_g_clear', 'us_weld', 'us_h_engage'] :
+                   [scope + '_w', scope + '_h', scope + '_unit', scope + '_color', scope + '_g_type', scope + '_g_thick']));
     watchIds.forEach(function (wid) {
       var el = document.getElementById(wid);
       if (el) {
@@ -24750,6 +25034,24 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         el.addEventListener('input', function () { syncFromMainScreen(); updateSummaryAndTable(); scheduleDraw(); });
       }
     });
+
+    if (scope === 'us') {
+      var usTrEl = document.getElementById('us_track');
+      if (usTrEl) {
+        usTrEl.addEventListener('change', function () {
+          var v = usTrEl.value;
+          var lf = firstLeaf(st.tree);
+          if (lf) {
+            if (v === '2T_2S') { lf.mat = 'SLIDE_2T'; lf.tracks = 2; lf.hasJali = false; }
+            else if (v === '2T_4S') { lf.mat = 'SLIDE_2T4'; lf.tracks = 4; lf.hasJali = false; }
+            else if (v === '2.5T_2G1M' || v === '3T_2G1M') { lf.mat = 'SLIDE_3J'; lf.tracks = 3; lf.hasJali = true; }
+            else if (v === '3T_3S') { lf.mat = 'SLIDE_3T'; lf.tracks = 3; lf.hasJali = false; }
+            else if (v === '3T_4G2M') { lf.mat = 'SLIDE_4T'; lf.tracks = 4; lf.hasJali = true; }
+            updateSummaryAndTable(); scheduleDraw();
+          }
+        });
+      }
+    }
 
     function resize() {
       var r = boxEl.getBoundingClientRect();
@@ -24788,37 +25090,49 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           setVal(scope + '_bot_cols', 0);
           setVal(scope + '_bot_open', 0);
         }
-        // Sync ICAD_STATE tree if present so legacy iCad PDF/cut engine matches 2D CAD!
+        // Fix #3: Sync ICAD_STATE tree & set dirty = true when 2D CAD has a non-empty layout!
         if (typeof ICAD_STATE !== 'undefined' && ICAD_STATE[scope]) {
-          function toLegacy(n) {
-            if (n.kind === 'SPLIT') return { id: 'p_' + n.id, split: n.dir, ratio: n.ratio, a: toLegacy(n.a), b: toLegacy(n.b) };
-            var tp = (n.mat === 'TURN_L' || n.mat === 'TURN_R' || n.mat === 'TILT_R' || n.mat === 'TOP_H') ? 'OPEN' : (n.mat === 'JALI' ? 'MESH' : 'FIX');
-            return { id: 'p_' + n.id, type: tp };
+          var hasDesign = splits.length > 0 || leaves.some(function (l) { return l.mat !== 'EMPTY'; });
+          if (hasDesign) {
+            function toLegacy(n) {
+              if (n.kind === 'SPLIT') return { id: 'p_' + n.id, split: n.dir, ratio: n.ratio, a: toLegacy(n.a), b: toLegacy(n.b) };
+              var tp = (n.mat === 'TURN_L' || n.mat === 'TURN_R' || n.mat === 'TILT_R' || n.mat === 'TOP_H') ? 'OPEN' : (n.mat === 'JALI' ? 'MESH' : 'FIX');
+              return { id: 'p_' + n.id, type: tp };
+            }
+            ICAD_STATE[scope].tree = toLegacy(st.tree);
+            ICAD_STATE[scope].dirty = true;
           }
-          ICAD_STATE[scope].tree = toLegacy(st.tree);
         }
       } else if (scope === 'pt') {
         setVal('pt_cols', Math.max(1, vSplits + 1));
         setVal('pt_rows', Math.max(1, hSplits + 1));
       } else if (scope === 'us') {
+        // Fix #4a: Exact us_track option matching
         var sl = leaves.find(function (l) { return l.mat.indexOf('SLIDE') === 0; });
         if (sl) {
           var trEl = document.getElementById('us_track');
           if (trEl) {
-            var want = sl.tracks === 3 ? (sl.hasJali ? '3T_JALI' : '3T') : (sl.tracks === 4 ? '4T' : '2T');
+            var wantVal = '2T_2S';
+            if (sl.mat === 'SLIDE_2T4') wantVal = '2T_4S';
+            else if (sl.tracks === 2) wantVal = '2T_2S';
+            else if (sl.tracks === 3) wantVal = sl.hasJali ? '3T_2G1M' : '3T_3S';
+            else if (sl.tracks === 4) wantVal = sl.hasJali ? '3T_4G2M' : '2T_4S';
             for (var oi = 0; oi < trEl.options.length; oi++) {
-              if (trEl.options[oi].value.toUpperCase().indexOf(String(sl.tracks)) !== -1) { trEl.selectedIndex = oi; break; }
+              if (trEl.options[oi].value === wantVal) { trEl.selectedIndex = oi; break; }
             }
           }
         }
       } else if (scope === 'ud') {
+        // Fix #4b: Exact ud_type option matching (Single/Double + Bottom Frame ON/OFF)
         var dr = leaves.find(function (l) { return l.mat === 'DOOR_1' || l.mat === 'DOOR_2'; });
         if (dr) {
           var udEl = document.getElementById('ud_type');
           if (udEl) {
-            var kw = dr.mat === 'DOOR_2' ? 'double' : 'single';
+            var isDbl = (dr.mat === 'DOOR_2');
+            var hasBot = st.hasBottomFrame && !st.noBarUnderDoor;
+            var wantUd = isDbl ? (hasBot ? 'DOUBLE_WITH_BOT' : 'DOUBLE_NO_BOT') : (hasBot ? 'SINGLE_WITH_BOT' : 'SINGLE_NO_BOT');
             for (var ui = 0; ui < udEl.options.length; ui++) {
-              if (udEl.options[ui].text.toLowerCase().indexOf(kw) !== -1) { udEl.selectedIndex = ui; break; }
+              if (udEl.options[ui].value === wantUd) { udEl.selectedIndex = ui; break; }
             }
           }
         }
@@ -24826,12 +25140,29 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       return { rows: st.lastRows || [], leaves: leaves, splits: splits };
     }
 
+    function syncSpecialShapeToOutput() {
+      if (st.shape === 'RECT' || !st.specialSummaryLines || !st.specialSummaryLines.length) return;
+      var outEl = document.getElementById(scope + '_out');
+      if (!outEl) return;
+      var sTag = '=== SPECIAL SHAPE CUTTING & BENDING SUMMARY ===';
+      var eTag = '===============================================';
+      var block = sTag + '\n' + st.specialSummaryLines.join('\n') + '\n' + eTag;
+      var cur = outEl.textContent || '';
+      var si = cur.indexOf(sTag);
+      if (si !== -1) {
+        var ei = cur.indexOf(eTag, si);
+        if (ei !== -1) { outEl.textContent = cur.slice(0, si) + block + cur.slice(ei + eTag.length); return; }
+      }
+      outEl.textContent = block + '\n\n' + cur;
+    }
+
     return {
-      sync: function () { syncFromMainScreen(); updateSummaryAndTable(); scheduleDraw(); },
+      sync: function () { syncFromMainScreen(); applyLocale(); updateSummaryAndTable(); scheduleDraw(); },
       resize: resize,
       applyLocale: function () { applyLocale(); updateSummaryAndTable(); scheduleDraw(); },
       pushToCalc: pushCadStateToCalcInputs,
-      syncPartitionOut: syncPartitionOutputBlock
+      syncPartitionOut: syncPartitionOutputBlock,
+      syncSpecialOut: syncSpecialShapeToOutput
     };
   }
 
@@ -24861,6 +25192,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       if (cadInstances[scope]) cadInstances[scope].pushToCalc();
       var res = orig.apply(this, arguments);
       if (scope === 'pt' && cadInstances.pt) cadInstances.pt.syncPartitionOut();
+      if (cadInstances[scope] && cadInstances[scope].syncSpecialOut) cadInstances[scope].syncSpecialOut();
       return res;
     };
   }
@@ -24887,11 +25219,22 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     };
   }
 
-  if (typeof window.closeKeypad === 'function') {
-    var origCloseKp = window.closeKeypad;
-    window.closeKeypad = function () {
-      var res = origCloseKp.apply(this, arguments);
-      Object.keys(cadInstances).forEach(function (k) { if (cadInstances[k]) cadInstances[k].sync(); });
+  function syncAllCadInstances() {
+    Object.keys(cadInstances).forEach(function (k) { if (cadInstances[k]) cadInstances[k].sync(); });
+  }
+  if (typeof window.keypadEnter === 'function') {
+    var origKpEnter = window.keypadEnter;
+    window.keypadEnter = function () {
+      var res = origKpEnter.apply(this, arguments);
+      syncAllCadInstances();
+      return res;
+    };
+  }
+  if (typeof window.closeKeypadModal === 'function') {
+    var origCloseKpModal = window.closeKeypadModal;
+    window.closeKeypadModal = function () {
+      var res = origCloseKpModal.apply(this, arguments);
+      syncAllCadInstances();
       return res;
     };
   }
