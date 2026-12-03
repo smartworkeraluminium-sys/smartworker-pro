@@ -6245,13 +6245,15 @@ function clearPartition() {
  pt_buckets = { "Single Glazing": [], "Double Glazing": [], "Door Sash": [] };
  pt_glass_dict = {};
  pt_acp_list = [];
- document.getElementById('pt_h').value = "";
- document.getElementById('pt_w').value = "";
- document.getElementById('pt_dh').value = "";
- document.getElementById('pt_dw').value = "";
- document.getElementById('pt_out').textContent = "";
- document.getElementById('pt_mat_out').textContent = "";
- renderSheetLayoutBoxUI('pt_sheet_layout_box', [], 'Partition');
+ ['pt_h', 'pt_w', 'pt_dh', 'pt_dw'].forEach(function (id) {
+   var el = document.getElementById(id);
+   if (el) el.value = "";
+ });
+ var ptOut = document.getElementById('pt_out');
+ if (ptOut) ptOut.textContent = "";
+ var ptMat = document.getElementById('pt_mat_out');
+ if (ptMat) ptMat.textContent = "";
+ if (typeof renderSheetLayoutBoxUI === 'function') renderSheetLayoutBoxUI('pt_sheet_layout_box', [], 'Partition');
  }
 
  // ========================================================
@@ -23613,6 +23615,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     var cfg = window.getWeightRateConfig();
 
     var wrap = document.createElement('div');
+    wrap.id = 'sw_lib_bar_' + scope;
     wrap.style.cssText = 'margin-top:8px; border-top:1px dashed #cbd5e1; padding-top:8px;';
     wrap.innerHTML =
       '<div style="font-size:0.7rem; font-weight:800; color:#0f172a; margin-bottom:4px;" data-v149-i18n="lib_title">' + t149('lib_title') + '</div>' +
@@ -23717,11 +23720,11 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
 })();
 
 
-// ==================== v152: LIGHTWEIGHT BRAND-NEUTRAL SMART 2D CAD STUDIO + UI CLEANUP ====================
+// ==================== v153: SMART 2D CAD STUDIO (TOUCH/MOUSE DND + Z/T FORMULAS + CALC SYNC + LIVE 3-LANG + ANDROID FALLBACK) ====================
 (function () {
   var ZT_KEY = 'sw_zt_profile_geom_v1';
 
-  var V152_I18N = {
+  var V153_I18N = {
     en: {
       title_45: 'Smart 2D CAD Studio (45° Miter • 90° T-Mullion)',
       title_90: 'Smart Partition 2D CAD (90° Cut • Door + Sliding)',
@@ -23732,7 +23735,19 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       show_cut: 'Show Cut List', hide_cut: 'Hide Cut List',
       sync_pt: 'Sync Combined CAD to Partition Chart',
       zt_hdr: 'Profile Geometry (Z = Z-Sash, T = T-Mullion in mm)',
-      pipe_lbl: 'T-MULLION / PIPE:'
+      pipe_lbl: 'T-MULLION / PIPE:',
+      vert: '| Vertical', horiz: '— Horizontal', custom: '+ Custom',
+      l_left: 'L-Left', l_right: 'L-Right', t_shape: 'T-Shape',
+      drop_tap: 'Drop / Tap', empty_hint: 'Empty Frame — Drag a Pipe, Door, or Sliding below!',
+      clear_btn: 'Clear', remove_btn: 'Remove', cancel: 'Cancel', apply: 'Apply',
+      edit_size: 'Edit Exact Size', custom_pipe_title: 'Custom Pipe Width',
+      frame_w: 'Frame Width', frame_h: 'Frame Height', bay_size: 'Bay Size',
+      tr_PIPE: 'Pipe / T-Bar', tr_DOOR_1: 'Single Door', tr_DOOR_2: 'Double Door',
+      tr_SLIDE_2T: '2T Slide', tr_SLIDE_2T4: '2T 4-Shut', tr_SLIDE_3T: '3T Slide',
+      tr_SLIDE_3J: '3T + Jali', tr_SLIDE_4T: '4T Slide', tr_TURN_L: 'Open Left',
+      tr_TURN_R: 'Open Right', tr_TILT_R: 'Tilt + Turn', tr_TOP_H: 'Top Hung',
+      tr_LOUVER: 'Louvers', tr_FIX: 'Fixed Glass', tr_ACP: 'ACP Board',
+      tr_JALI: 'SS Jali', tr_WALL_MINUS: 'Wall Minus'
     },
     bn: {
       title_45: 'স্মার্ট 2D CAD স্টুডিও (45° মাইটার • 90° T-মুলিয়ন)',
@@ -23744,7 +23759,19 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       show_cut: 'কাটিং লিস্ট দেখুন', hide_cut: 'লুকান',
       sync_pt: 'কম্বাইন্ড পার্টিশান চার্টে যুক্ত করুন',
       zt_hdr: 'প্রোফাইল মাপ (Z = Z-স্যাশ, T = T-মুলিয়ন mm)',
-      pipe_lbl: 'T-মুলিয়ন / পাইপ:'
+      pipe_lbl: 'T-মুলিয়ন / পাইপ:',
+      vert: '| খাড়া', horiz: '— আড়াআড়ি', custom: '+ কাস্টম',
+      l_left: 'L-বাম', l_right: 'L-ডান', t_shape: 'T-শেপ',
+      drop_tap: 'ড্র্যাগ / ট্যাপ', empty_hint: 'খালি ফ্রেম — নিচ থেকে পাইপ, ডোর বা স্লাইডিং টেনে ছাড়ুন!',
+      clear_btn: 'ক্লিয়ার', remove_btn: 'মুছুন', cancel: 'বাতিল', apply: 'সেট করুন',
+      edit_size: 'সঠিক মাপ দিন', custom_pipe_title: 'কাস্টম পাইপ সাইজ',
+      frame_w: 'ফ্রেম চওড়া', frame_h: 'ফ্রেম উচ্চতা', bay_size: 'বে সাইজ',
+      tr_PIPE: 'পাইপ / T-বার', tr_DOOR_1: 'সিঙ্গেল ডোর', tr_DOOR_2: 'ডাবল ডোর',
+      tr_SLIDE_2T: '2T স্লাইড', tr_SLIDE_2T4: '2T 4-শাটার', tr_SLIDE_3T: '3T স্লাইড',
+      tr_SLIDE_3J: '3T + জালি', tr_SLIDE_4T: '4T স্লাইড', tr_TURN_L: 'বাম ওপেন',
+      tr_TURN_R: 'ডান ওপেন', tr_TILT_R: 'টিল্ট+টার্ন', tr_TOP_H: 'টপ হাং',
+      tr_LOUVER: 'লুভার', tr_FIX: 'ফিক্সড গ্লাস', tr_ACP: 'এসিপি বোর্ড',
+      tr_JALI: 'SS জালি', tr_WALL_MINUS: 'ওয়াল মাইনাস'
     },
     hi: {
       title_45: 'स्मार्ट 2D CAD स्टूडियो (45° माइटर • 90° T-मुलियन)',
@@ -23756,17 +23783,44 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       show_cut: 'कटिंग लिस्ट देखें', hide_cut: 'छिपाएँ',
       sync_pt: 'कंबाइंड पार्टीशन चार्ट में जोड़ें',
       zt_hdr: 'प्रोफाइल माप (Z = Z-सैश, T = T-मुलियन mm)',
-      pipe_lbl: 'T-मुलियन / पाइप:'
+      pipe_lbl: 'T-मुलियन / पाइप:',
+      vert: '| खड़ा', horiz: '— आड़ा', custom: '+ कस्टम',
+      l_left: 'L-बायाँ', l_right: 'L-दायाँ', t_shape: 'T-शेप',
+      drop_tap: 'ड्रैग / टैप', empty_hint: 'खाली फ्रेम — नीचे से पाइप, डोर या स्लाइडिंग खींचें!',
+      clear_btn: 'क्लियर', remove_btn: 'हटाएँ', cancel: 'रद्द', apply: 'लागू करें',
+      edit_size: 'सही माप दर्ज करें', custom_pipe_title: 'कस्टम पाइप साइज़',
+      frame_w: 'फ्रेम चौड़ाई', frame_h: 'फ्रेम ऊँचाई', bay_size: 'बे साइज़',
+      tr_PIPE: 'पाइप / T-बार', tr_DOOR_1: 'सिंगल डोर', tr_DOOR_2: 'डबल डोर',
+      tr_SLIDE_2T: '2T स्लाइड', tr_SLIDE_2T4: '2T 4-शटर', tr_SLIDE_3T: '3T स्लाइड',
+      tr_SLIDE_3J: '3T + जाली', tr_SLIDE_4T: '4T स्लाइड', tr_TURN_L: 'बायाँ ओपन',
+      tr_TURN_R: 'दायाँ ओपन', tr_TILT_R: 'टिल्ट+टर्न', tr_TOP_H: 'टॉप हंग',
+      tr_LOUVER: 'लूवर', tr_FIX: 'फिक्स्ड ग्लास', tr_ACP: 'एसीपी बोर्ड',
+      tr_JALI: 'SS जाली', tr_WALL_MINUS: 'वॉल माइनस'
     }
   };
 
-  function t152(k) {
+  function t153(k) {
     var l = 'en';
     try { var s = localStorage.getItem('sw_lang'); if (s === 'bn' || s === 'hi') l = s; } catch (e) {}
-    return (V152_I18N[l] && V152_I18N[l][k]) || V152_I18N.en[k] || k;
+    return (V153_I18N[l] && V153_I18N[l][k]) || V153_I18N.en[k] || k;
   }
 
-  // Hide obsolete manual grid inputs safely (kept in DOM for 100% formula safety, invisible on screen!)
+  // Fix #7: Safe rounded rectangle helper compatible with old Android WebViews
+  function drawRoundRectPath(ctx, x, y, w, h, r) {
+    var rad = Math.max(0, Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(x, y, w, h, rad);
+      return;
+    }
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
   function hideRedundantManualInputs() {
     var redundantIds = [
       'cc_bot_h', 'cc_mid_w', 'cc_top_cols', 'cc_top_open', 'cc_bot_cols', 'cc_bot_open', 'cc_french_mode',
@@ -23778,15 +23832,11 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       if (!el) return;
       if (id === 'pt_color_preview_box') { el.style.display = 'none'; return; }
       var fg = el.closest('.form-group') || el.closest('label') || el.parentElement;
-      if (fg && fg.tagName !== 'FORM' && !fg.classList.contains('screen')) {
-        fg.style.display = 'none';
-      } else {
-        el.style.display = 'none';
-      }
+      if (fg && fg.tagName !== 'FORM' && !fg.classList.contains('screen')) fg.style.display = 'none';
+      else el.style.display = 'none';
     });
   }
 
-  // Exact mapper for ALL 22 Aluminium & 12 uPVC Colors
   function resolveProfileColorTheme(name) {
     var s = String(name || '').toLowerCase();
     if (s.indexOf('white') !== -1 && s.indexOf('dual') === -1) return { f1: '#ffffff', f2: '#e2e8f0', stroke: '#475569', inner: '#94a3b8', acp: '#f1f5f9', handle: '#cbd5e1' };
@@ -23805,7 +23855,6 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     return { f1: '#e2e8f0', f2: '#cbd5e1', stroke: '#64748b', inner: '#94a3b8', acp: '#cbd5e1', handle: '#475569' };
   }
 
-  // Exact mapper for ALL 35 Glass Types & Colors
   function resolveGlassTheme(name) {
     var s = String(name || '').toLowerCase();
     if (s.indexOf('fluted') !== -1 || s.indexOf('reeded') !== -1) return { g1: '#e0f2fe', g2: '#bae6fd', sheen: 'rgba(255,255,255,0.55)', pattern: 'fluted' };
@@ -23823,11 +23872,19 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     return { g1: '#dff2fe', g2: '#bae6fd', sheen: 'rgba(255,255,255,0.65)' };
   }
 
-  // Compact Z (Z1,Z2,Z3) & T (T1,T2,T3) Profile Geometry inside Profile Setup
+  // Fix #5: Z (Z1, Z2, Z3) & T (T1, T2, T3) Profile Geometry synced live with CAD cutting formulas
+  var cadInstances = {};
   function loadZT(scope) {
     try {
       var d = (JSON.parse(localStorage.getItem(ZT_KEY) || '{}'))[scope] || {};
-      return { z1: +d.z1 || 8, z2: +d.z2 || 40, z3: +d.z3 || 18, t1: +d.t1 || 20, t2: +d.t2 || 40, t3: +d.t3 || 20 };
+      return {
+        z1: parseFloat(d.z1) > 0 ? parseFloat(d.z1) : 8,
+        z2: parseFloat(d.z2) > 0 ? parseFloat(d.z2) : 40,
+        z3: parseFloat(d.z3) > 0 ? parseFloat(d.z3) : 18,
+        t1: parseFloat(d.t1) > 0 ? parseFloat(d.t1) : 20,
+        t2: parseFloat(d.t2) > 0 ? parseFloat(d.t2) : 40,
+        t3: parseFloat(d.t3) > 0 ? parseFloat(d.t3) : 20
+      };
     } catch (e) { return { z1: 8, z2: 40, z3: 18, t1: 20, t2: 40, t3: 20 }; }
   }
   function saveZT(scope, zt) {
@@ -23841,28 +23898,39 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       box.id = 'sw_zt_box_' + scope;
       box.style.cssText = 'margin-top:6px;padding:7px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;';
       box.innerHTML =
-        '<div style="font-size:0.65rem;font-weight:800;color:#0f172a;margin-bottom:5px;">' + t152('zt_hdr') + '</div>' +
+        '<div data-zt-hdr="1" style="font-size:0.65rem;font-weight:800;color:#0f172a;margin-bottom:5px;">' + t153('zt_hdr') + '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;">' +
-        '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z1(Lip)</label><input id="sw_z1_' + scope + '" type="number" value="' + zt.z1 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z2(Body)</label><input id="sw_z2_' + scope + '" type="number" value="' + zt.z2 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z3(Glass)</label><input id="sw_z3_' + scope + '" type="number" value="' + zt.z3 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.57rem;font-weight:700;color:#0f766e;">T1(Out)</label><input id="sw_t1_' + scope + '" type="number" value="' + zt.t1 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.57rem;font-weight:700;color:#0f766e;">T2(Box)</label><input id="sw_t2_' + scope + '" type="number" value="' + zt.t2 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.57rem;font-weight:700;color:#0f766e;">T3(In)</label><input id="sw_t3_' + scope + '" type="number" value="' + zt.t3 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z1(Lip)</label><input id="sw_z1_' + scope + '" type="number" step="0.5" min="0" value="' + zt.z1 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z2(Body)</label><input id="sw_z2_' + scope + '" type="number" step="0.5" min="0" value="' + zt.z2 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z3(Glass)</label><input id="sw_z3_' + scope + '" type="number" step="0.5" min="0" value="' + zt.z3 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#0f766e;">T1(Out)</label><input id="sw_t1_' + scope + '" type="number" step="0.5" min="0" value="' + zt.t1 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#0f766e;">T2(Box)</label><input id="sw_t2_' + scope + '" type="number" step="0.5" min="0" value="' + zt.t2 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#0f766e;">T3(In)</label><input id="sw_t3_' + scope + '" type="number" step="0.5" min="0" value="' + zt.t3 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
         '</div><div id="sw_zt_sum_' + scope + '" style="font-size:0.61rem;font-weight:700;color:#475569;margin-top:4px;"></div>';
       libBar.appendChild(box);
       function upd() {
-        var c = { z1: +document.getElementById('sw_z1_' + scope).value || 0, z2: +document.getElementById('sw_z2_' + scope).value || 0, z3: +document.getElementById('sw_z3_' + scope).value || 0, t1: +document.getElementById('sw_t1_' + scope).value || 0, t2: +document.getElementById('sw_t2_' + scope).value || 0, t3: +document.getElementById('sw_t3_' + scope).value || 0 };
+        var c = {
+          z1: Math.max(0, parseFloat(document.getElementById('sw_z1_' + scope).value) || 0),
+          z2: Math.max(0, parseFloat(document.getElementById('sw_z2_' + scope).value) || 0),
+          z3: Math.max(0, parseFloat(document.getElementById('sw_z3_' + scope).value) || 0),
+          t1: Math.max(0, parseFloat(document.getElementById('sw_t1_' + scope).value) || 0),
+          t2: Math.max(0, parseFloat(document.getElementById('sw_t2_' + scope).value) || 0),
+          t3: Math.max(0, parseFloat(document.getElementById('sw_t3_' + scope).value) || 0)
+        };
         saveZT(scope, c);
         var sEl = document.getElementById('sw_zt_sum_' + scope);
         if (sEl) sEl.textContent = 'Z-Sash: ' + (c.z1 + c.z2 + c.z3) + 'mm (Overlap +' + (c.z1 * 2) + 'mm) | T-Mullion: ' + (c.t1 + c.t2 + c.t3) + 'mm';
+        if (cadInstances[scope]) cadInstances[scope].sync();
       }
-      ['z1', 'z2', 'z3', 't1', 't2', 't3'].forEach(function (k) { var e = document.getElementById('sw_' + k + '_' + scope); if (e) e.addEventListener('input', upd); });
+      ['z1', 'z2', 'z3', 't1', 't2', 't3'].forEach(function (k) {
+        var e = document.getElementById('sw_' + k + '_' + scope);
+        if (e) e.addEventListener('input', upd);
+      });
       upd();
     });
   }
 
-  // Shared In-Page Exact Dimension Edit Modal
+  // Shared In-Page Exact Dimension Edit Modal (with live 3-language labels)
   var activeModalCb = null;
   function openCadModal(title, lbl, val, cb) {
     var m = document.getElementById('swCadDimModal');
@@ -23870,11 +23938,11 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       m = document.createElement('div'); m.id = 'swCadDimModal'; m.className = 'ra-modal-bg';
       m.innerHTML =
         '<div class="ra-modal-box">' +
-          '<div id="swCadModTitle" style="font-size:0.86rem;font-weight:800;margin-bottom:6px;color:#0f172a;">Edit Exact Size</div>' +
+          '<div id="swCadModTitle" style="font-size:0.86rem;font-weight:800;margin-bottom:6px;color:#0f172a;"></div>' +
           '<div class="ra-fld" style="margin-bottom:10px;"><label id="swCadModLbl">Size</label><input type="number" step="0.125" id="swCadModInp"></div>' +
           '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;">' +
-            '<button type="button" class="ra-btn-sm" id="swCadModCancel" style="padding:7px;">Cancel</button>' +
-            '<button type="button" class="ra-btn-sm blue" id="swCadModApply" style="padding:7px;">Apply</button>' +
+            '<button type="button" class="ra-btn-sm" id="swCadModCancel" style="padding:7px;"></button>' +
+            '<button type="button" class="ra-btn-sm blue" id="swCadModApply" style="padding:7px;"></button>' +
           '</div>' +
         '</div>';
       document.body.appendChild(m);
@@ -23886,8 +23954,10 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       };
     }
     activeModalCb = cb;
-    document.getElementById('swCadModTitle').textContent = title;
+    document.getElementById('swCadModTitle').textContent = title || t153('edit_size');
     document.getElementById('swCadModLbl').textContent = lbl;
+    document.getElementById('swCadModCancel').textContent = t153('cancel');
+    document.getElementById('swCadModApply').textContent = t153('apply');
     document.getElementById('swCadModInp').value = val;
     m.classList.add('open');
   }
@@ -23899,24 +23969,65 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     { thick: 5.0, label: '5" Jumbo' }, { thick: 6.0, label: '6" Extra' }
   ];
   var TRAY_ITEMS = [
-    { kind: 'PIPE',       label: 'Pipe / T-Bar', svg: '<rect x="4" y="4" width="16" height="16" fill="none" stroke="#0f172a" stroke-width="1.6"/><line x1="12" y1="4" x2="12" y2="20" stroke="#1d4ed8" stroke-width="2.4"/>' },
-    { kind: 'DOOR_1',     label: 'Single Door',  svg: '<rect x="5" y="3" width="14" height="18" fill="#fef3c7" stroke="#0f172a" stroke-width="1.6"/><line x1="5" y1="13" x2="19" y2="13" stroke="#0f172a" stroke-width="1.5"/><circle cx="16" cy="11" r="1.2" fill="#0f172a"/>' },
-    { kind: 'DOOR_2',     label: 'Double Door',  svg: '<rect x="3" y="3" width="18" height="18" fill="#fef3c7" stroke="#0f172a" stroke-width="1.6"/><line x1="12" y1="3" x2="12" y2="21" stroke="#0f172a" stroke-width="1.4"/><line x1="3" y1="13" x2="21" y2="13" stroke="#0f172a" stroke-width="1.2"/>' },
-    { kind: 'SLIDE_2T',   label: '2T Slide',     svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="12" y1="4" x2="12" y2="20" stroke="#0f172a" stroke-width="1.2"/>' },
-    { kind: 'SLIDE_2T4',  label: '2T 4-Shut',    svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="7.5" y1="4" x2="7.5" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="12" y1="4" x2="12" y2="20" stroke="#0f172a" stroke-width="1.4"/><line x1="16.5" y1="4" x2="16.5" y2="20" stroke="#0f172a" stroke-width="1"/>' },
-    { kind: 'SLIDE_3T',   label: '3T Slide',     svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="9" y1="4" x2="9" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="15" y1="4" x2="15" y2="20" stroke="#0f172a" stroke-width="1"/>' },
-    { kind: 'SLIDE_3J',   label: '3T + Jali',    svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="9" y1="4" x2="9" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="15" y1="4" x2="15" y2="20" stroke="#0f172a" stroke-width="1"/><rect x="15.5" y="4.5" width="5" height="15" fill="#bbf7d0"/>' },
-    { kind: 'SLIDE_4T',   label: '4T Slide',     svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="7.5" y1="4" x2="7.5" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="12" y1="4" x2="12" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="16.5" y1="4" x2="16.5" y2="20" stroke="#0f172a" stroke-width="1"/>' },
-    { kind: 'TURN_L',     label: 'Open Left',    svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><polyline points="4,4 20,12 4,20" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="2,1.5"/>' },
-    { kind: 'TURN_R',     label: 'Open Right',   svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><polyline points="20,4 4,12 20,20" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="2,1.5"/>' },
-    { kind: 'TILT_R',     label: 'Tilt + Turn',  svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><polyline points="20,4 4,12 20,20" fill="none" stroke="#1d4ed8" stroke-width="1.1" stroke-dasharray="2,1.5"/><polyline points="4,20 12,4 20,20" fill="none" stroke="#0f766e" stroke-width="1.1" stroke-dasharray="2,1.5"/>' },
-    { kind: 'TOP_H',      label: 'Top Hung',     svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><polyline points="4,4 12,20 20,4" fill="none" stroke="#b45309" stroke-width="1.4" stroke-dasharray="2,1.5"/>' },
-    { kind: 'LOUVER',     label: 'Louvers',      svg: '<rect x="4" y="4" width="16" height="16" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.6"/><line x1="4" y1="8" x2="20" y2="8" stroke="#475569" stroke-width="1.3"/><line x1="4" y1="12" x2="20" y2="12" stroke="#475569" stroke-width="1.3"/><line x1="4" y1="16" x2="20" y2="16" stroke="#475569" stroke-width="1.3"/>' },
-    { kind: 'FIX',        label: 'Fixed Glass',  svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="7" y1="17" x2="17" y2="7" stroke="#0f172a" stroke-width="1.2"/>' },
-    { kind: 'ACP',        label: 'ACP Board',    svg: '<rect x="4" y="4" width="16" height="16" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.6"/><line x1="4" y1="10" x2="20" y2="10" stroke="#64748b"/><line x1="4" y1="14" x2="20" y2="14" stroke="#64748b"/>' },
-    { kind: 'JALI',       label: 'SS Jali',      svg: '<rect x="4" y="4" width="16" height="16" fill="#dcfce7" stroke="#0f172a" stroke-width="1.6"/><path d="M8 4v16M12 4v16M16 4v16M4 8h16M4 12h16M4 16h16" stroke="#16a34a" stroke-width="0.8"/>' },
-    { kind: 'WALL_MINUS', label: 'Wall Minus',   svg: '<rect x="4" y="4" width="16" height="16" fill="#e7e5e4" stroke="#78716c" stroke-width="1.6" stroke-dasharray="2,1.5"/><line x1="6" y1="18" x2="18" y2="6" stroke="#78716c" stroke-width="1.2"/>' }
+    { kind: 'PIPE',       svg: '<rect x="4" y="4" width="16" height="16" fill="none" stroke="#0f172a" stroke-width="1.6"/><line x1="12" y1="4" x2="12" y2="20" stroke="#1d4ed8" stroke-width="2.4"/>' },
+    { kind: 'DOOR_1',     svg: '<rect x="5" y="3" width="14" height="18" fill="#fef3c7" stroke="#0f172a" stroke-width="1.6"/><line x1="5" y1="13" x2="19" y2="13" stroke="#0f172a" stroke-width="1.5"/><circle cx="16" cy="11" r="1.2" fill="#0f172a"/>' },
+    { kind: 'DOOR_2',     svg: '<rect x="3" y="3" width="18" height="18" fill="#fef3c7" stroke="#0f172a" stroke-width="1.6"/><line x1="12" y1="3" x2="12" y2="21" stroke="#0f172a" stroke-width="1.4"/><line x1="3" y1="13" x2="21" y2="13" stroke="#0f172a" stroke-width="1.2"/>' },
+    { kind: 'SLIDE_2T',   svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="12" y1="4" x2="12" y2="20" stroke="#0f172a" stroke-width="1.2"/>' },
+    { kind: 'SLIDE_2T4',  svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="7.5" y1="4" x2="7.5" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="12" y1="4" x2="12" y2="20" stroke="#0f172a" stroke-width="1.4"/><line x1="16.5" y1="4" x2="16.5" y2="20" stroke="#0f172a" stroke-width="1"/>' },
+    { kind: 'SLIDE_3T',   svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="9" y1="4" x2="9" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="15" y1="4" x2="15" y2="20" stroke="#0f172a" stroke-width="1"/>' },
+    { kind: 'SLIDE_3J',   svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="9" y1="4" x2="9" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="15" y1="4" x2="15" y2="20" stroke="#0f172a" stroke-width="1"/><rect x="15.5" y="4.5" width="5" height="15" fill="#bbf7d0"/>' },
+    { kind: 'SLIDE_4T',   svg: '<rect x="3" y="4" width="18" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="7.5" y1="4" x2="7.5" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="12" y1="4" x2="12" y2="20" stroke="#0f172a" stroke-width="1"/><line x1="16.5" y1="4" x2="16.5" y2="20" stroke="#0f172a" stroke-width="1"/>' },
+    { kind: 'TURN_L',     svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><polyline points="4,4 20,12 4,20" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="2,1.5"/>' },
+    { kind: 'TURN_R',     svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><polyline points="20,4 4,12 20,20" fill="none" stroke="#1d4ed8" stroke-width="1.4" stroke-dasharray="2,1.5"/>' },
+    { kind: 'TILT_R',     svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><polyline points="20,4 4,12 20,20" fill="none" stroke="#1d4ed8" stroke-width="1.1" stroke-dasharray="2,1.5"/><polyline points="4,20 12,4 20,20" fill="none" stroke="#0f766e" stroke-width="1.1" stroke-dasharray="2,1.5"/>' },
+    { kind: 'TOP_H',      svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><polyline points="4,4 12,20 20,4" fill="none" stroke="#b45309" stroke-width="1.4" stroke-dasharray="2,1.5"/>' },
+    { kind: 'LOUVER',     svg: '<rect x="4" y="4" width="16" height="16" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.6"/><line x1="4" y1="8" x2="20" y2="8" stroke="#475569" stroke-width="1.3"/><line x1="4" y1="12" x2="20" y2="12" stroke="#475569" stroke-width="1.3"/><line x1="4" y1="16" x2="20" y2="16" stroke="#475569" stroke-width="1.3"/>' },
+    { kind: 'FIX',        svg: '<rect x="4" y="4" width="16" height="16" fill="#dff2fe" stroke="#0f172a" stroke-width="1.6"/><line x1="7" y1="17" x2="17" y2="7" stroke="#0f172a" stroke-width="1.2"/>' },
+    { kind: 'ACP',        svg: '<rect x="4" y="4" width="16" height="16" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.6"/><line x1="4" y1="10" x2="20" y2="10" stroke="#64748b"/><line x1="4" y1="14" x2="20" y2="14" stroke="#64748b"/>' },
+    { kind: 'JALI',       svg: '<rect x="4" y="4" width="16" height="16" fill="#dcfce7" stroke="#0f172a" stroke-width="1.6"/><path d="M8 4v16M12 4v16M16 4v16M4 8h16M4 12h16M4 16h16" stroke="#16a34a" stroke-width="0.8"/>' },
+    { kind: 'WALL_MINUS', svg: '<rect x="4" y="4" width="16" height="16" fill="#e7e5e4" stroke="#78716c" stroke-width="1.6" stroke-dasharray="2,1.5"/><line x1="6" y1="18" x2="18" y2="6" stroke="#78716c" stroke-width="1.2"/>' }
   ];
+
+  // Global active tray drag state (Fix #3: window-level pointer tracking works reliably on Android touch & desktop mouse!)
+  var activeTrayDrag = null;
+  function ensureDragGhost() {
+    var g = document.getElementById('swCadDragGhost');
+    if (g) return g;
+    g = document.createElement('div');
+    g.id = 'swCadDragGhost';
+    g.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;background:rgba(15,23,42,0.92);color:#fff;border:2px solid #38bdf8;border-radius:10px;padding:5px 10px;font-size:0.7rem;font-weight:800;box-shadow:0 10px 25px rgba(0,0,0,0.3);transform:translate(-50%,-125%);display:none;';
+    document.body.appendChild(g);
+    return g;
+  }
+
+  window.addEventListener('pointermove', function (ev) {
+    if (!activeTrayDrag) return;
+    var d = activeTrayDrag;
+    if (!d.dragging && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) > 8) {
+      d.dragging = true;
+      var g = ensureDragGhost();
+      g.textContent = t153('tr_' + d.kind);
+      g.style.display = 'block';
+    }
+    if (d.dragging) {
+      ev.preventDefault();
+      var g2 = ensureDragGhost();
+      g2.style.left = ev.clientX + 'px';
+      g2.style.top = ev.clientY + 'px';
+      d.onMove(ev.clientX, ev.clientY);
+    }
+  }, { passive: false });
+
+  function endActiveTrayDrag(ev, cancelled) {
+    if (!activeTrayDrag) return;
+    var d = activeTrayDrag;
+    activeTrayDrag = null;
+    var g = document.getElementById('swCadDragGhost');
+    if (g) g.style.display = 'none';
+    d.onEnd(ev ? ev.clientX : 0, ev ? ev.clientY : 0, d.dragging, !!cancelled);
+  }
+  window.addEventListener('pointerup', function (ev) { endActiveTrayDrag(ev, false); });
+  window.addEventListener('pointercancel', function (ev) { endActiveTrayDrag(ev, true); });
 
   function createSmartCadStudio(hostEl, scope, isMiter45Default) {
     if (!hostEl || hostEl.dataset.swCadMounted === '1') return null;
@@ -23931,51 +24042,52 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       hasBottomFrame: true, noBarUnderDoor: true, isArchTop: false,
       pipeDir: 'V', activePipeSize: { thick: 1.75, label: '1.75" Tube' },
       nextId: 2, tree: { id: 1, kind: 'LEAF', mat: 'EMPTY' }, selectedId: 1,
-      history: [], dragSplit: null, dragTrayItem: null, hoverBayId: null,
-      rafPending: false, hitRegions: { leaves: [], splits: [], dims: [] }
+      history: [], dragSplit: null, hoverBayId: null,
+      rafPending: false, hitRegions: { leaves: [], splits: [], dims: [] },
+      lastRows: []
     };
 
     hostEl.innerHTML =
       '<div class="ra-card">' +
         '<div class="ra-hdr">' +
-          '<span class="ra-title">' + t152(st.miter45 ? 'title_45' : 'title_90') + '</span>' +
+          '<span class="ra-title" data-ra="title"></span>' +
           '<div style="display:flex;gap:4px;">' +
-            '<button type="button" class="ra-btn-sm" data-ra-act="undo">' + t152('undo') + '</button>' +
-            '<button type="button" class="ra-btn-sm danger" data-ra-act="empty">' + t152('empty') + '</button>' +
+            '<button type="button" class="ra-btn-sm" data-ra-act="undo"></button>' +
+            '<button type="button" class="ra-btn-sm danger" data-ra-act="empty"></button>' +
           '</div>' +
         '</div>' +
         '<div class="ra-opt-bar">' +
           '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' +
-            '<button type="button" class="ra-tog on" data-ra-tog="bot">' + t152('bot_on') + '</button>' +
-            '<button type="button" class="ra-tog on" data-ra-tog="nobar">' + t152('nobar_on') + '</button>' +
-            '<button type="button" class="ra-tog" data-ra-tog="arch">' + t152('arch_off') + '</button>' +
-            '<button type="button" class="ra-tog" data-ra-pre="LL">L-Left</button>' +
-            '<button type="button" class="ra-tog" data-ra-pre="LR">L-Right</button>' +
-            '<button type="button" class="ra-tog" data-ra-pre="T">T-Shape</button>' +
+            '<button type="button" class="ra-tog on" data-ra-tog="bot"></button>' +
+            '<button type="button" class="ra-tog on" data-ra-tog="nobar"></button>' +
+            '<button type="button" class="ra-tog" data-ra-tog="arch"></button>' +
+            '<button type="button" class="ra-tog" data-ra-pre="LL"></button>' +
+            '<button type="button" class="ra-tog" data-ra-pre="LR"></button>' +
+            '<button type="button" class="ra-tog" data-ra-pre="T"></button>' +
           '</div>' +
         '</div>' +
         '<div class="ra-canvas-box" data-ra="box"><canvas></canvas></div>' +
-        '<div class="ra-sel-bar"><span data-ra="status">Empty Frame — Drag a Pipe, Door, or Sliding below!</span><div data-ra="actions" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>' +
+        '<div class="ra-sel-bar"><span data-ra="status"></span><div data-ra="actions" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>' +
         '<div class="ra-bay-opt" data-ra="bayopts"></div>' +
         '<div class="ra-pipe-bar">' +
           '<div class="ra-pipe-top">' +
-            '<span style="font-size:0.65rem;font-weight:800;color:#334155;">' + t152('pipe_lbl') + '</span>' +
+            '<span data-ra="pipelbl" style="font-size:0.65rem;font-weight:800;color:#334155;"></span>' +
             '<div style="display:flex;gap:4px;align-items:center;">' +
-              '<div class="ra-dir-pills" data-ra="dirsw"><button type="button" data-d="V" class="active">| Vertical</button><button type="button" data-d="H">— Horizontal</button></div>' +
-              '<button type="button" class="ra-btn-sm" data-ra-act="custompipe" style="border-color:#1d4ed8;color:#1d4ed8;">+ Custom</button>' +
+              '<div class="ra-dir-pills" data-ra="dirsw"><button type="button" data-d="V" class="active"></button><button type="button" data-d="H"></button></div>' +
+              '<button type="button" class="ra-btn-sm" data-ra-act="custompipe" style="border-color:#1d4ed8;color:#1d4ed8;"></button>' +
             '</div>' +
           '</div>' +
           '<div class="ra-size-chips" data-ra="sizes"></div>' +
         '</div>' +
         '<div class="ra-tray-grid" data-ra="tray"></div>' +
         '<div class="ra-sum-bar">' +
-          '<span data-ra="sumtxt">4 Pcs • 0.0 Sq.Ft • 5mm Clear</span>' +
-          '<button type="button" class="ra-btn-sm" data-ra-act="togglecut">' + t152('show_cut') + '</button>' +
+          '<span data-ra="sumtxt"></span>' +
+          '<button type="button" class="ra-btn-sm" data-ra-act="togglecut"></button>' +
         '</div>' +
         '<div data-ra="cutwrap" style="display:none;margin-top:6px;max-height:200px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">' +
           '<table class="ra-cut-tbl"><thead><tr><th>Profile / Bay</th><th>Cut Size</th><th>Joint</th><th>Qty</th></tr></thead><tbody data-ra="cutbody"></tbody></table>' +
         '</div>' +
-        (scope === 'pt' ? '<button type="button" data-ra-act="syncpt" style="width:100%;margin-top:7px;background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px;font-size:0.74rem;font-weight:800;cursor:pointer;">' + t152('sync_pt') + '</button>' : '') +
+        (scope === 'pt' ? '<button type="button" data-ra-act="syncpt" style="width:100%;margin-top:7px;background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px;font-size:0.74rem;font-weight:800;cursor:pointer;"></button>' : '') +
       '</div>';
 
     var boxEl = hostEl.querySelector('[data-ra="box"]');
@@ -23986,6 +24098,32 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       if (st.rafPending) return;
       st.rafPending = true;
       requestAnimationFrame(function () { st.rafPending = false; drawScene(); });
+    }
+
+    function applyLocale() {
+      hostEl.querySelector('[data-ra="title"]').textContent = t153(st.miter45 ? 'title_45' : 'title_90');
+      hostEl.querySelector('[data-ra-act="undo"]').textContent = t153('undo');
+      hostEl.querySelector('[data-ra-act="empty"]').textContent = t153('empty');
+      hostEl.querySelector('[data-ra-tog="bot"]').textContent = t153(st.hasBottomFrame ? 'bot_on' : 'bot_off');
+      hostEl.querySelector('[data-ra-tog="nobar"]').textContent = t153(st.noBarUnderDoor ? 'nobar_on' : 'nobar_off');
+      hostEl.querySelector('[data-ra-tog="arch"]').textContent = t153(st.isArchTop ? 'arch_on' : 'arch_off');
+      hostEl.querySelector('[data-ra-pre="LL"]').textContent = t153('l_left');
+      hostEl.querySelector('[data-ra-pre="LR"]').textContent = t153('l_right');
+      hostEl.querySelector('[data-ra-pre="T"]').textContent = t153('t_shape');
+      hostEl.querySelector('[data-ra="pipelbl"]').textContent = t153('pipe_lbl');
+      hostEl.querySelector('[data-ra="dirsw"] [data-d="V"]').textContent = t153('vert');
+      hostEl.querySelector('[data-ra="dirsw"] [data-d="H"]').textContent = t153('horiz');
+      hostEl.querySelector('[data-ra-act="custompipe"]').textContent = t153('custom');
+      var cw = hostEl.querySelector('[data-ra="cutwrap"]');
+      hostEl.querySelector('[data-ra-act="togglecut"]').textContent = t153(cw.style.display !== 'none' ? 'hide_cut' : 'show_cut');
+      var spBtn = hostEl.querySelector('[data-ra-act="syncpt"]');
+      if (spBtn) spBtn.textContent = t153('sync_pt');
+      hostEl.querySelectorAll('.ra-tray-item').forEach(function (el) {
+        var sp = el.querySelector('span');
+        if (sp) sp.textContent = t153('tr_' + el.dataset.kind);
+      });
+      var ztHdr = document.querySelector('#sw_zt_box_' + scope + ' [data-zt-hdr]');
+      if (ztHdr) ztHdr.textContent = t153('zt_hdr');
     }
 
     function getLiveSpecs() {
@@ -24007,8 +24145,9 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     }
 
     function fmt(inches) {
-      if (st.unit === 'mm') return Math.round(inches * 25.4) + 'mm';
-      var e = Math.round(inches * 8), w = Math.floor(e / 8), r = e % 8;
+      var safeIn = Math.max(0, inches);
+      if (st.unit === 'mm') return Math.round(safeIn * 25.4) + 'mm';
+      var e = Math.round(safeIn * 8), w = Math.floor(e / 8), r = e % 8;
       if (r === 0) return w + '"';
       var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
       var g = gcd(r, 8);
@@ -24044,7 +24183,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       if (lf.mat === 'WALL_MINUS') return true;
       return st.noBarUnderDoor && (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2');
     }
-    function computeLayout(node, x, y, w, h, leaves, splits) {
+    function computeLayout(node, x, y, w, h, leaves, splits, ztTMulIn) {
       if (node.kind === 'LEAF') {
         leaves.push({
           id: node.id, mat: node.mat || 'EMPTY', midRail: node.midRail || 2.5, botRail: node.botRail || 4.0,
@@ -24055,23 +24194,26 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         });
         return;
       }
-      var r = Math.min(0.86, Math.max(0.14, Number(node.ratio) || 0.5)), pThick = node.pipeThick || 1.75;
+      var r = Math.min(0.86, Math.max(0.14, Number(node.ratio) || 0.5));
+      var pThick = node.pipeThick || ztTMulIn || 1.75;
       if (node.dir === 'V') {
         var av = Math.max(4, w - pThick), wA = av * r;
         splits.push({ nodeId: node.id, dir: 'V', x: x + wA, y: y, w: pThick, h: h, label: node.pipeLabel || 'T-Bar', pStart: x, pAvail: av });
-        computeLayout(node.a, x, y, wA, h, leaves, splits);
-        computeLayout(node.b, x + wA + pThick, y, av - wA, h, leaves, splits);
+        computeLayout(node.a, x, y, wA, h, leaves, splits, ztTMulIn);
+        computeLayout(node.b, x + wA + pThick, y, av - wA, h, leaves, splits, ztTMulIn);
       } else {
         var avH = Math.max(4, h - pThick), hA = avH * r;
         splits.push({ nodeId: node.id, dir: 'H', x: x, y: y + hA, w: w, h: pThick, label: node.pipeLabel || 'T-Bar', pStart: y, pAvail: avH });
-        computeLayout(node.a, x, y, w, hA, leaves, splits);
-        computeLayout(node.b, x, y + hA + pThick, w, avH - hA, leaves, splits);
+        computeLayout(node.a, x, y, w, hA, leaves, splits, ztTMulIn);
+        computeLayout(node.b, x, y + hA + pThick, w, avH - hA, leaves, splits, ztTMulIn);
       }
     }
     function computeResolved() {
+      var zt = loadZT(scope);
+      var ztTMulIn = st.miter45 ? Math.max(1.2, (zt.t1 + zt.t2 + zt.t3) / 25.4) : 1.75;
       var botDed = st.hasBottomFrame ? st.outerFace : 0, innerBottomY = st.frameH - botDed;
       var leaves = [], splits = [];
-      computeLayout(st.tree, st.outerFace, st.outerFace, st.frameW - st.outerFace * 2, st.frameH - st.outerFace - botDed, leaves, splits);
+      computeLayout(st.tree, st.outerFace, st.outerFace, st.frameW - st.outerFace * 2, st.frameH - st.outerFace - botDed, leaves, splits, ztTMulIn);
       if (st.hasBottomFrame) {
         leaves.forEach(function (lf) { if (isDoorNoBarBay(lf, innerBottomY)) { lf.noBottomBar = true; lf.h += st.outerFace; } });
         splits.forEach(function (sp) {
@@ -24080,7 +24222,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           }
         });
       }
-      return { leaves: leaves, splits: splits };
+      return { leaves: leaves, splits: splits, zt: zt };
     }
     function drawFrame(x, y, w, h, t, col, miter, skipBottom) {
       t = Math.min(t, w * 0.35, h * 0.35);
@@ -24130,7 +24272,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var tw = ctx.measureText(text).width + 8, th = 14;
       ctx.save(); ctx.translate(mx, my); if (isVert) ctx.rotate(-Math.PI / 2);
       ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.roundRect(-tw / 2, -th / 2, tw, th, 4); ctx.fill(); ctx.stroke();
+      drawRoundRectPath(ctx, -tw / 2, -th / 2, tw, th, 4); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, 0.5); ctx.restore();
       if (meta) st.hitRegions.dims.push({ x: mx - (isVert ? th / 2 : tw / 2), y: my - (isVert ? tw / 2 : th / 2), w: isVert ? th : tw, h: isVert ? tw : th, meta: meta });
     }
@@ -24161,7 +24303,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       ctx.stroke(); ctx.setLineDash([]);
       [0.14, 0.50, 0.86].forEach(function (p) { ctx.fillStyle = '#334155'; ctx.fillRect((leftHinge ? px + 1 : px + pw - 1) - 1.5, py + ph * p - 4, 3, 8); });
       var hx = leftHinge ? (px + pw - sPx * 0.55) : (px + sPx * 0.55), hy = py + ph * 0.5;
-      ctx.fillStyle = col.handle; ctx.strokeStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(hx - 2, hy - 6, 4, 12, 1.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = col.handle; ctx.strokeStyle = '#1e293b'; drawRoundRectPath(ctx, hx - 2, hy - 6, 4, 12, 1.5); ctx.fill(); ctx.stroke();
       if (inW > 24 && inH > 26) {
         ctx.fillStyle = 'rgba(220,38,38,0.88)'; ctx.font = '800 8px Inter,sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(leftHinge ? '◀ L-OPEN' : 'R-OPEN ▶', px + pw / 2, py + sPx + 10);
@@ -24198,7 +24340,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         if (m === 'EMPTY') {
           ctx.fillStyle = '#f8fafc'; ctx.fillRect(px, py, pw, ph);
           ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 3]); ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4); ctx.setLineDash([]);
-          if (pw > 44 && ph > 24) { ctx.fillStyle = '#64748b'; ctx.font = '700 9px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Drop / Tap', px + pw / 2, py + ph / 2 + 3); }
+          if (pw > 44 && ph > 24) { ctx.fillStyle = '#64748b'; ctx.font = '700 9px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t153('drop_tap'), px + pw / 2, py + ph / 2 + 3); }
         } else if (m === 'FIX') drawGlass(px, py, pw, ph, gls);
         else if (m === 'ACP') { ctx.fillStyle = col.acp; ctx.fillRect(px, py, pw, ph); ctx.strokeStyle = col.stroke; ctx.strokeRect(px, py, pw, ph); }
         else if (m === 'JALI') { drawFrame(px, py, pw, ph, sPx, col, st.miter45, false); drawJali(px + sPx, py + sPx, Math.max(6, pw - sPx * 2), Math.max(6, ph - sPx * 2)); }
@@ -24232,7 +24374,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           else if (m === 'LOUVER') { ctx.setLineDash([]); ctx.strokeStyle = col.stroke; for (var ly = gy2 + 6; ly < gy2 + gh2 - 3; ly += 8) { ctx.beginPath(); ctx.moveTo(gx2, ly); ctx.lineTo(gx2 + gw2, ly - 3); ctx.stroke(); } }
           ctx.setLineDash([]);
         }
-        if (lf.id === st.hoverBayId) { ctx.fillStyle = 'rgba(29,78,216,0.16)'; ctx.fillRect(px, py, pw, ph); ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 2.2; ctx.strokeRect(px + 1, py + 1, pw - 2, ph - 2); }
+        if (lf.id === st.hoverBayId) { ctx.fillStyle = 'rgba(29,78,216,0.18)'; ctx.fillRect(px, py, pw, ph); ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 2.4; ctx.strokeRect(px + 1, py + 1, pw - 2, ph - 2); }
         else if (lf.id === st.selectedId) { ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.strokeRect(px + 1.5, py + 1.5, Math.max(4, pw - 3), Math.max(4, ph - 3)); }
       });
 
@@ -24290,8 +24432,13 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       if (rightL.length > 1) rightL.forEach(function (lf) { drawDim(ox + dw + 15, oy + lf.y * scale, ox + dw + 15, oy + (lf.y + lf.h) * scale, fmt(lf.h), true, { kind: 'leafH', leafId: lf.id, curIn: lf.h }); });
     }
 
+    // Fix #5b: Use live Z1/Z2/Z3 & T1/T2/T3 values in cutting calculations with safe minimum clamping!
     function updateSummaryAndTable() {
-      var lay = computeResolved(), leaves = lay.leaves, splits = lay.splits, specs = getLiveSpecs();
+      var lay = computeResolved(), leaves = lay.leaves, splits = lay.splits, zt = lay.zt, specs = getLiveSpecs();
+      var z1In = zt.z1 / 25.4, z2In = zt.z2 / 25.4, z3In = zt.z3 / 25.4;
+      var glassClearIn = 7 / 25.4;
+      var minCutIn = 3.0; // Safe floor so narrow/double-door bays never go negative
+
       var selF = findNode(st.tree, st.selectedId, null, null);
       var statusEl = hostEl.querySelector('[data-ra="status"]'), actEl = hostEl.querySelector('[data-ra="actions"]'), bayOptEl = hostEl.querySelector('[data-ra="bayopts"]');
       actEl.innerHTML = ''; bayOptEl.innerHTML = ''; bayOptEl.classList.remove('show');
@@ -24301,21 +24448,22 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         statusEl.textContent = 'T-Mullion: ' + (selF.node.pipeLabel || 'T-Bar') + ' (90° Cut)';
         var same = splits.filter(function (s) { return s.dir === selF.node.dir && s.nodeId !== selF.node.id; });
         if (same.length > 0 && curSp) {
-          var bA = document.createElement('button'); bA.type = 'button'; bA.className = 'ra-btn-sm blue'; bA.textContent = t152('align_lvl');
+          var bA = document.createElement('button'); bA.type = 'button'; bA.className = 'ra-btn-sm blue'; bA.textContent = t153('align_lvl');
           bA.onclick = function () {
             var tgt = same[0], pos = tgt.dir === 'V' ? tgt.x : tgt.y, nr = (pos - curSp.pStart) / curSp.pAvail;
             if (nr >= 0.14 && nr <= 0.86) { pushUndo(); selF.node.ratio = nr; updateSummaryAndTable(); scheduleDraw(); }
           };
           actEl.appendChild(bA);
         }
-        var bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'ra-btn-sm danger'; bDel.textContent = 'Remove';
+        var bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'ra-btn-sm danger'; bDel.textContent = t153('remove_btn');
         bDel.onclick = function () { pushUndo(); selF.node.kind = 'LEAF'; selF.node.mat = 'EMPTY'; delete selF.node.dir; delete selF.node.ratio; delete selF.node.a; delete selF.node.b; st.selectedId = selF.node.id; updateSummaryAndTable(); scheduleDraw(); };
         actEl.appendChild(bDel);
       } else if (selF) {
         var lf = leaves.find(function (l) { return l.id === selF.node.id; });
-        statusEl.textContent = 'Bay: ' + (lf ? lf.mat.replace('_', ' ') : 'EMPTY') + (lf ? (' (' + fmt(lf.w) + ' × ' + fmt(lf.h) + ')') : '');
+        if (lf && lf.mat === 'EMPTY' && leaves.length === 1) statusEl.textContent = t153('empty_hint');
+        else statusEl.textContent = (lf ? (t153('tr_' + lf.mat) || lf.mat) : 'EMPTY') + (lf ? (' (' + fmt(lf.w) + ' × ' + fmt(lf.h) + ')') : '');
         if (lf && lf.mat !== 'EMPTY' && lf.mat !== 'WALL_MINUS') {
-          var bClr = document.createElement('button'); bClr.type = 'button'; bClr.className = 'ra-btn-sm'; bClr.textContent = 'Clear';
+          var bClr = document.createElement('button'); bClr.type = 'button'; bClr.className = 'ra-btn-sm'; bClr.textContent = t153('clear_btn');
           bClr.onclick = function () { pushUndo(); selF.node.mat = 'EMPTY'; updateSummaryAndTable(); scheduleDraw(); };
           actEl.appendChild(bClr);
           var bh = '';
@@ -24343,37 +24491,65 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
 
       var outerCut = st.miter45 ? '45° Miter' : '90° Cut', rows = [], netSqFt = 0;
       rows.push(['Outer Vert Frame', fmt(st.frameH), outerCut, '2 pc']);
-      rows.push(['Outer Top Frame', fmt(st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2)), outerCut, '1 pc']);
+      rows.push(['Outer Top Frame', fmt(Math.max(minCutIn, st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2))), outerCut, '1 pc']);
       if (st.hasBottomFrame) {
         var allBot = leaves.filter(function (lf) { return lf.y + lf.h >= st.frameH - st.outerFace - 0.5; });
         var botSegs = allBot.filter(function (lf) { return !lf.noBottomBar; });
-        if (botSegs.length === allBot.length) rows.push(['Outer Bottom Frame', fmt(st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2)), outerCut, '1 pc']);
-        else if (botSegs.length > 0) botSegs.forEach(function (sg, idx) { rows.push(['Bottom Frame #' + (idx + 1), fmt(sg.w), st.miter45 ? '45° / 90°' : '90° Cut', '1 pc']); });
+        if (botSegs.length === allBot.length) rows.push(['Outer Bottom Frame', fmt(Math.max(minCutIn, st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2))), outerCut, '1 pc']);
+        else if (botSegs.length > 0) botSegs.forEach(function (sg, idx) { rows.push(['Bottom Frame #' + (idx + 1), fmt(Math.max(minCutIn, sg.w)), st.miter45 ? '45° / 90°' : '90° Cut', '1 pc']); });
         else rows.push(['Outer Bottom Frame', '0 (No Bar Under Door)', '—', '0 pc']);
       }
-      splits.forEach(function (sp, i) { rows.push([(sp.dir === 'V' ? 'V-T-Mullion #' : 'H-T-Mullion #') + (i + 1) + ' (' + sp.label + ')', fmt(sp.dir === 'V' ? sp.h : sp.w), '90° Cut', '1 pc']); });
+      splits.forEach(function (sp, i) {
+        rows.push([(sp.dir === 'V' ? 'V-T-Mullion #' : 'H-T-Mullion #') + (i + 1) + ' (' + sp.label + ')', fmt(Math.max(minCutIn, sp.dir === 'V' ? sp.h : sp.w)), '90° Cut', '1 pc']);
+      });
+
       leaves.forEach(function (lf, i) {
         if (lf.mat === 'EMPTY') return;
         if (lf.mat !== 'WALL_MINUS') netSqFt += (lf.w * lf.h) / 144;
         if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') {
-          var nL = lf.mat === 'DOOR_2' ? 2 : 1, lw = lf.w / nL;
-          rows.push(['Door #' + (i + 1) + ' Stile', fmt(lf.h), outerCut, (2 * nL) + ' pc']);
-          rows.push(['Door #' + (i + 1) + ' Top/Mid (' + lf.midRail + '")', fmt(lw - 3.6), '90° Cut', (2 * nL) + ' pc']);
-          rows.push(['Door #' + (i + 1) + ' Bot (' + lf.botRail + '")', fmt(lw - 3.6), outerCut, nL + ' pc']);
+          var nL = lf.mat === 'DOOR_2' ? 2 : 1;
+          var lw = (lf.w + (st.miter45 ? 2 * z1In : 0)) / nL;
+          var stileH = Math.max(minCutIn, lf.h + (st.miter45 ? 2 * z1In : 0));
+          var railDed = st.miter45 ? (2 * z2In) : (2 * 1.75);
+          var railCut = Math.max(minCutIn, lw - railDed);
+          rows.push(['Door #' + (i + 1) + ' Stile', fmt(stileH), outerCut, (2 * nL) + ' pc']);
+          rows.push(['Door #' + (i + 1) + ' Top/Mid (' + lf.midRail + '")', fmt(railCut), '90° Cut', (2 * nL) + ' pc']);
+          rows.push(['Door #' + (i + 1) + ' Bot (' + lf.botRail + '")', fmt(railCut), outerCut, nL + ' pc']);
+          var gW = Math.max(minCutIn, lw - 2 * (z2In + z3In) + glassClearIn);
+          var gH = Math.max(minCutIn, stileH - lf.midRail - lf.botRail - 2 * z3In);
+          rows.push(['Door #' + (i + 1) + ' Glass/Panel', fmt(gH) + ' × ' + fmt(gW), '—', nL + ' pc']);
         } else if (lf.mat.indexOf('SLIDE') === 0) {
-          var sw = (lf.w / lf.tracks) + 0.5;
-          rows.push(['Bay #' + (i + 1) + ' ' + lf.tracks + 'T Slide Sash', fmt(lf.h - 1.5) + ' × ' + fmt(sw), '90° Cut', (lf.hasJali ? lf.tracks - 1 : lf.tracks) + ' Sash']);
-          if (lf.hasJali) rows.push(['Bay #' + (i + 1) + ' SS Jali Sash', fmt(lf.h - 1.5) + ' × ' + fmt(sw), '90° Cut', '1 Sash']);
+          var sH = Math.max(minCutIn, lf.h - (z2In * 0.95));
+          var sW = Math.max(minCutIn, (lf.w / lf.tracks) + (z1In * 1.6));
+          var sgH = Math.max(minCutIn, sH - 2 * (z2In + z3In) + glassClearIn);
+          var sgW = Math.max(minCutIn, sW - 2 * (z2In + z3In) + glassClearIn);
+          rows.push(['Bay #' + (i + 1) + ' ' + lf.tracks + 'T Slide Sash', fmt(sH) + ' × ' + fmt(sW), '90° Cut', (lf.hasJali ? lf.tracks - 1 : lf.tracks) + ' Sash']);
+          rows.push(['Bay #' + (i + 1) + ' Slide Glass', fmt(sgH) + ' × ' + fmt(sgW), '—', (lf.hasJali ? lf.tracks - 1 : lf.tracks) + ' pc']);
+          if (lf.hasJali) rows.push(['Bay #' + (i + 1) + ' SS Jali Sash', fmt(sH) + ' × ' + fmt(sW), '90° Cut', '1 Sash']);
+        } else if (lf.mat === 'TURN_L' || lf.mat === 'TURN_R' || lf.mat === 'TILT_R' || lf.mat === 'TOP_H') {
+          var sashH = Math.max(minCutIn, lf.h + 2 * z1In);
+          var sashW = Math.max(minCutIn, lf.w + 2 * z1In);
+          var zGlassH = Math.max(minCutIn, sashH - 2 * (z2In + z3In) + glassClearIn);
+          var zGlassW = Math.max(minCutIn, sashW - 2 * (z2In + z3In) + glassClearIn);
+          rows.push(['Bay #' + (i + 1) + ' Z-Sash (' + lf.mat.replace('_', ' ') + ')', fmt(sashH) + ' × ' + fmt(sashW), outerCut, '1 Sash']);
+          rows.push(['Bay #' + (i + 1) + ' Sash Glass', fmt(zGlassH) + ' × ' + fmt(zGlassW), '—', '1 pc']);
+        } else if (lf.mat === 'WALL_MINUS') {
+          rows.push(['Bay #' + (i + 1) + ' Wall Minus', fmt(lf.h) + ' × ' + fmt(lf.w), '—', 'Minus']);
         } else {
-          rows.push(['Bay #' + (i + 1) + ' ' + lf.mat.replace('_', ' '), fmt(lf.h) + ' × ' + fmt(lf.w), (lf.mat === 'FIX' || lf.mat === 'ACP' || lf.mat === 'WALL_MINUS') ? '—' : outerCut, lf.mat === 'WALL_MINUS' ? 'Minus' : '1 pc']);
+          var fixH = Math.max(minCutIn, lf.h - glassClearIn);
+          var fixW = Math.max(minCutIn, lf.w - glassClearIn);
+          rows.push(['Bay #' + (i + 1) + ' ' + lf.mat.replace('_', ' '), fmt(fixH) + ' × ' + fmt(fixW), '—', '1 pc']);
         }
       });
+
       var barCnt = (st.hasBottomFrame ? 4 : 3) + splits.length;
       hostEl.querySelector('[data-ra="sumtxt"]').textContent = barCnt + ' Pcs • ' + netSqFt.toFixed(1) + ' Sq.Ft • ' + specs.glassThick + ' ' + specs.glassName;
       hostEl.querySelector('[data-ra="cutbody"]').innerHTML = rows.map(function (r) {
         return '<tr><td>' + r[0] + '</td><td style="color:#1d4ed8;">' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
       }).join('');
       st.lastRows = rows;
+      st.lastLeaves = leaves;
+      st.lastSplits = splits;
     }
 
     function applyDrop(bayId, kind, cx, cy) {
@@ -24420,32 +24596,38 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       });
     }
 
+    // Fix #3: Window-level pointer drag-and-drop for tray items (Android touch + desktop mouse!)
     var trayEl = hostEl.querySelector('[data-ra="tray"]');
     trayEl.innerHTML = TRAY_ITEMS.map(function (it) {
-      return '<div class="ra-tray-item" data-kind="' + it.kind + '"><svg viewBox="0 0 24 24" width="21" height="21">' + it.svg + '</svg><span>' + it.label + '</span></div>';
+      return '<div class="ra-tray-item" data-kind="' + it.kind + '"><svg viewBox="0 0 24 24" width="21" height="21">' + it.svg + '</svg><span></span></div>';
     }).join('');
     trayEl.querySelectorAll('.ra-tray-item').forEach(function (el) {
-      var kind = el.dataset.kind, sx = 0, sy = 0, dragging = false;
-      el.addEventListener('pointerdown', function (ev) { sx = ev.clientX; sy = ev.clientY; dragging = false; st.dragTrayItem = kind; });
-      el.addEventListener('pointermove', function (ev) {
-        if (!st.dragTrayItem) return;
-        if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) dragging = true;
-        if (dragging) {
-          ev.preventDefault();
-          var r = canvas.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
-          var hit = st.hitRegions.leaves.find(function (l) { return px >= l.x && px <= l.x + l.w && py >= l.y && py <= l.y + l.h; });
-          st.hoverBayId = hit ? hit.id : null; scheduleDraw();
-        }
-      });
-      el.addEventListener('pointerup', function (ev) {
-        if (!st.dragTrayItem) return;
-        if (dragging && st.hoverBayId !== null) applyDrop(st.hoverBayId, st.dragTrayItem, ev.clientX, ev.clientY);
-        else if (!dragging) {
-          var tgt = st.selectedId, f = findNode(st.tree, tgt, null, null);
-          if (!f || f.node.kind !== 'LEAF') tgt = firstLeaf(st.tree).id;
-          applyDrop(tgt, st.dragTrayItem);
-        }
-        st.hoverBayId = null; st.dragTrayItem = null; dragging = false; scheduleDraw();
+      var kind = el.dataset.kind;
+      el.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        activeTrayDrag = {
+          kind: kind, sx: ev.clientX, sy: ev.clientY, dragging: false,
+          onMove: function (cx, cy) {
+            var r = canvas.getBoundingClientRect();
+            var px = cx - r.left, py = cy - r.top;
+            var hit = st.hitRegions.leaves.find(function (l) { return px >= l.x && px <= l.x + l.w && py >= l.y && py <= l.y + l.h; });
+            var newHover = hit ? hit.id : null;
+            if (st.hoverBayId !== newHover) { st.hoverBayId = newHover; scheduleDraw(); }
+          },
+          onEnd: function (cx, cy, wasDrag, cancelled) {
+            var dropId = st.hoverBayId;
+            st.hoverBayId = null;
+            if (!cancelled) {
+              if (wasDrag && dropId !== null) applyDrop(dropId, kind, cx, cy);
+              else if (!wasDrag) {
+                var tgt = st.selectedId, f = findNode(st.tree, tgt, null, null);
+                if (!f || f.node.kind !== 'LEAF') tgt = firstLeaf(st.tree).id;
+                applyDrop(tgt, kind);
+              }
+            }
+            scheduleDraw();
+          }
+        };
       });
     });
 
@@ -24460,7 +24642,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         var dm = st.hitRegions.dims[d];
         if (pt.x >= dm.x - 4 && pt.x <= dm.x + dm.w + 4 && pt.y >= dm.y - 4 && pt.y <= dm.y + dm.h + 4) {
           var m = dm.meta, curIn = m.kind === 'W' ? st.frameW : (m.kind === 'H' ? st.frameH : m.curIn);
-          openCadModal(m.kind === 'W' ? 'Frame Width' : (m.kind === 'H' ? 'Frame Height' : 'Bay Size'), 'Exact Size (' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? Math.round(curIn * 25.4) : Math.round(curIn * 10) / 10, function (nv) {
+          openCadModal(t153(m.kind === 'W' ? 'frame_w' : (m.kind === 'H' ? 'frame_h' : 'bay_size')), '(' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? Math.round(curIn * 25.4) : Math.round(curIn * 10) / 10, function (nv) {
             var ni = st.unit === 'mm' ? nv / 25.4 : nv;
             if (m.kind === 'W') { st.frameW = Math.max(18, ni); pushDimBackToMainScreen('W', nv); }
             else if (m.kind === 'H') { st.frameH = Math.max(18, ni); pushDimBackToMainScreen('H', nv); }
@@ -24495,9 +24677,9 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     hostEl.querySelectorAll('[data-ra-tog]').forEach(function (b) {
       b.onclick = function () {
         var k = b.dataset.raTog;
-        if (k === 'bot') { st.hasBottomFrame = !st.hasBottomFrame; b.textContent = t152(st.hasBottomFrame ? 'bot_on' : 'bot_off'); b.classList.toggle('on', st.hasBottomFrame); }
-        if (k === 'nobar') { st.noBarUnderDoor = !st.noBarUnderDoor; b.textContent = t152(st.noBarUnderDoor ? 'nobar_on' : 'nobar_off'); b.classList.toggle('on', st.noBarUnderDoor); }
-        if (k === 'arch') { st.isArchTop = !st.isArchTop; b.textContent = t152(st.isArchTop ? 'arch_on' : 'arch_off'); b.classList.toggle('on', st.isArchTop); }
+        if (k === 'bot') { st.hasBottomFrame = !st.hasBottomFrame; b.textContent = t153(st.hasBottomFrame ? 'bot_on' : 'bot_off'); b.classList.toggle('on', st.hasBottomFrame); }
+        if (k === 'nobar') { st.noBarUnderDoor = !st.noBarUnderDoor; b.textContent = t153(st.noBarUnderDoor ? 'nobar_on' : 'nobar_off'); b.classList.toggle('on', st.noBarUnderDoor); }
+        if (k === 'arch') { st.isArchTop = !st.isArchTop; b.textContent = t153(st.isArchTop ? 'arch_on' : 'arch_off'); b.classList.toggle('on', st.isArchTop); }
         updateSummaryAndTable(); scheduleDraw();
       };
     });
@@ -24513,6 +24695,30 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         st.selectedId = firstLeaf(st.tree).id; updateSummaryAndTable(); scheduleDraw();
       };
     });
+
+    // Fix #4b: Replace/update existing CAD block in pt_out instead of prepending duplicate copies!
+    function syncPartitionOutputBlock() {
+      var ptOut = document.getElementById('pt_out');
+      if (!ptOut) return;
+      var specs = getLiveSpecs();
+      var startTag = '=== COMBINED PARTITION + SLIDING + DOOR CAD CUTTING CHART ===';
+      var endTag = '============================================================';
+      var block = startTag + '\n' +
+        'Frame: ' + fmt(st.frameW) + ' W x ' + fmt(st.frameH) + ' H | Color: ' + specs.colorName + ' | Glass: ' + specs.glassThick + ' ' + specs.glassName + '\n' +
+        (st.lastRows || []).map(function (r) { return '- ' + r[0] + ': ' + r[1] + ' [' + r[2] + '] x ' + r[3]; }).join('\n') +
+        '\n' + endTag;
+      var cur = ptOut.textContent || '';
+      var sIdx = cur.indexOf(startTag);
+      if (sIdx !== -1) {
+        var eIdx = cur.indexOf(endTag, sIdx);
+        if (eIdx !== -1) {
+          ptOut.textContent = cur.slice(0, sIdx) + block + cur.slice(eIdx + endTag.length);
+          return;
+        }
+      }
+      ptOut.textContent = block + '\n\n' + cur;
+    }
+
     hostEl.querySelectorAll('[data-ra-act]').forEach(function (b) {
       b.onclick = function () {
         var a = b.dataset.raAct;
@@ -24522,28 +24728,19 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           var cw = hostEl.querySelector('[data-ra="cutwrap"]');
           var open = cw.style.display !== 'none';
           cw.style.display = open ? 'none' : 'block';
-          b.textContent = t152(open ? 'show_cut' : 'hide_cut');
+          b.textContent = t153(open ? 'show_cut' : 'hide_cut');
         } else if (a === 'custompipe') {
-          openCadModal('Custom Pipe Width', 'Size (' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? 50 : 2, function (v) {
+          openCadModal(t153('custom_pipe_title'), '(' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? 50 : 2, function (v) {
             var inc = st.unit === 'mm' ? v / 25.4 : v;
             st.activePipeSize = { thick: Math.max(0.5, Math.min(8, inc)), label: fmt(inc) + ' Pipe' };
             renderSizes();
           });
         } else if (a === 'syncpt') {
-          var ptOut = document.getElementById('pt_out');
-          if (ptOut) {
-            var specs = getLiveSpecs();
-            var txt = '=== COMBINED PARTITION + SLIDING + DOOR CAD CUTTING CHART ===\n' +
-              'Frame: ' + fmt(st.frameW) + ' W x ' + fmt(st.frameH) + ' H | Color: ' + specs.colorName + ' | Glass: ' + specs.glassThick + ' ' + specs.glassName + '\n' +
-              (st.lastRows || []).map(function (r) { return '- ' + r[0] + ': ' + r[1] + ' [' + r[2] + '] x ' + r[3]; }).join('\n') +
-              '\n============================================================\n\n';
-            ptOut.textContent = txt + ptOut.textContent;
-          }
+          syncPartitionOutputBlock();
         }
       };
     });
 
-    // Live-listen to main screen's W, H, Unit, Color, Glass, Thickness selects!
     var watchIds = scope === 'cc' ? ['cc_w', 'cc_h', 'cc_unit', 'cc_alu_color', 'cc_g_type', 'cc_g_thick'] :
                    (scope === 'pt' ? ['pt_w', 'pt_h', 'pt_unit', 'pt_alu_color', 'pt_g_type', 'pt_g_thick'] : [scope + '_w', scope + '_h', scope + '_unit', scope + '_color', scope + '_g_type', scope + '_g_thick']);
     watchIds.forEach(function (wid) {
@@ -24563,13 +24760,81 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       scheduleDraw();
     }
     window.addEventListener('resize', resize);
-    syncFromMainScreen(); renderSizes(); resize(); updateSummaryAndTable();
+    syncFromMainScreen(); renderSizes(); applyLocale(); resize(); updateSummaryAndTable();
 
-    return { sync: function () { syncFromMainScreen(); updateSummaryAndTable(); scheduleDraw(); }, resize: resize };
+    // Fix #4a: Push live 2D CAD layout counts/tree into hidden calculator fields before CALCULATE runs
+    function pushCadStateToCalcInputs() {
+      syncFromMainScreen();
+      updateSummaryAndTable();
+      var leaves = st.lastLeaves || [], splits = st.lastSplits || [];
+      if (!leaves.length) return;
+      var openCnt = leaves.filter(function (l) { return l.mat === 'TURN_L' || l.mat === 'TURN_R' || l.mat === 'TILT_R' || l.mat === 'TOP_H'; }).length;
+      var vSplits = splits.filter(function (s) { return s.dir === 'V'; }).length;
+      var hSplits = splits.filter(function (s) { return s.dir === 'H'; }).length;
+
+      function setVal(id, v) { var e = document.getElementById(id); if (e) e.value = String(v); }
+      if (scope === 'cc' || scope === 'uc') {
+        var topRow = leaves.filter(function (l) { return Math.abs(l.y - st.outerFace) < 0.8; });
+        var botRow = leaves.filter(function (l) { return Math.abs(l.y - st.outerFace) >= 0.8; });
+        setVal(scope + '_top_cols', Math.max(1, topRow.length));
+        setVal(scope + '_top_open', topRow.filter(function (l) { return l.mat === 'TURN_L' || l.mat === 'TURN_R' || l.mat === 'TILT_R' || l.mat === 'TOP_H'; }).length);
+        if (botRow.length > 0) {
+          var botHIn = botRow[0].h;
+          setVal(scope + '_bot_h', st.unit === 'mm' ? Math.round(botHIn * 25.4) : Math.round(botHIn * 10) / 10);
+          setVal(scope + '_bot_cols', botRow.length);
+          setVal(scope + '_bot_open', botRow.filter(function (l) { return l.mat === 'TURN_L' || l.mat === 'TURN_R' || l.mat === 'TILT_R' || l.mat === 'TOP_H'; }).length);
+        } else {
+          setVal(scope + '_bot_h', 0);
+          setVal(scope + '_bot_cols', 0);
+          setVal(scope + '_bot_open', 0);
+        }
+        // Sync ICAD_STATE tree if present so legacy iCad PDF/cut engine matches 2D CAD!
+        if (typeof ICAD_STATE !== 'undefined' && ICAD_STATE[scope]) {
+          function toLegacy(n) {
+            if (n.kind === 'SPLIT') return { id: 'p_' + n.id, split: n.dir, ratio: n.ratio, a: toLegacy(n.a), b: toLegacy(n.b) };
+            var tp = (n.mat === 'TURN_L' || n.mat === 'TURN_R' || n.mat === 'TILT_R' || n.mat === 'TOP_H') ? 'OPEN' : (n.mat === 'JALI' ? 'MESH' : 'FIX');
+            return { id: 'p_' + n.id, type: tp };
+          }
+          ICAD_STATE[scope].tree = toLegacy(st.tree);
+        }
+      } else if (scope === 'pt') {
+        setVal('pt_cols', Math.max(1, vSplits + 1));
+        setVal('pt_rows', Math.max(1, hSplits + 1));
+      } else if (scope === 'us') {
+        var sl = leaves.find(function (l) { return l.mat.indexOf('SLIDE') === 0; });
+        if (sl) {
+          var trEl = document.getElementById('us_track');
+          if (trEl) {
+            var want = sl.tracks === 3 ? (sl.hasJali ? '3T_JALI' : '3T') : (sl.tracks === 4 ? '4T' : '2T');
+            for (var oi = 0; oi < trEl.options.length; oi++) {
+              if (trEl.options[oi].value.toUpperCase().indexOf(String(sl.tracks)) !== -1) { trEl.selectedIndex = oi; break; }
+            }
+          }
+        }
+      } else if (scope === 'ud') {
+        var dr = leaves.find(function (l) { return l.mat === 'DOOR_1' || l.mat === 'DOOR_2'; });
+        if (dr) {
+          var udEl = document.getElementById('ud_type');
+          if (udEl) {
+            var kw = dr.mat === 'DOOR_2' ? 'double' : 'single';
+            for (var ui = 0; ui < udEl.options.length; ui++) {
+              if (udEl.options[ui].text.toLowerCase().indexOf(kw) !== -1) { udEl.selectedIndex = ui; break; }
+            }
+          }
+        }
+      }
+      return { rows: st.lastRows || [], leaves: leaves, splits: splits };
+    }
+
+    return {
+      sync: function () { syncFromMainScreen(); updateSummaryAndTable(); scheduleDraw(); },
+      resize: resize,
+      applyLocale: function () { applyLocale(); updateSummaryAndTable(); scheduleDraw(); },
+      pushToCalc: pushCadStateToCalcInputs,
+      syncPartitionOut: syncPartitionOutputBlock
+    };
   }
 
-  // Lazy-Mount ONLY the screen the user actually opens (ultra-light RAM & fast boot!)
-  var cadInstances = {};
   var SCREEN_MAP = {
     casement: ['cc_icad_wrap', 'cc', true],
     upvc_casement: ['uc_icad_wrap', 'uc', true],
@@ -24588,8 +24853,30 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     if (cadInstances[cfg[1]]) { cadInstances[cfg[1]].resize(); cadInstances[cfg[1]].sync(); }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { hideRedundantManualInputs(); injectZTBoxes(); }, 250); });
-  else setTimeout(function () { hideRedundantManualInputs(); injectZTBoxes(); }, 250);
+  // Wrap main CALCULATE functions so active 2D CAD state feeds directly into CALCULATE & outputs!
+  function hookCalcFunction(fnName, scope) {
+    if (typeof window[fnName] !== 'function') return;
+    var orig = window[fnName];
+    window[fnName] = function () {
+      if (cadInstances[scope]) cadInstances[scope].pushToCalc();
+      var res = orig.apply(this, arguments);
+      if (scope === 'pt' && cadInstances.pt) cadInstances.pt.syncPartitionOut();
+      return res;
+    };
+  }
+
+  function initHooks() {
+    hideRedundantManualInputs();
+    injectZTBoxes();
+    hookCalcFunction('calculateCasement', 'cc');
+    hookCalcFunction('calculateUpvcCasement', 'uc');
+    hookCalcFunction('calculateUpvcSliding', 'us');
+    hookCalcFunction('calculateUpvcDoor', 'ud');
+    hookCalcFunction('calculatePartition', 'pt');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(initHooks, 300); });
+  else setTimeout(initHooks, 300);
 
   if (typeof window.openScreen === 'function') {
     var origOpen = window.openScreen;
@@ -24600,12 +24887,25 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     };
   }
 
-  // Hook custom Keypad close so changing W/H via Keypad updates the 2D CAD immediately!
   if (typeof window.closeKeypad === 'function') {
     var origCloseKp = window.closeKeypad;
     window.closeKeypad = function () {
       var res = origCloseKp.apply(this, arguments);
       Object.keys(cadInstances).forEach(function (k) { if (cadInstances[k]) cadInstances[k].sync(); });
+      return res;
+    };
+  }
+
+  // Fix #6: Hook applyLanguageTranslations for live 3-language updates across all mounted 2D CAD studios!
+  if (typeof window.applyLanguageTranslations === 'function') {
+    var origApplyLang = window.applyLanguageTranslations;
+    window.applyLanguageTranslations = function () {
+      var res = origApplyLang.apply(this, arguments);
+      Object.keys(cadInstances).forEach(function (k) { if (cadInstances[k]) cadInstances[k].applyLocale(); });
+      ['cc', 'uc', 'ud'].forEach(function (sc) {
+        var hdr = document.querySelector('#sw_zt_box_' + sc + ' [data-zt-hdr]');
+        if (hdr) hdr.textContent = t153('zt_hdr');
+      });
       return res;
     };
   }
