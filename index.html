@@ -639,7 +639,57 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 .pro-card-sub { font-size: 0.71rem !important; color: #64748b !important; line-height: 1.3 !important; }
 
 
-  .sw-ra-cad-host { width:100%; max-width:100%; overflow:hidden; }
+  /* v151 Exact Test Demo RA-Style 2D CAD (100% Phone-Fit) */
+  .sw-ra-cad-host { width:100%; max-width:100%; overflow:hidden; box-sizing:border-box; }
+  .ra-card { background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:10px; width:100%; max-width:100%; overflow:hidden; box-shadow:0 1px 3px rgba(15,23,42,0.06); font-family:'Inter',-apple-system,sans-serif; color:#0f172a; }
+  .ra-hdr { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:7px; }
+  .ra-title { font-size:0.78rem; font-weight:800; color:#0f172a; }
+  .ra-pill-sw { display:inline-flex; background:#1e293b; border-radius:99px; padding:2px; gap:2px; }
+  .ra-pill-sw button { border:none; background:transparent; color:#cbd5e1; font-size:0.65rem; font-weight:700; padding:3px 9px; border-radius:99px; cursor:pointer; }
+  .ra-pill-sw button.active { background:#fff; color:#0f172a; }
+  .ra-top-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px; }
+  @media (min-width:640px) { .ra-top-grid { grid-template-columns:repeat(4,1fr); } }
+  .ra-fld { min-width:0; }
+  .ra-fld label { display:block; font-size:0.62rem; font-weight:700; color:#334155; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ra-fld input, .ra-fld select { width:100%; max-width:100%; min-width:0; padding:5px 7px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.73rem; font-weight:700; color:#0f172a; background:#fff; }
+  .ra-opt-bar { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; margin-bottom:7px; }
+  .ra-tog { border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; border-radius:99px; padding:4px 8px; font-size:0.63rem; font-weight:800; cursor:pointer; }
+  .ra-tog.on { background:#0f172a; color:#fff; border-color:#0f172a; }
+  .ra-badge { font-size:0.62rem; font-weight:800; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:99px; padding:3px 8px; }
+  .ra-canvas-box { width:100%; height:315px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; position:relative; overflow:hidden; touch-action:none; }
+  .ra-canvas-box canvas { width:100%; height:100%; display:block; cursor:pointer; }
+  .ra-sel-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 8px; margin-top:7px; font-size:0.68rem; font-weight:700; }
+  .ra-btn-sm { border:1px solid #cbd5e1; background:#fff; color:#0f172a; border-radius:6px; padding:4px 8px; font-size:0.65rem; font-weight:800; cursor:pointer; }
+  .ra-btn-sm.blue { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+  .ra-btn-sm.danger { background:#fef2f2; color:#dc2626; border-color:#fecaca; }
+  .ra-bay-opt { display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:6px 8px; margin-top:6px; gap:6px; flex-wrap:wrap; align-items:center; }
+  .ra-bay-opt.show { display:flex; }
+  .ra-bay-opt label { font-size:0.62rem; font-weight:700; color:#334155; display:inline-flex; align-items:center; gap:3px; }
+  .ra-bay-opt select { padding:3px 5px; border:1px solid #93c5fd; border-radius:6px; font-size:0.66rem; font-weight:700; background:#fff; color:#0f172a; }
+  .ra-pipe-bar { background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:6px 8px; margin-top:7px; }
+  .ra-pipe-top { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; margin-bottom:5px; }
+  .ra-dir-pills { display:inline-flex; background:#e2e8f0; border-radius:7px; padding:2px; gap:2px; }
+  .ra-dir-pills button { border:none; background:transparent; color:#334155; font-size:0.64rem; font-weight:800; padding:3px 8px; border-radius:5px; cursor:pointer; }
+  .ra-dir-pills button.active { background:#0f172a; color:#fff; }
+  .ra-size-chips { display:flex; gap:5px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+  .ra-size-chips::-webkit-scrollbar { display:none; }
+  .ra-s-chip { flex:0 0 auto; background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:3px 8px; font-size:0.64rem; font-weight:700; color:#0f172a; cursor:pointer; white-space:nowrap; }
+  .ra-s-chip.active { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+  .ra-tray-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:7px; }
+  @media (min-width:680px) { .ra-tray-grid { grid-template-columns:repeat(7,1fr); } }
+  .ra-tray-item { background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:9px; padding:5px 2px; text-align:center; cursor:grab; user-select:none; touch-action:none; display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .ra-tray-item span { font-size:0.59rem; font-weight:700; color:#0f172a; line-height:1.1; }
+  .ra-kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin:8px 0 6px; }
+  .ra-kpi { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 4px; text-align:center; }
+  .ra-kpi-l { font-size:0.58rem; font-weight:700; color:#64748b; text-transform:uppercase; }
+  .ra-kpi-v { font-size:0.78rem; font-weight:800; color:#0f172a; }
+  .ra-cut-tbl { width:100%; border-collapse:collapse; font-size:0.68rem; }
+  .ra-cut-tbl th { background:#f1f5f9; color:#334155; text-align:left; padding:5px; border-bottom:1px solid #cbd5e1; font-size:0.62rem; }
+  .ra-cut-tbl td { padding:5px; border-bottom:1px solid #f1f5f9; font-weight:600; }
+  .ra-modal-bg { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.58); z-index:9999; align-items:center; justify-content:center; padding:14px; }
+  .ra-modal-bg.open { display:flex; }
+  .ra-modal-box { background:#fff; border-radius:13px; padding:14px; width:100%; max-width:300px; box-shadow:0 20px 45px rgba(15,23,42,0.3); }
+
 </style>
 
 <style id="sw-v149-executive-theme">
@@ -1981,45 +2031,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 
  <div id="cc_color_preview_box" style="margin:8px 0 10px 0;"></div>
      <!-- Interactive Partition-Style Casement CAD Builder (CC) v127 -->
-    <div id="cc_icad_wrap" style="margin-top:10px; background:#ffffff; border:2px solid #7c3aed; border-radius:14px; padding:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:0.74rem; font-weight:800; color:#6d28d9;"><i class="fa-solid fa-drafting-compass"></i> <span data-i18n="cad_ready_designs">EURO / CASEMENT INTERACTIVE CAD</span></span>
-        <button type="button" onclick="openInteractiveCasementZoom('cc')" style="background:#6d28d9; color:#fff; border:none; border-radius:6px; padding:3px 8px; font-size:0.66rem; font-weight:700; cursor:pointer;"><i class="fa-solid fa-expand"></i> <span data-i18n="btn_zoom_cad">Zoom</span></button>
-      </div>
-      <!-- Quick Ready Designs -->
-      <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
-        <button type="button" onclick="applyICadPreset('cc','single_open')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:4px 7px; font-size:0.67rem; font-weight:700; cursor:pointer;">Single Open</button>
-        <button type="button" onclick="applyICadPreset('cc','french_2')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:4px 7px; font-size:0.67rem; font-weight:700; cursor:pointer;">French 2-Sash</button>
-        <button type="button" onclick="applyICadPreset('cc','top_fix_2open')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:4px 7px; font-size:0.67rem; font-weight:700; cursor:pointer;">Top Fix + 2 Open</button>
-        <button type="button" onclick="applyICadPreset('cc','sides_fix_mid_open')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:4px 7px; font-size:0.67rem; font-weight:700; cursor:pointer;">Fix + Open + Fix</button>
-        <button type="button" onclick="applyICadPreset('cc','blank')" style="background:#7c3aed; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.67rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-wand-magic-sparkles"></i> Custom (Blank)</button>
-      </div>
-      <!-- Interactive SVG Canvas -->
-      <div id="cc_icad_svg" style="width:100%; display:flex; justify-content:center; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:6px; min-height:210px;"></div>
-      <!-- Selected Panel Live Readout -->
-      <div id="cc_icad_info" style="font-size:0.74rem; font-weight:800; color:#4c1d95; margin:7px 0; text-align:left;">Tap any panel to select &amp; split</div>
-      <!-- Merge / Undo / Reset Row -->
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-bottom:6px;">
-        <button type="button" onclick="iCadMerge('cc')" style="background:#334155; color:#fff; border:none; border-radius:7px; padding:6px 4px; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-compress"></i> <span data-i18n="cad_btn_merge">Merge</span></button>
-        <button type="button" onclick="iCadUndo('cc')" style="background:#f59e0b; color:#fff; border:none; border-radius:7px; padding:6px 4px; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="cad_btn_undo">Undo</span></button>
-        <button type="button" onclick="iCadReset('cc')" style="background:#ef4444; color:#fff; border:none; border-radius:7px; padding:6px 4px; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-trash"></i> <span data-i18n="cad_btn_reset">Reset</span></button>
-      </div>
-      <!-- Split Left/Right | Split Top/Bot | Exact Size Row -->
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-bottom:8px;">
-        <button type="button" onclick="iCadSplit('cc','V')" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-size:0.73rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-table-columns"></i> <span data-i18n="cad_btn_split_lr">Split Left/Right</span></button>
-        <button type="button" onclick="iCadSplit('cc','H')" style="background:#0f766e; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-size:0.73rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-bars"></i> <span data-i18n="cad_btn_split_tb">Split Top/Bot</span></button>
-        <button type="button" onclick="iCadExactSize('cc')" style="background:#7c3aed; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-size:0.73rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-ruler"></i> <span data-i18n="cad_btn_exact">Exact Size</span></button>
-      </div>
-      <!-- Panel Type Assignment Buttons (2x3 Grid) -->
-      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px;">
-        <button type="button" onclick="iCadSetType('cc','FIX')" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">Fixed Glass</button>
-        <button type="button" onclick="iCadSetType('cc','OPEN')" style="background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">Open Sash</button>
-        <button type="button" onclick="iCadSetType('cc','FRENCH')" style="background:#f3e8ff; color:#6b21a8; border:1px solid #d8b4fe; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">French 2-Sash</button>
-        <button type="button" onclick="iCadSetType('cc','TOP_HUNG')" style="background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">Top-Hung</button>
-        <button type="button" onclick="iCadSetType('cc','JALI')" style="background:#ccfbf1; color:#0f766e; border:1px solid #5eead4; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">Jali / Mesh</button>
-        <button type="button" onclick="iCadSetType('cc','ACP')" style="background:#ffedd5; color:#c2410c; border:1px solid #fdba74; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">ACP / Panel</button>
-      </div>
-    </div>
+    <div id="cc_icad_wrap" class="sw-ra-cad-host" style="margin-top:10px;"></div>
 <div class="btn-row">
  <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearCasement()">CLEAR</button>
  <button class="action-btn btn-calc" style="flex:0.65; background:#cc3366;" onclick="calculateCasement()">+ CALCULATE</button>
@@ -2470,45 +2482,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     </div>
 
         <!-- Interactive Partition-Style Casement CAD Builder (UC) v127 -->
-    <div id="uc_icad_wrap" style="margin-top:10px; background:#ffffff; border:2px solid #14b8a6; border-radius:14px; padding:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:0.74rem; font-weight:800; color:#0f766e;"><i class="fa-solid fa-drafting-compass"></i> <span data-i18n="cad_ready_designs">uPVC INTERACTIVE CAD DESIGNER</span></span>
-        <button type="button" onclick="openInteractiveCasementZoom('uc')" style="background:#0f766e; color:#fff; border:none; border-radius:6px; padding:3px 8px; font-size:0.66rem; font-weight:700; cursor:pointer;"><i class="fa-solid fa-expand"></i> <span data-i18n="btn_zoom_cad">Zoom</span></button>
-      </div>
-      <!-- Quick Ready Designs -->
-      <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
-        <button type="button" onclick="applyICadPreset('uc','single_open')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:4px 7px; font-size:0.67rem; font-weight:700; cursor:pointer;">Single Open</button>
-        <button type="button" onclick="applyICadPreset('uc','french_2')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:4px 7px; font-size:0.67rem; font-weight:700; cursor:pointer;">French 2-Sash</button>
-        <button type="button" onclick="applyICadPreset('uc','top_fix_2open')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:4px 7px; font-size:0.67rem; font-weight:700; cursor:pointer;">Top Fix + 2 Open</button>
-        <button type="button" onclick="applyICadPreset('uc','sides_fix_mid_open')" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:4px 7px; font-size:0.67rem; font-weight:700; cursor:pointer;">Fix + Open + Fix</button>
-        <button type="button" onclick="applyICadPreset('uc','blank')" style="background:#7c3aed; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.67rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-wand-magic-sparkles"></i> Custom (Blank)</button>
-      </div>
-      <!-- Interactive SVG Canvas -->
-      <div id="uc_icad_svg" style="width:100%; display:flex; justify-content:center; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:6px; min-height:210px;"></div>
-      <!-- Selected Panel Live Readout -->
-      <div id="uc_icad_info" style="font-size:0.74rem; font-weight:800; color:#4c1d95; margin:7px 0; text-align:left;">Tap any panel to select &amp; split</div>
-      <!-- Merge / Undo / Reset Row -->
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-bottom:6px;">
-        <button type="button" onclick="iCadMerge('uc')" style="background:#334155; color:#fff; border:none; border-radius:7px; padding:6px 4px; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-compress"></i> <span data-i18n="cad_btn_merge">Merge</span></button>
-        <button type="button" onclick="iCadUndo('uc')" style="background:#f59e0b; color:#fff; border:none; border-radius:7px; padding:6px 4px; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="cad_btn_undo">Undo</span></button>
-        <button type="button" onclick="iCadReset('uc')" style="background:#ef4444; color:#fff; border:none; border-radius:7px; padding:6px 4px; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-trash"></i> <span data-i18n="cad_btn_reset">Reset</span></button>
-      </div>
-      <!-- Split Left/Right | Split Top/Bot | Exact Size Row -->
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-bottom:8px;">
-        <button type="button" onclick="iCadSplit('uc','V')" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-size:0.73rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-table-columns"></i> <span data-i18n="cad_btn_split_lr">Split Left/Right</span></button>
-        <button type="button" onclick="iCadSplit('uc','H')" style="background:#0f766e; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-size:0.73rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-bars"></i> <span data-i18n="cad_btn_split_tb">Split Top/Bot</span></button>
-        <button type="button" onclick="iCadExactSize('uc')" style="background:#7c3aed; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-size:0.73rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-ruler"></i> <span data-i18n="cad_btn_exact">Exact Size</span></button>
-      </div>
-      <!-- Panel Type Assignment Buttons (2x3 Grid) -->
-      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px;">
-        <button type="button" onclick="iCadSetType('uc','FIX')" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">Fixed Glass</button>
-        <button type="button" onclick="iCadSetType('uc','OPEN')" style="background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">Open Sash</button>
-        <button type="button" onclick="iCadSetType('uc','FRENCH')" style="background:#f3e8ff; color:#6b21a8; border:1px solid #d8b4fe; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">French 2-Sash</button>
-        <button type="button" onclick="iCadSetType('uc','TOP_HUNG')" style="background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">Top-Hung</button>
-        <button type="button" onclick="iCadSetType('uc','JALI')" style="background:#ccfbf1; color:#0f766e; border:1px solid #5eead4; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">Jali / Mesh</button>
-        <button type="button" onclick="iCadSetType('uc','ACP')" style="background:#ffedd5; color:#c2410c; border:1px solid #fdba74; border-radius:7px; padding:6px 3px; font-size:0.7rem; font-weight:800; cursor:pointer;">ACP / Panel</button>
-      </div>
-    </div>
+    <div id="uc_icad_wrap" class="sw-ra-cad-host" style="margin-top:10px;"></div>
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearUpvcCasement()" data-i18n="btn_clear">CLEAR</button>
       <button class="action-btn btn-calc" style="flex:0.65; background:#0d9488;" onclick="calculateUpvcCasement()" data-i18n="btn_calc_upvc">+ CALCULATE uPVC</button>
@@ -2672,13 +2646,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
     </div>
 
-    <div id="us_cad_wrap" style="margin-top:10px; background:#ffffff; border:1.5px solid #38bdf8; border-radius:12px; padding:10px; text-align:center;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:0.74rem; font-weight:800; color:#0369a1;"><i class="fa-solid fa-drafting-compass"></i> <span data-i18n="lbl_live_upvc_cad">LIVE uPVC CAD PREVIEW (INSIDE VIEW)</span></span>
-        <button type="button" onclick="openUpvcCadFullscreen('us')" style="background:#0369a1; color:#fff; border:none; border-radius:6px; padding:3px 8px; font-size:0.66rem; font-weight:700; cursor:pointer;"><i class="fa-solid fa-expand"></i> <span data-i18n="btn_zoom_cad">Zoom</span></button>
-      </div>
-      <div id="us_cad_box" style="width:100%; display:flex; justify-content:center; align-items:center; min-height:200px;"></div>
-    </div>
+    <div id="us_cad_wrap" class="sw-ra-cad-host" style="margin-top:10px;"></div>
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearUpvcSliding()" data-i18n="btn_clear">CLEAR</button>
       <button class="action-btn btn-calc" style="flex:0.65; background:#0284c7;" onclick="calculateUpvcSliding()" data-i18n="btn_calc_sliding">+ CALCULATE SLIDING</button>
@@ -2831,13 +2799,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
     </div>
 
-    <div id="ud_cad_wrap" style="margin-top:10px; background:#ffffff; border:1.5px solid #fb7185; border-radius:12px; padding:10px; text-align:center;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:0.74rem; font-weight:800; color:#9f1239;"><i class="fa-solid fa-drafting-compass"></i> <span data-i18n="lbl_live_upvc_cad">LIVE uPVC CAD PREVIEW (INSIDE VIEW)</span></span>
-        <button type="button" onclick="openUpvcCadFullscreen('ud')" style="background:#9f1239; color:#fff; border:none; border-radius:6px; padding:3px 8px; font-size:0.66rem; font-weight:700; cursor:pointer;"><i class="fa-solid fa-expand"></i> <span data-i18n="btn_zoom_cad">Zoom</span></button>
-      </div>
-      <div id="ud_cad_box" style="width:100%; display:flex; justify-content:center; align-items:center; min-height:200px;"></div>
-    </div>
+    <div id="ud_cad_wrap" class="sw-ra-cad-host" style="margin-top:10px;"></div>
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearUpvcDoor()" data-i18n="btn_clear">CLEAR</button>
       <button class="action-btn btn-calc" style="flex:0.65; background:#e11d48;" onclick="calculateUpvcDoor()" data-i18n="btn_calc_door">+ CALCULATE DOOR</button>
@@ -2998,184 +2960,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
 
- <div id="pt_cad_designer_wrapper" style="margin:10px 0 12px 0; background:#f8fafc; border:2px solid #7c3aed; border-radius:12px; padding:10px;">
-   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:5px;">
-     <div>
-       <div style="font-size:0.82rem; font-weight:800; color:#5b21b6;"><i class="fa-solid fa-pen-ruler"></i> TOUCH DESIGN CANVAS (DRAG ↔ / ↕ OR TAP BOX)</div>
-       <div style="font-size:0.68rem; color:#475569;">Tap once to select • Tap again to switch Glass / ACP / Jali / Door / Window / Wall (Minus)</div>
-     </div>
-     <button type="button" onclick="openPtCadFullScreen()" style="background:#0284c7; color:#fff; border:none; padding:5px 10px; border-radius:7px; font-size:0.72rem; font-weight:800; cursor:pointer;">
-       <i class="fa-solid fa-expand"></i> Full-Screen
-     </button>
-   </div>
-
-   <!-- 4-MODE COMBINATION SWITCHER (Partition Only / + Door / + Window / All 3 Together) -->
-   <div style="background:#ffffff; border:1.5px solid #0284c7; border-radius:9px; padding:7px; margin-bottom:8px;">
-     <div style="font-size:0.69rem; font-weight:800; color:#0369a1; margin-bottom:5px;">
-       <i class="fa-solid fa-layer-group"></i> SELECT WORK MODE (SINGLE OR COMBINED):
-     </div>
-     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
-       <button type="button" id="pt_mode_btn_only" onclick="setPtComboMode('ONLY_PT')" style="background:#0284c7; color:#fff; border:none; border-radius:6px; padding:7px 4px; font-size:0.7rem; font-weight:800; cursor:pointer;">1. Only Partition</button>
-       <button type="button" id="pt_mode_btn_door" onclick="setPtComboMode('PT_DOOR')" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:7px 4px; font-size:0.7rem; font-weight:800; cursor:pointer;">2. Partition + Door</button>
-       <button type="button" id="pt_mode_btn_win" onclick="setPtComboMode('PT_WIN')" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:7px 4px; font-size:0.7rem; font-weight:800; cursor:pointer;">3. Partition + Window</button>
-       <button type="button" id="pt_mode_btn_all" onclick="setPtComboMode('ALL_3')" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; border-radius:6px; padding:7px 4px; font-size:0.7rem; font-weight:800; cursor:pointer;">4. All 3 (Pt + Door + Win)</button>
-     </div>
-
-     <!-- Integrated DOOR SETTINGS (Shown in Partition+Door & All 3 Modes) -->
-     <div id="pt_integrated_door_specs" style="display:none; margin-top:7px; padding-top:7px; border-top:1px dashed #cbd5e1;">
-       <div style="font-size:0.67rem; font-weight:800; color:#b45309; margin-bottom:4px;"><i class="fa-solid fa-door-open"></i> ATTACHED DOOR SYSTEM:</div>
-       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
-         <select id="pt_int_door_type" style="padding:5px; border:1px solid #fbbf24; border-radius:6px; font-size:0.72rem; font-weight:700; background:#fffbeb;">
-           <option value="Standard Door" selected>Standard Hinge Door</option>
-           <option value="Floor Spring Door">Floor Spring Door</option>
-           <option value="Top Hung Door">Top Hung Sliding Door</option>
-         </select>
-         <select id="pt_int_door_preset" onchange="applyPtDoorSectionPreset(this.value)" style="padding:5px; border:1px solid #fbbf24; border-radius:6px; font-size:0.72rem; font-weight:700; background:#fffbeb;">
-           <option value="commercial" selected>Commercial (4" Bot, 2.5" Top)</option>
-           <option value="jumbo">Jumbo (5" Bot, 2.5" Top)</option>
-           <option value="economy">Economy (2.5" Bot, 1.75" Top)</option>
-           <option value="slim">Slim (4" Bot, 2" Top)</option>
-         </select>
-       </div>
-     </div>
-
-     <!-- Integrated SLIDING / OPENABLE WINDOW SETTINGS (Shown in Partition+Window & All 3 Modes) -->
-     <div id="pt_integrated_win_specs" style="display:none; margin-top:7px; padding-top:7px; border-top:1px dashed #cbd5e1;">
-       <div style="font-size:0.67rem; font-weight:800; color:#6d28d9; margin-bottom:4px;"><i class="fa-solid fa-window-restore"></i> ATTACHED WINDOW SYSTEM:</div>
-       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
-         <select id="pt_int_win_sys" style="padding:5px; border:1px solid #a78bfa; border-radius:6px; font-size:0.72rem; font-weight:700; background:#f5f3ff;">
-           <option value="18x40 System" selected>18x40 Sliding Series</option>
-           <option value="18x50 System">18x50 Sliding Series</option>
-           <option value="25x50 System">25x50 Heavy Sliding</option>
-           <option value="25x65 System">25x65 Jumbo Sliding</option>
-           <option value="Domal 27x65">Domal 27x65 Sliding</option>
-           <option value="H-Section Openable">H-Section Openable</option>
-         </select>
-         <select id="pt_int_win_track" style="padding:5px; border:1px solid #a78bfa; border-radius:6px; font-size:0.72rem; font-weight:700; background:#f5f3ff;">
-           <option value="2-Track" selected>2-Track Sliding</option>
-           <option value="3-Track (2 Glass + 1 Jali)">3-Track (2G + 1 Jali)</option>
-           <option value="4-Track">4-Track Sliding</option>
-           <option value="Openable (H-Sec)">Openable (H-Section)</option>
-         </select>
-       </div>
-     </div>
-
-     <!-- PRO CAD: Per-Side Outer Frame & Window Outer Pipe Control -->
-     <div style="margin-top:7px; padding-top:7px; border-top:1px dashed #cbd5e1;">
-       <div style="font-size:0.65rem; font-weight:800; color:#0f766e; margin-bottom:4px;">
-         <i class="fa-solid fa-border-all"></i> OUTER FRAME PIPES (TAP TO ON / OFF):
-       </div>
-       <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:4px;">
-         <button type="button" id="pt_of_btn_top" onclick="togglePtOuterFrame('top')" style="background:#059669; color:#fff; border:none; border-radius:5px; padding:5px 2px; font-size:0.63rem; font-weight:800; cursor:pointer;">Top ✓</button>
-         <button type="button" id="pt_of_btn_bot" onclick="togglePtOuterFrame('bot')" style="background:#059669; color:#fff; border:none; border-radius:5px; padding:5px 2px; font-size:0.63rem; font-weight:800; cursor:pointer;">Bot ✓</button>
-         <button type="button" id="pt_of_btn_left" onclick="togglePtOuterFrame('left')" style="background:#059669; color:#fff; border:none; border-radius:5px; padding:5px 2px; font-size:0.63rem; font-weight:800; cursor:pointer;">Left ✓</button>
-         <button type="button" id="pt_of_btn_right" onclick="togglePtOuterFrame('right')" style="background:#059669; color:#fff; border:none; border-radius:5px; padding:5px 2px; font-size:0.63rem; font-weight:800; cursor:pointer;">Right ✓</button>
-         <button type="button" id="pt_of_btn_win" onclick="togglePtOuterFrame('win')" style="background:#0284c7; color:#fff; border:none; border-radius:5px; padding:5px 2px; font-size:0.63rem; font-weight:800; cursor:pointer;">Win Frame ✓</button>
-       </div>
-       <div style="font-size:0.6rem; color:#475569; margin-top:3px; line-height:1.25;">
-         <b>Auto CAD Deduction:</b> Inner Box, Door Shutter &amp; Window sizes auto-deduct real tube width. Tap <b>Win Frame</b> OFF to remove outer partition pipe around Windows!
-       </div>
-     </div>
-   </div>
-
-   <!-- 6 Ready Visual Designs + Custom Blank Option -->
-   <div style="margin-bottom:8px;">
-     <div style="font-size:0.69rem; font-weight:800; color:#0369a1; margin-bottom:4px;">QUICK READY DESIGNS (OR TAP 'CUSTOM DESIGN'):</div>
-     <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:4px;">
-       <button type="button" onclick="ptCadLoadPreset('office')" style="background:#fff; border:1.5px solid #cbd5e1; border-radius:6px; padding:5px 2px; font-size:0.64rem; font-weight:800; color:#0f172a; cursor:pointer;">Full Partition</button>
-       <button type="button" onclick="ptCadLoadPreset('mid_door')" style="background:#fff; border:1.5px solid #cbd5e1; border-radius:6px; padding:5px 2px; font-size:0.64rem; font-weight:800; color:#0f172a; cursor:pointer;">Middle Door</button>
-       <button type="button" onclick="ptCadLoadPreset('door_win')" style="background:#fff; border:1.5px solid #cbd5e1; border-radius:6px; padding:5px 2px; font-size:0.64rem; font-weight:800; color:#0f172a; cursor:pointer;">Door + Win</button>
-       <button type="button" onclick="ptCadLoadPreset('hw_win')" style="background:#fff; border:1.5px solid #cbd5e1; border-radius:6px; padding:5px 2px; font-size:0.64rem; font-weight:800; color:#0f172a; cursor:pointer;">Half Wall+Win</button>
-       <button type="button" onclick="ptCadLoadPreset('door_hw')" style="background:#fff; border:1.5px solid #cbd5e1; border-radius:6px; padding:5px 2px; font-size:0.64rem; font-weight:800; color:#0f172a; cursor:pointer;">Door+HalfWall</button>
-       <button type="button" onclick="ptCadLoadPreset('dbl_door')" style="background:#fff; border:1.5px solid #cbd5e1; border-radius:6px; padding:5px 2px; font-size:0.64rem; font-weight:800; color:#0f172a; cursor:pointer;">Double Door</button>
-       <button type="button" onclick="ptCadLoadPreset('custom')" style="grid-column: span 2; background:#7c3aed; border:1.5px solid #6d28d9; border-radius:6px; padding:5px 2px; font-size:0.67rem; font-weight:800; color:#ffffff; cursor:pointer;"><i class="fa-solid fa-pen-ruler"></i> Custom Design (Blank)</button>
-     </div>
-   </div>
-
-   <div id="pt_cad_svg_stage" style="background:linear-gradient(180deg, #ffffff, #e2e8f0); border:1.5px solid #cbd5e1; border-radius:10px; padding:6px; margin-bottom:8px; touch-action:none; user-select:none;"></div>
-
-   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; flex-wrap:wrap; gap:4px;">
-     <span id="pt_cad_sel_info" style="font-size:0.73rem; font-weight:800; color:#4c1d95;">Selected Box</span>
-     <div style="display:flex; gap:5px; flex-wrap:wrap;">
-       <button type="button" onclick="ptCadToggleGroupDoor()" style="background:#b45309; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.69rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-door-open"></i> Group = Door</button>
-       <button type="button" onclick="ptCadMergeSelected()" style="background:#475569; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.69rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-compress"></i> Merge</button>
-       <button type="button" onclick="ptCadUndo()" style="background:#f59e0b; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.69rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i> Undo</button>
-       <button type="button" onclick="ptCadReset()" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.69rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-trash"></i> Reset</button>
-     </div>
-   </div>
-
-   <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
-     <button type="button" onclick="ptCadSplit('V')" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:8px 4px; font-size:0.71rem; font-weight:800; cursor:pointer;">
-       <i class="fa-solid fa-table-columns"></i> Split Left/Right
-     </button>
-     <button type="button" onclick="ptCadSplit('H')" style="background:#0f766e; color:#fff; border:none; border-radius:7px; padding:8px 4px; font-size:0.71rem; font-weight:800; cursor:pointer;">
-       <i class="fa-solid fa-bars"></i> Split Top/Bot
-     </button>
-     <button type="button" onclick="ptCadResizePrompt()" style="background:#7c3aed; color:#fff; border:none; border-radius:7px; padding:8px 4px; font-size:0.71rem; font-weight:800; cursor:pointer;">
-       <i class="fa-solid fa-ruler"></i> Exact Size
-     </button>
-   </div>
-
-   <!-- Contextual CUSTOM DOOR DESIGNER (Auto-shows whenever a Single/Double Door box is selected!) -->
-   <div id="pt_cad_door_customizer" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; border-radius:9px; padding:8px; margin-bottom:8px;">
-     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; flex-wrap:wrap; gap:4px;">
-       <span style="font-size:0.71rem; font-weight:800; color:#92400e;"><i class="fa-solid fa-door-open"></i> CUSTOM DOOR DESIGN (1–4 PARTS):</span>
-       <div style="display:flex; gap:3px;">
-         <button type="button" onclick="ptCadSetDoorPartCount(1)" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:4px; padding:2px 7px; font-size:0.66rem; font-weight:800; cursor:pointer;">1 Part</button>
-         <button type="button" onclick="ptCadSetDoorPartCount(2)" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:4px; padding:2px 7px; font-size:0.66rem; font-weight:800; cursor:pointer;">2 Parts</button>
-         <button type="button" onclick="ptCadSetDoorPartCount(3)" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:4px; padding:2px 7px; font-size:0.66rem; font-weight:800; cursor:pointer;">3 Parts</button>
-         <button type="button" onclick="ptCadSetDoorPartCount(4)" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:4px; padding:2px 7px; font-size:0.66rem; font-weight:800; cursor:pointer;">4 Parts</button>
-       </div>
-     </div>
-     <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;">
-       <button type="button" onclick="ptCadApplyDoorPreset('full_glass')" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; border-radius:5px; padding:3px 6px; font-size:0.63rem; font-weight:800; cursor:pointer;">Full Glass</button>
-       <button type="button" onclick="ptCadApplyDoorPreset('full_jali')" style="background:#dcfce7; color:#166534; border:1px solid #86efac; border-radius:5px; padding:3px 6px; font-size:0.63rem; font-weight:800; cursor:pointer;">Full Jali</button>
-       <button type="button" onclick="ptCadApplyDoorPreset('full_acp')" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:5px; padding:3px 6px; font-size:0.63rem; font-weight:800; cursor:pointer;">Full ACP</button>
-       <button type="button" onclick="ptCadApplyDoorPreset('glass_acp')" style="background:#fff; color:#0f172a; border:1px solid #cbd5e1; border-radius:5px; padding:3px 6px; font-size:0.63rem; font-weight:800; cursor:pointer;">2P: Glass+ACP</button>
-       <button type="button" onclick="ptCadApplyDoorPreset('jali_acp')" style="background:#fff; color:#0f172a; border:1px solid #cbd5e1; border-radius:5px; padding:3px 6px; font-size:0.63rem; font-weight:800; cursor:pointer;">2P: Jali+ACP</button>
-       <button type="button" onclick="ptCadApplyDoorPreset('jali_glass_acp')" style="background:#fef9c3; color:#854d0e; border:1px solid #facc15; border-radius:5px; padding:3px 6px; font-size:0.63rem; font-weight:800; cursor:pointer;">3P: Jali+Glass+ACP</button>
-       <button type="button" onclick="ptCadApplyDoorPreset('glass_jali_acp')" style="background:#fef9c3; color:#854d0e; border:1px solid #facc15; border-radius:5px; padding:3px 6px; font-size:0.63rem; font-weight:800; cursor:pointer;">3P: Glass+Jali+ACP</button>
-     </div>
-     <div id="pt_cad_door_parts_rows" style="display:flex; flex-direction:column; gap:4px;"></div>
-   </div>
-
-   <!-- Custom Section Profile Widths (Top / Middle / Bottom / Vertical in Inches) -->
-   <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:7px 8px; margin-bottom:8px;">
-     <div style="font-size:0.68rem; font-weight:800; color:#0f766e; margin-bottom:5px;">
-       <i class="fa-solid fa-sliders"></i> SECTION SIZES (INCHES) — TOP / MIDDLE / BOTTOM / VERTICAL:
-     </div>
-     <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:5px;">
-       <div>
-         <label style="font-size:0.63rem; font-weight:700; color:#334155; display:block; text-align:center;">Top (In)</label>
-         <input type="number" id="pt_sec_top" value="2.5" step="0.125" oninput="renderPtCadDesigner()" style="width:100%; padding:4px 2px; border:1px solid #94a3b8; border-radius:5px; font-size:0.75rem; font-weight:800; text-align:center;">
-       </div>
-       <div>
-         <label style="font-size:0.63rem; font-weight:700; color:#334155; display:block; text-align:center;">Middle (In)</label>
-         <input type="number" id="pt_sec_mid" value="2.5" step="0.125" oninput="renderPtCadDesigner()" style="width:100%; padding:4px 2px; border:1px solid #94a3b8; border-radius:5px; font-size:0.75rem; font-weight:800; text-align:center;">
-       </div>
-       <div>
-         <label style="font-size:0.63rem; font-weight:700; color:#334155; display:block; text-align:center;">Bottom (In)</label>
-         <input type="number" id="pt_sec_bot" value="4.0" step="0.125" oninput="renderPtCadDesigner()" style="width:100%; padding:4px 2px; border:1px solid #94a3b8; border-radius:5px; font-size:0.75rem; font-weight:800; text-align:center;">
-       </div>
-       <div>
-         <label style="font-size:0.63rem; font-weight:700; color:#334155; display:block; text-align:center;">Vert (In)</label>
-         <input type="number" id="pt_sec_vert" value="1.75" step="0.125" oninput="renderPtCadDesigner()" style="width:100%; padding:4px 2px; border:1px solid #94a3b8; border-radius:5px; font-size:0.75rem; font-weight:800; text-align:center;">
-       </div>
-     </div>
-   </div>
-
-   <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:5px;">
-     <button type="button" onclick="ptCadSetType('GLASS')" style="background:#e0f2fe; color:#0369a1; border:1px solid #38bdf8; border-radius:6px; padding:6px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">Glass</button>
-     <button type="button" onclick="ptCadSetType('ACP')" style="background:#ffedd5; color:#9a3412; border:1px solid #fb923c; border-radius:6px; padding:6px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">ACP Board</button>
-     <button type="button" onclick="ptCadSetType('JALI')" style="background:#dcfce7; color:#166534; border:1px solid #4ade80; border-radius:6px; padding:6px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">Jali / Mesh</button>
-     <button type="button" onclick="ptCadSetType('DOOR_1')" style="background:#fef3c7; color:#92400e; border:1px solid #fbbf24; border-radius:6px; padding:6px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">Single Door</button>
-     <button type="button" onclick="ptCadSetType('DOOR_2')" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:6px; padding:6px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">Double Door</button>
-     <button type="button" onclick="ptCadSetType('WALL_MINUS')" style="background:#e7e5e4; color:#44403c; border:1.5px dashed #78716c; border-radius:6px; padding:6px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">Wall (Minus -)</button>
-     <button type="button" onclick="ptCadSetType('SLIDE_2T')" style="background:#ede9fe; color:#5b21b6; border:1px solid #a78bfa; border-radius:6px; padding:6px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">2T Sliding</button>
-     <button type="button" onclick="ptCadSetType('SLIDE_3T')" style="background:#ede9fe; color:#5b21b6; border:1px solid #8b5cf6; border-radius:6px; padding:6px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">3T Slide+Jali</button>
-     <button type="button" onclick="ptCadSetType('H_OPEN')" style="background:#dbeafe; color:#1d4ed8; border:1px solid #60a5fa; border-radius:6px; padding:6px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">Open Window</button>
-   </div>
- </div>
+ <div id="pt_cad_designer_wrapper" class="sw-ra-cad-host" style="margin:10px 0 12px 0;"></div>
  <div id="pt_color_preview_box" style="display:none;"></div>
  <div class="btn-row">
  <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearPartition()">CLEAR</button>
@@ -5990,7 +5775,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=150"></script>
+  <script src="app.js?v=151"></script>
 <!-- Instant PWA & Offline Service Worker Registration -->
 <script>
   if ('serviceWorker' in navigator) {

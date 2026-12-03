@@ -23641,7 +23641,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     btn.type = 'button';
     btn.className = 'sw-deduct-toggle';
     btn.innerHTML = '<span><i class="fa-solid fa-drafting-compass" style="color:#1d4ed8; margin-right:6px;"></i><span data-v149-i18n="icad_toggle">' + t149('icad_toggle') + '</span></span><i class="fa-solid fa-chevron-down"></i>';
-    icad.style.display = 'none';
+    icad.style.display = 'block';
     btn.onclick = function () {
       var isOpen = icad.style.display !== 'none';
       icad.style.display = isOpen ? 'none' : 'block';
@@ -23717,29 +23717,30 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
 })();
 
 
-// ==================== v150: RA-STYLE 2D CAD STUDIO (EURO, uPVC, PARTITION) + Z/T PROFILE GEOMETRY ====================
+// ==================== v151: EXACT TEST DEMO RA-STYLE 2D CAD + FULL 22 ALU / 12 uPVC COLORS & 35 GLASSES + Z/T PROFILE ====================
 (function () {
   var ZT_KEY = 'sw_zt_profile_geom_v1';
-  var V150_I18N = {
+
+  var V151_I18N = {
     en: {
-      title_45: 'RA-Style 2D CAD Studio (45° Miter Frame • 90° T-Mullion)',
-      title_90: 'RA-Style Partition 2D CAD (90° Cut • Combined Door + Sliding)',
+      title_45: 'RA-Style 2D CAD Studio (45° Miter • 90° T-Mullion)',
+      title_90: 'RA-Style Partition 2D CAD (90° Cut • Door + Sliding)',
       bot_on: 'Bottom Frame: ON', bot_off: 'Bottom Frame: OFF',
       nobar_on: 'No Bar Under Door: ON', nobar_off: 'No Bar Under Door: OFF',
       arch_on: 'Arch Top: ON', arch_off: 'Arch Top: OFF',
       align_lvl: 'Align Level', undo: 'Undo', empty: 'Empty',
-      sync_pt: 'Sync CAD to Partition Chart',
+      sync_pt: 'Sync Combined CAD to Partition Chart',
       zt_hdr: 'Profile Geometry (Z = Z-Sash, T = T-Mullion in mm)',
       pipe_lbl: 'T-MULLION / PIPE:'
     },
     bn: {
-      title_45: 'RA-স্টাইল 2D CAD স্টুডিও (45° মাইটার ফ্রেম • 90° T-মুলিয়ন)',
+      title_45: 'RA-স্টাইল 2D CAD স্টুডিও (45° মাইটার • 90° T-মুলিয়ন)',
       title_90: 'RA-স্টাইল পার্টিশান 2D CAD (90° কাটিং • ডোর + স্লাইডিং)',
       bot_on: 'বটম ফ্রেম: ON', bot_off: 'বটম ফ্রেম: OFF',
       nobar_on: 'ডোরের নিচে নো-বার: ON', nobar_off: 'ডোরের নিচে নো-বার: OFF',
       arch_on: 'আর্চ টপ: ON', arch_off: 'আর্চ টপ: OFF',
       align_lvl: 'সমান লাইন', undo: 'আনডু', empty: 'খালি',
-      sync_pt: 'পার্টিশান চার্টে যুক্ত করুন',
+      sync_pt: 'কম্বাইন্ড পার্টিশান চার্টে যুক্ত করুন',
       zt_hdr: 'প্রোফাইল মাপ (Z = Z-স্যাশ, T = T-মুলিয়ন mm)',
       pipe_lbl: 'T-মুলিয়ন / পাইপ:'
     },
@@ -23750,43 +23751,75 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       nobar_on: 'डोर के नीचे नो-बार: ON', nobar_off: 'डोर के नीचे नो-बार: OFF',
       arch_on: 'आर्च टॉप: ON', arch_off: 'आर्च टॉप: OFF',
       align_lvl: 'बराबर लाइन', undo: 'अंडू', empty: 'खाली',
-      sync_pt: 'पार्टीशन चार्ट में जोड़ें',
+      sync_pt: 'कंबाइंड पार्टीशन चार्ट में जोड़ें',
       zt_hdr: 'प्रोफाइल माप (Z = Z-सैश, T = T-मुलियन mm)',
       pipe_lbl: 'T-मुलियन / पाइप:'
     }
   };
 
-  function getLang150() {
+  function getLang151() {
     try {
       var l = localStorage.getItem('sw_lang');
       return (l === 'bn' || l === 'hi' || l === 'en') ? l : 'en';
     } catch (e) { return 'en'; }
   }
-  function t150(k) {
-    var l = getLang150();
-    return (V150_I18N[l] && V150_I18N[l][k]) || V150_I18N.en[k] || k;
+  function t151(k) {
+    var l = getLang151();
+    return (V151_I18N[l] && V151_I18N[l][k]) || V151_I18N.en[k] || k;
   }
 
+  // Exact mapper for ALL 22 Aluminium & 12 uPVC Colors in Smart Worker Pro!
+  function resolveProfileColorTheme(name) {
+    var s = String(name || '').toLowerCase();
+    if (s.indexOf('white') !== -1 && s.indexOf('dual') === -1) return { f1: '#ffffff', f2: '#e2e8f0', stroke: '#475569', inner: '#94a3b8', acp: '#f1f5f9', handle: '#cbd5e1' };
+    if (s.indexOf('ivory') !== -1 || s.indexOf('cream') !== -1) return { f1: '#fefce8', f2: '#fde68a', stroke: '#78716c', inner: '#a8a29e', acp: '#fef9c3', handle: '#78716c' };
+    if (s.indexOf('golden') !== -1 && s.indexOf('oak') === -1) return { f1: '#facc15', f2: '#b45309', stroke: '#713f12', inner: '#92400e', acp: '#d97706', handle: '#fef08a' };
+    if (s.indexOf('champagne') !== -1) return { f1: '#e7d7c1', f2: '#b69b74', stroke: '#5c4b32', inner: '#8b7355', acp: '#d4be9e', handle: '#5c4b32' };
+    if (s.indexOf('mahogany') !== -1) return { f1: '#7c2d12', f2: '#451a03', stroke: '#290d02', inner: '#5c1f0a', acp: '#6b230e', handle: '#d97706' };
+    if (s.indexOf('walnut') !== -1 || s.indexOf('dark oak') !== -1) return { f1: '#6b4423', f2: '#3e230d', stroke: '#1f1005', inner: '#4f3016', acp: '#563418', handle: '#d97706' };
+    if (s.indexOf('oak') !== -1 || s.indexOf('teak') !== -1 || s.indexOf('wood') !== -1) return { f1: '#c08245', f2: '#8a5220', stroke: '#4a2709', inner: '#6e3d14', acp: '#9e622b', handle: '#d97706' };
+    if (s.indexOf('brown') !== -1) return { f1: '#78350f', f2: '#451a03', stroke: '#270e02', inner: '#5c280b', acp: '#632b0c', handle: '#cbd5e1' };
+    if (s.indexOf('black') !== -1) return { f1: '#273142', f2: '#111827', stroke: '#020617', inner: '#0f172a', acp: '#1f2937', handle: '#e2e8f0' };
+    if (s.indexOf('anthracite') !== -1 || s.indexOf('grey') !== -1 || s.indexOf('gray') !== -1) return { f1: '#475569', f2: '#334155', stroke: '#0f172a', inner: '#1e293b', acp: '#3f4957', handle: '#cbd5e1' };
+    if (s.indexOf('red') !== -1) return { f1: '#dc2626', f2: '#991b1b', stroke: '#450a0a', inner: '#7f1d1d', acp: '#b91c1c', handle: '#f8fafc' };
+    if (s.indexOf('blue') !== -1) return { f1: '#2563eb', f2: '#1e3a8a', stroke: '#0f172a', inner: '#1d4ed8', acp: '#1e40af', handle: '#f8fafc' };
+    if (s.indexOf('green') !== -1) return { f1: '#15803d', f2: '#14532d', stroke: '#052e16', inner: '#166534', acp: '#166534', handle: '#f8fafc' };
+    return { f1: '#e2e8f0', f2: '#cbd5e1', stroke: '#64748b', inner: '#94a3b8', acp: '#cbd5e1', handle: '#475569' };
+  }
+
+  // Exact mapper for ALL 35 Glass Types & Colors in Smart Worker Pro!
+  function resolveGlassTheme(name) {
+    var s = String(name || '').toLowerCase();
+    if (s.indexOf('fluted') !== -1 || s.indexOf('reeded') !== -1) return { g1: '#e0f2fe', g2: '#bae6fd', sheen: 'rgba(255,255,255,0.55)', pattern: 'fluted' };
+    if (s.indexOf('blue box') !== -1 || s.indexOf('decorative') !== -1) return { g1: '#38bdf8', g2: '#0284c7', sheen: 'rgba(255,255,255,0.5)', pattern: 'grid' };
+    if (s.indexOf('digital') !== -1 || s.indexOf('uv') !== -1) return { g1: '#c4b5fd', g2: '#60a5fa', sheen: 'rgba(255,255,255,0.5)', pattern: 'uv' };
+    if (s.indexOf('frosted') !== -1 || s.indexOf('acid') !== -1 || s.indexOf('pinhead') !== -1) return { g1: '#f1f5f9', g2: '#cbd5e1', sheen: 'rgba(255,255,255,0.3)', pattern: 'frost' };
+    if (s.indexOf('black') !== -1) return { g1: '#334155', g2: '#0f172a', sheen: 'rgba(255,255,255,0.22)' };
+    if (s.indexOf('brown') !== -1) return { g1: '#b45309', g2: '#78350f', sheen: 'rgba(255,255,255,0.35)' };
+    if (s.indexOf('gold') !== -1) return { g1: '#fcd34d', g2: '#d97706', sheen: 'rgba(255,255,255,0.45)' };
+    if (s.indexOf('green') !== -1) return { g1: '#6ee7b7', g2: '#059669', sheen: 'rgba(255,255,255,0.4)' };
+    if (s.indexOf('blue') !== -1 || s.indexOf('solar') !== -1) return { g1: '#7dd3fc', g2: '#0284c7', sheen: 'rgba(255,255,255,0.45)' };
+    if (s.indexOf('grey') !== -1 || s.indexOf('tinted') !== -1) return { g1: '#64748b', g2: '#334155', sheen: 'rgba(255,255,255,0.28)' };
+    if (s.indexOf('silver') !== -1 || s.indexOf('one way') !== -1 || s.indexOf('one-way') !== -1) return { g1: '#cbd5e1', g2: '#64748b', sheen: 'rgba(255,255,255,0.6)' };
+    if (s.indexOf('back-painted') !== -1 || s.indexOf('lacquered') !== -1) return { g1: '#93c5fd', g2: '#3b82f6', sheen: 'rgba(255,255,255,0.55)' };
+    return { g1: '#dff2fe', g2: '#bae6fd', sheen: 'rgba(255,255,255,0.65)' };
+  }
+
+  // Z (Z1,Z2,Z3) & T (T1,T2,T3) Profile Geometry Injection
   function loadZT(scope) {
     try {
-      var raw = localStorage.getItem(ZT_KEY);
-      var all = raw ? JSON.parse(raw) : {};
+      var all = JSON.parse(localStorage.getItem(ZT_KEY) || '{}');
       var d = all[scope] || {};
-      return {
-        z1: parseFloat(d.z1) || 8, z2: parseFloat(d.z2) || 40, z3: parseFloat(d.z3) || 18,
-        t1: parseFloat(d.t1) || 20, t2: parseFloat(d.t2) || 40, t3: parseFloat(d.t3) || 20
-      };
+      return { z1: +d.z1 || 8, z2: +d.z2 || 40, z3: +d.z3 || 18, t1: +d.t1 || 20, t2: +d.t2 || 40, t3: +d.t3 || 20 };
     } catch (e) { return { z1: 8, z2: 40, z3: 18, t1: 20, t2: 40, t3: 20 }; }
   }
   function saveZT(scope, zt) {
     try {
-      var raw = localStorage.getItem(ZT_KEY);
-      var all = raw ? JSON.parse(raw) : {};
+      var all = JSON.parse(localStorage.getItem(ZT_KEY) || '{}');
       all[scope] = zt;
       localStorage.setItem(ZT_KEY, JSON.stringify(all));
     } catch (e) {}
   }
-
   function injectZTBoxes() {
     ['cc', 'uc', 'ud'].forEach(function (scope) {
       var libBar = document.getElementById('sw_lib_bar_' + scope);
@@ -23794,68 +23827,72 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var zt = loadZT(scope);
       var box = document.createElement('div');
       box.id = 'sw_zt_box_' + scope;
-      box.style.cssText = 'margin-top:6px; padding:7px; background:#fff; border:1px solid #cbd5e1; border-radius:8px;';
+      box.style.cssText = 'margin-top:6px;padding:7px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;';
       box.innerHTML =
-        '<div style="font-size:0.66rem; font-weight:800; color:#0f172a; margin-bottom:5px;">' + t150('zt_hdr') + '</div>' +
-        '<div style="display:grid; grid-template-columns:repeat(6,1fr); gap:4px;">' +
-        '<div><label style="font-size:0.58rem;font-weight:700;color:#1d4ed8;">Z1(Lip)</label><input id="sw_z1_' + scope + '" type="number" value="' + zt.z1 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.58rem;font-weight:700;color:#1d4ed8;">Z2(Body)</label><input id="sw_z2_' + scope + '" type="number" value="' + zt.z2 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.58rem;font-weight:700;color:#1d4ed8;">Z3(Glass)</label><input id="sw_z3_' + scope + '" type="number" value="' + zt.z3 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.58rem;font-weight:700;color:#0f766e;">T1(Out)</label><input id="sw_t1_' + scope + '" type="number" value="' + zt.t1 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.58rem;font-weight:700;color:#0f766e;">T2(Box)</label><input id="sw_t2_' + scope + '" type="number" value="' + zt.t2 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '<div><label style="font-size:0.58rem;font-weight:700;color:#0f766e;">T3(In)</label><input id="sw_t3_' + scope + '" type="number" value="' + zt.t3 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
-        '</div>' +
-        '<div id="sw_zt_sum_' + scope + '" style="font-size:0.61rem;font-weight:700;color:#475569;margin-top:4px;"></div>';
+        '<div style="font-size:0.65rem;font-weight:800;color:#0f172a;margin-bottom:5px;">' + t151('zt_hdr') + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;">' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z1(Lip)</label><input id="sw_z1_' + scope + '" type="number" value="' + zt.z1 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z2(Body)</label><input id="sw_z2_' + scope + '" type="number" value="' + zt.z2 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#1d4ed8;">Z3(Glass)</label><input id="sw_z3_' + scope + '" type="number" value="' + zt.z3 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#0f766e;">T1(Out)</label><input id="sw_t1_' + scope + '" type="number" value="' + zt.t1 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#0f766e;">T2(Box)</label><input id="sw_t2_' + scope + '" type="number" value="' + zt.t2 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '<div><label style="font-size:0.57rem;font-weight:700;color:#0f766e;">T3(In)</label><input id="sw_t3_' + scope + '" type="number" value="' + zt.t3 + '" style="width:100%;padding:4px;font-size:0.7rem;font-weight:700;border:1px solid #cbd5e1;border-radius:5px;"></div>' +
+        '</div><div id="sw_zt_sum_' + scope + '" style="font-size:0.61rem;font-weight:700;color:#475569;margin-top:4px;"></div>';
       libBar.appendChild(box);
-
-      function updateZTReadout() {
-        var cur = {
-          z1: parseFloat(document.getElementById('sw_z1_' + scope).value) || 0,
-          z2: parseFloat(document.getElementById('sw_z2_' + scope).value) || 0,
-          z3: parseFloat(document.getElementById('sw_z3_' + scope).value) || 0,
-          t1: parseFloat(document.getElementById('sw_t1_' + scope).value) || 0,
-          t2: parseFloat(document.getElementById('sw_t2_' + scope).value) || 0,
-          t3: parseFloat(document.getElementById('sw_t3_' + scope).value) || 0
+      function upd() {
+        var c = {
+          z1: +document.getElementById('sw_z1_' + scope).value || 0, z2: +document.getElementById('sw_z2_' + scope).value || 0, z3: +document.getElementById('sw_z3_' + scope).value || 0,
+          t1: +document.getElementById('sw_t1_' + scope).value || 0, t2: +document.getElementById('sw_t2_' + scope).value || 0, t3: +document.getElementById('sw_t3_' + scope).value || 0
         };
-        saveZT(scope, cur);
-        var zTot = cur.z1 + cur.z2 + cur.z3;
-        var tTot = cur.t1 + cur.t2 + cur.t3;
-        var sumEl = document.getElementById('sw_zt_sum_' + scope);
-        if (sumEl) {
-          sumEl.textContent = 'Z-Sash Total: ' + zTot + 'mm (Overlap +' + (cur.z1 * 2) + 'mm) | T-Mullion Total: ' + tTot + 'mm';
-        }
+        saveZT(scope, c);
+        var sEl = document.getElementById('sw_zt_sum_' + scope);
+        if (sEl) sEl.textContent = 'Z-Sash Total: ' + (c.z1 + c.z2 + c.z3) + 'mm (Overlap +' + (c.z1 * 2) + 'mm) | T-Mullion Total: ' + (c.t1 + c.t2 + c.t3) + 'mm';
       }
-      ['z1', 'z2', 'z3', 't1', 't2', 't3'].forEach(function (k) {
-        var el = document.getElementById('sw_' + k + '_' + scope);
-        if (el) el.addEventListener('input', updateZTReadout);
-      });
-      updateZTReadout();
+      ['z1', 'z2', 'z3', 't1', 't2', 't3'].forEach(function (k) { var e = document.getElementById('sw_' + k + '_' + scope); if (e) e.addEventListener('input', upd); });
+      upd();
     });
   }
 
-  // ==================== RA-STYLE 60 FPS CANVAS STUDIO ENGINE ====================
-  var RA_COLORS = {
-    white:      { f1: '#ffffff', f2: '#e2e8f0', stroke: '#475569', inner: '#94a3b8', acp: '#f1f5f9', handle: '#cbd5e1' },
-    silver:     { f1: '#e2e8f0', f2: '#cbd5e1', stroke: '#64748b', inner: '#94a3b8', acp: '#cbd5e1', handle: '#475569' },
-    black:      { f1: '#273142', f2: '#111827', stroke: '#020617', inner: '#0f172a', acp: '#1f2937', handle: '#e2e8f0' },
-    oak:        { f1: '#c08245', f2: '#8a5220', stroke: '#4a2709', inner: '#6e3d14', acp: '#9e622b', handle: '#d97706' },
-    anthracite: { f1: '#475569', f2: '#334155', stroke: '#0f172a', inner: '#1e293b', acp: '#3f4957', handle: '#94a3b8' }
-  };
-  var RA_GLASSES = {
-    clear:   { g1: '#dff2fe', g2: '#bae6fd', sheen: 'rgba(255,255,255,0.65)' },
-    blue:    { g1: '#7dd3fc', g2: '#0284c7', sheen: 'rgba(255,255,255,0.45)' },
-    frosted: { g1: '#f1f5f9', g2: '#cbd5e1', sheen: 'rgba(255,255,255,0.35)' },
-    tinted:  { g1: '#64748b', g2: '#334155', sheen: 'rgba(255,255,255,0.28)' }
-  };
+  // Shared In-Page Exact Dimension Edit Modal
+  var activeModalCb = null;
+  function ensureModal() {
+    var m = document.getElementById('swRaDimModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'swRaDimModal';
+    m.className = 'ra-modal-bg';
+    m.innerHTML =
+      '<div class="ra-modal-box">' +
+        '<div id="swRaModTitle" style="font-size:0.86rem;font-weight:800;margin-bottom:6px;color:#0f172a;">Edit Exact Size</div>' +
+        '<div class="ra-fld" style="margin-bottom:10px;"><label id="swRaModLbl">Size</label><input type="number" step="0.125" id="swRaModInp"></div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:7px;">' +
+          '<button type="button" class="ra-btn-sm" id="swRaModCancel" style="padding:7px;">Cancel</button>' +
+          '<button type="button" class="ra-btn-sm blue" id="swRaModApply" style="padding:7px;">Apply</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(m);
+    document.getElementById('swRaModCancel').onclick = function () { m.classList.remove('open'); };
+    document.getElementById('swRaModApply').onclick = function () {
+      var v = parseFloat(document.getElementById('swRaModInp').value);
+      m.classList.remove('open');
+      if (v > 0 && typeof activeModalCb === 'function') activeModalCb(v);
+    };
+    return m;
+  }
+  function openRaModal(title, lbl, val, cb) {
+    var m = ensureModal();
+    activeModalCb = cb;
+    document.getElementById('swRaModTitle').textContent = title;
+    document.getElementById('swRaModLbl').textContent = lbl;
+    document.getElementById('swRaModInp').value = val;
+    m.classList.add('open');
+  }
+
   var PIPE_SIZES = [
-    { thick: 1.5, label: '1.5" Tube' },
-    { thick: 1.75, label: '1.75" Tube' },
-    { thick: 2.0, label: '2" Rail' },
-    { thick: 2.5, label: '2.5" Mid' },
-    { thick: 3.0, label: '3" Heavy' },
-    { thick: 4.0, label: '4" Bot' },
-    { thick: 5.0, label: '5" Jumbo' },
-    { thick: 6.0, label: '6" Extra' }
+    { thick: 1.5, label: '1.5" Tube' }, { thick: 1.75, label: '1.75" Tube' },
+    { thick: 2.0, label: '2" Rail' }, { thick: 2.5, label: '2.5" Mid' },
+    { thick: 3.0, label: '3" Heavy' }, { thick: 4.0, label: '4" Bot' },
+    { thick: 5.0, label: '5" Jumbo' }, { thick: 6.0, label: '6" Extra' }
   ];
   var TRAY_ITEMS = [
     { kind: 'PIPE',       label: 'Pipe / T-Bar', svg: '<rect x="4" y="4" width="16" height="16" fill="none" stroke="#0f172a" stroke-width="1.6"/><line x1="12" y1="4" x2="12" y2="20" stroke="#1d4ed8" stroke-width="2.4"/>' },
@@ -23877,7 +23914,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     { kind: 'WALL_MINUS', label: 'Wall Minus',   svg: '<rect x="4" y="4" width="16" height="16" fill="#e7e5e4" stroke="#78716c" stroke-width="1.6" stroke-dasharray="2,1.5"/><line x1="6" y1="18" x2="18" y2="6" stroke="#78716c" stroke-width="1.2"/>' }
   ];
 
-  function createRaInstance(hostEl, scope, isMiter45Default) {
+  function createExactRaStudio(hostEl, scope, isMiter45Default) {
     if (!hostEl || hostEl.dataset.raMounted === '1') return;
     hostEl.dataset.raMounted = '1';
 
@@ -23887,7 +23924,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       unit: scope === 'pt' ? 'in' : 'mm',
       frameW: scope === 'pt' ? 72 : (1500 / 25.4),
       frameH: scope === 'pt' ? 84 : (1500 / 25.4),
-      outerFace: scope === 'pt' ? 1.75 : (scope === 'uc' ? 2.36 : 1.85),
+      outerFace: scope === 'pt' ? 1.75 : (scope === 'cc' ? 1.85 : 2.36),
       hasBottomFrame: true,
       noBarUnderDoor: true,
       isArchTop: false,
@@ -23904,80 +23941,111 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       hitRegions: { leaves: [], splits: [], dims: [] }
     };
 
-    var wrap = document.createElement('div');
-    wrap.className = 'sw-ra-cad-host';
-    wrap.style.cssText = 'margin-top:8px; background:#fff; border:1.5px solid #cbd5e1; border-radius:11px; padding:8px; width:100%; max-width:100%; overflow:hidden;';
-    wrap.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
-        '<span style="font-size:0.7rem;font-weight:800;color:#0f172a;">' + t150(st.miter45 ? 'title_45' : 'title_90') + '</span>' +
-        '<div style="display:flex;gap:4px;">' +
-          '<button type="button" data-ra-act="undo" style="border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:6px;padding:3px 7px;font-size:0.65rem;font-weight:800;cursor:pointer;">' + t150('undo') + '</button>' +
-          '<button type="button" data-ra-act="empty" style="border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:6px;padding:3px 7px;font-size:0.65rem;font-weight:800;cursor:pointer;">' + t150('empty') + '</button>' +
-        '</div>' +
-      '</div>' +
-      '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">' +
-        '<button type="button" data-ra-tog="bot" style="border:1px solid #0f172a;background:#0f172a;color:#fff;border-radius:99px;padding:3px 8px;font-size:0.63rem;font-weight:800;cursor:pointer;">' + t150('bot_on') + '</button>' +
-        '<button type="button" data-ra-tog="nobar" style="border:1px solid #0f172a;background:#0f172a;color:#fff;border-radius:99px;padding:3px 8px;font-size:0.63rem;font-weight:800;cursor:pointer;">' + t150('nobar_on') + '</button>' +
-        '<button type="button" data-ra-tog="arch" style="border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:99px;padding:3px 8px;font-size:0.63rem;font-weight:800;cursor:pointer;">' + t150('arch_off') + '</button>' +
-        '<button type="button" data-ra-preset="LL" style="border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:99px;padding:3px 8px;font-size:0.63rem;font-weight:800;cursor:pointer;">L-Left</button>' +
-        '<button type="button" data-ra-preset="LR" style="border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:99px;padding:3px 8px;font-size:0.63rem;font-weight:800;cursor:pointer;">L-Right</button>' +
-        '<button type="button" data-ra-preset="T" style="border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:99px;padding:3px 8px;font-size:0.63rem;font-weight:800;cursor:pointer;">T-Shape</button>' +
-      '</div>' +
-      '<div data-ra="box" style="width:100%;height:295px;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;position:relative;overflow:hidden;touch-action:none;">' +
-        '<canvas style="width:100%;height:100%;display:block;"></canvas>' +
-      '</div>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:5px 7px;margin-top:6px;font-size:0.68rem;font-weight:700;">' +
-        '<span data-ra="status">Empty Frame</span>' +
-        '<div data-ra="actions" style="display:flex;gap:4px;flex-wrap:wrap;"></div>' +
-      '</div>' +
-      '<div data-ra="bayopts" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:6px;margin-top:6px;gap:5px;flex-wrap:wrap;align-items:center;"></div>' +
-      '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px;margin-top:6px;">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-bottom:5px;">' +
-          '<span style="font-size:0.64rem;font-weight:800;color:#334155;">' + t150('pipe_lbl') + '</span>' +
-          '<div style="display:flex;gap:4px;align-items:center;">' +
-            '<button type="button" data-ra-dir="V" style="border:none;background:#0f172a;color:#fff;font-size:0.64rem;font-weight:800;padding:3px 8px;border-radius:6px;cursor:pointer;">| Vertical</button>' +
-            '<button type="button" data-ra-dir="H" style="border:none;background:#e2e8f0;color:#334155;font-size:0.64rem;font-weight:800;padding:3px 8px;border-radius:6px;cursor:pointer;">— Horizontal</button>' +
-            '<button type="button" data-ra-act="custompipe" style="border:1px solid #1d4ed8;background:#fff;color:#1d4ed8;font-size:0.64rem;font-weight:800;padding:3px 7px;border-radius:6px;cursor:pointer;">+ Custom</button>' +
+    hostEl.innerHTML =
+      '<div class="ra-card">' +
+        '<div class="ra-hdr">' +
+          '<span class="ra-title">' + t151(st.miter45 ? 'title_45' : 'title_90') + '</span>' +
+          '<div class="ra-pill-sw" data-ra="unitsw">' +
+            '<button type="button" data-u="in"' + (st.unit === 'in' ? ' class="active"' : '') + '>Inch</button>' +
+            '<button type="button" data-u="mm"' + (st.unit === 'mm' ? ' class="active"' : '') + '>mm</button>' +
           '</div>' +
         '</div>' +
-        '<div data-ra="sizes" style="display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;"></div>' +
-      '</div>' +
-      '<div data-ra="tray" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;"></div>' +
-      '<div style="margin-top:7px;max-height:190px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">' +
-        '<table style="width:100%;border-collapse:collapse;font-size:0.67rem;"><thead><tr style="background:#f1f5f9;color:#334155;"><th style="padding:4px;text-align:left;">Profile / Bay</th><th style="padding:4px;text-align:left;">Cut Size</th><th style="padding:4px;text-align:left;">Joint</th><th style="padding:4px;text-align:left;">Qty</th></tr></thead><tbody data-ra="cutbody"></tbody></table>' +
-      '</div>' +
-      (scope === 'pt' ? '<button type="button" data-ra-act="syncpt" style="width:100%;margin-top:7px;background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px;font-size:0.74rem;font-weight:800;cursor:pointer;">' + t150('sync_pt') + '</button>' : '');
+        '<div class="ra-top-grid">' +
+          '<div class="ra-fld"><label data-ra="lblW">Frame Width</label><input type="number" data-ra="inpW" value="' + (st.unit === 'mm' ? Math.round(st.frameW * 25.4) : Math.round(st.frameW)) + '"></div>' +
+          '<div class="ra-fld"><label data-ra="lblH">Frame Height</label><input type="number" data-ra="inpH" value="' + (st.unit === 'mm' ? Math.round(st.frameH * 25.4) : Math.round(st.frameH)) + '"></div>' +
+        '</div>' +
+        '<div class="ra-opt-bar">' +
+          '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' +
+            '<button type="button" class="ra-tog on" data-ra-tog="bot">' + t151('bot_on') + '</button>' +
+            '<button type="button" class="ra-tog on" data-ra-tog="nobar">' + t151('nobar_on') + '</button>' +
+            '<button type="button" class="ra-tog" data-ra-tog="arch">' + t151('arch_off') + '</button>' +
+            '<button type="button" class="ra-tog" data-ra-pre="LL">L-Left</button>' +
+            '<button type="button" class="ra-tog" data-ra-pre="LR">L-Right</button>' +
+            '<button type="button" class="ra-tog" data-ra-pre="T">T-Shape</button>' +
+            '<span class="ra-badge" data-ra="badge">Outer: ' + (st.miter45 ? '45° Miter' : '90° Cut') + ' | T-Mullion: 90°</span>' +
+          '</div>' +
+          '<div style="display:flex;gap:4px;">' +
+            '<button type="button" class="ra-btn-sm" data-ra-act="undo">' + t151('undo') + '</button>' +
+            '<button type="button" class="ra-btn-sm danger" data-ra-act="empty">' + t151('empty') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ra-canvas-box" data-ra="box"><canvas></canvas></div>' +
+        '<div class="ra-sel-bar"><span data-ra="status">Empty Frame — Drag a Pipe, Door, or Sliding below!</span><div data-ra="actions" style="display:flex;gap:4px;flex-wrap:wrap;"></div></div>' +
+        '<div class="ra-bay-opt" data-ra="bayopts"></div>' +
+        '<div class="ra-pipe-bar">' +
+          '<div class="ra-pipe-top">' +
+            '<span style="font-size:0.65rem;font-weight:800;color:#334155;">' + t151('pipe_lbl') + '</span>' +
+            '<div style="display:flex;gap:4px;align-items:center;">' +
+              '<div class="ra-dir-pills" data-ra="dirsw"><button type="button" data-d="V" class="active">| Vertical</button><button type="button" data-d="H">— Horizontal</button></div>' +
+              '<button type="button" class="ra-btn-sm" data-ra-act="custompipe" style="border-color:#1d4ed8;color:#1d4ed8;">+ Custom</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ra-size-chips" data-ra="sizes"></div>' +
+        '</div>' +
+        '<div class="ra-tray-grid" data-ra="tray"></div>' +
+        '<div class="ra-kpi-row">' +
+          '<div class="ra-kpi"><div class="ra-kpi-l">Frame + Pipes</div><div class="ra-kpi-v" data-ra="kpiBars">4 Pcs</div></div>' +
+          '<div class="ra-kpi"><div class="ra-kpi-l">Net Area</div><div class="ra-kpi-v" data-ra="kpiArea">0.0 Sq.Ft</div></div>' +
+          '<div class="ra-kpi"><div class="ra-kpi-l">Glass Spec</div><div class="ra-kpi-v" data-ra="kpiGlass" style="font-size:0.66rem;">5mm Clear</div></div>' +
+        '</div>' +
+        '<div style="max-height:210px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px;">' +
+          '<table class="ra-cut-tbl"><thead><tr><th>Profile / Bay</th><th>Cut Size</th><th>Joint</th><th>Qty</th></tr></thead><tbody data-ra="cutbody"></tbody></table>' +
+        '</div>' +
+        (scope === 'pt' ? '<button type="button" data-ra-act="syncpt" style="width:100%;margin-top:8px;background:#0f766e;color:#fff;border:none;border-radius:8px;padding:9px;font-size:0.75rem;font-weight:800;cursor:pointer;">' + t151('sync_pt') + '</button>' : '') +
+      '</div>';
 
-    hostEl.insertBefore(wrap, hostEl.firstChild);
-
-    var canvas = wrap.querySelector('canvas');
+    var boxEl = hostEl.querySelector('[data-ra="box"]');
+    var canvas = boxEl.querySelector('canvas');
     var ctx = canvas.getContext('2d');
-    var boxEl = wrap.querySelector('[data-ra="box"]');
+
+    function getLiveSpecs() {
+      var colorName = 'Silver', glassName = 'Clear', glassThick = '5 mm', glassGrade = '';
+      if (scope === 'cc') {
+        colorName = document.getElementById('cc_alu_color')?.value || 'Powder Coated Black';
+        glassName = document.getElementById('cc_g_type')?.value || 'Clear';
+        glassThick = document.getElementById('cc_g_thick')?.value || '5 mm';
+        glassGrade = document.getElementById('cc_g_grade')?.value || '';
+      } else if (scope === 'uc' || scope === 'us' || scope === 'ud') {
+        colorName = document.getElementById(scope + '_color')?.value || 'uPVC Classic White';
+        glassName = document.getElementById(scope + '_g_type')?.value || 'Clear';
+        glassThick = document.getElementById(scope + '_g_thick')?.value || '5 mm';
+        glassGrade = document.getElementById(scope + '_g_grade')?.value || '';
+      } else if (scope === 'pt') {
+        colorName = document.getElementById('pt_alu_color')?.value || 'Anodized Silver Glossy';
+        glassName = document.getElementById('pt_g_type')?.value || 'Clear';
+        glassThick = document.getElementById('pt_g_thick')?.value || '5 mm';
+      }
+      return { colorName: colorName, glassName: glassName, glassThick: glassThick, glassGrade: glassGrade };
+    }
 
     function fmt(inches) {
       if (st.unit === 'mm') return Math.round(inches * 25.4) + 'mm';
-      var e = Math.round(inches * 8);
-      var w = Math.floor(e / 8), r = e % 8;
+      var e = Math.round(inches * 8), w = Math.floor(e / 8), r = e % 8;
       if (r === 0) return w + '"';
       var gcd = function (a, b) { return b ? gcd(b, a % b) : a; };
       var g = gcd(r, 8);
       return w + ' ' + (r / g) + '/' + (8 / g) + '"';
     }
-    function syncFromCalculatorInputs() {
-      if (scope === 'cc' || scope === 'uc') {
+    function syncDimInputsUI() {
+      hostEl.querySelector('[data-ra="lblW"]').textContent = st.unit === 'mm' ? 'Frame Width (mm)' : 'Frame Width (In)';
+      hostEl.querySelector('[data-ra="lblH"]').textContent = st.unit === 'mm' ? 'Frame Height (mm)' : 'Frame Height (In)';
+      hostEl.querySelector('[data-ra="inpW"]').value = st.unit === 'mm' ? Math.round(st.frameW * 25.4) : Math.round(st.frameW * 10) / 10;
+      hostEl.querySelector('[data-ra="inpH"]').value = st.unit === 'mm' ? Math.round(st.frameH * 25.4) : Math.round(st.frameH * 10) / 10;
+    }
+    function syncFromForm() {
+      if (scope === 'cc' || scope === 'uc' || scope === 'us' || scope === 'ud') {
         var uEl = document.getElementById(scope + '_unit');
         var isMm = uEl && uEl.value.indexOf('Millimeter') !== -1;
         st.unit = isMm ? 'mm' : 'in';
+        hostEl.querySelectorAll('[data-ra="unitsw"] button').forEach(function (b) { b.classList.toggle('active', b.dataset.u === st.unit); });
         var wRaw = parseFloat(document.getElementById(scope + '_w')?.value) || 0;
         var hRaw = parseFloat(document.getElementById(scope + '_h')?.value) || 0;
         if (wRaw > 0) st.frameW = Math.max(18, isMm ? wRaw / 25.4 : wRaw);
         if (hRaw > 0) st.frameH = Math.max(18, isMm ? hRaw / 25.4 : hRaw);
+        syncDimInputsUI();
       }
     }
-    function pushUndo() {
-      st.history.push(JSON.stringify(st.tree));
-      if (st.history.length > 20) st.history.shift();
-    }
+    function pushUndo() { st.history.push(JSON.stringify(st.tree)); if (st.history.length > 20) st.history.shift(); }
     function findNode(node, id, parent, branch) {
       if (!node) return null;
       if (node.id === id) return { node: node, parent: parent, branch: branch };
@@ -23986,16 +24054,14 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     }
     function firstLeaf(node) { return node.kind === 'LEAF' ? node : firstLeaf(node.a); }
     function isDoorNoBarBay(lf, innerBottomY) {
-      var atBottom = (lf.y + lf.h >= innerBottomY - 0.5);
-      if (!atBottom) return false;
+      if (lf.y + lf.h < innerBottomY - 0.5) return false;
       if (lf.mat === 'WALL_MINUS') return true;
       return st.noBarUnderDoor && (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2');
     }
     function computeLayout(node, x, y, w, h, leaves, splits) {
       if (node.kind === 'LEAF') {
         leaves.push({
-          id: node.id, mat: node.mat || 'EMPTY',
-          midRail: node.midRail || 2.5, botRail: node.botRail || 4.0,
+          id: node.id, mat: node.mat || 'EMPTY', midRail: node.midRail || 2.5, botRail: node.botRail || 4.0,
           hingeSide: node.hingeSide || 'L', doorStyle: node.doorStyle || 'GLASS_ACP',
           tracks: node.tracks || (node.mat === 'SLIDE_4T' || node.mat === 'SLIDE_2T4' ? 4 : (node.mat === 'SLIDE_3T' || node.mat === 'SLIDE_3J' ? 3 : 2)),
           hasJali: node.hasJali !== undefined ? node.hasJali : (node.mat === 'SLIDE_3J'),
@@ -24003,31 +24069,28 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         });
         return;
       }
-      var r = Math.min(0.86, Math.max(0.14, Number(node.ratio) || 0.5));
-      var pThick = node.pipeThick || 1.75;
+      var r = Math.min(0.86, Math.max(0.14, Number(node.ratio) || 0.5)), pThick = node.pipeThick || 1.75;
       if (node.dir === 'V') {
-        var avail = Math.max(4, w - pThick), wA = avail * r;
-        splits.push({ nodeId: node.id, dir: 'V', x: x + wA, y: y, w: pThick, h: h, label: node.pipeLabel || 'T-Bar', pStart: x, pAvail: avail });
+        var av = Math.max(4, w - pThick), wA = av * r;
+        splits.push({ nodeId: node.id, dir: 'V', x: x + wA, y: y, w: pThick, h: h, label: node.pipeLabel || 'T-Bar', pStart: x, pAvail: av });
         computeLayout(node.a, x, y, wA, h, leaves, splits);
-        computeLayout(node.b, x + wA + pThick, y, avail - wA, h, leaves, splits);
+        computeLayout(node.b, x + wA + pThick, y, av - wA, h, leaves, splits);
       } else {
-        var availH = Math.max(4, h - pThick), hA = availH * r;
-        splits.push({ nodeId: node.id, dir: 'H', x: x, y: y + hA, w: w, h: pThick, label: node.pipeLabel || 'T-Bar', pStart: y, pAvail: availH });
+        var avH = Math.max(4, h - pThick), hA = avH * r;
+        splits.push({ nodeId: node.id, dir: 'H', x: x, y: y + hA, w: w, h: pThick, label: node.pipeLabel || 'T-Bar', pStart: y, pAvail: avH });
         computeLayout(node.a, x, y, w, hA, leaves, splits);
-        computeLayout(node.b, x, y + hA + pThick, w, availH - hA, leaves, splits);
+        computeLayout(node.b, x, y + hA + pThick, w, avH - hA, leaves, splits);
       }
     }
     function computeResolved() {
-      var botDed = st.hasBottomFrame ? st.outerFace : 0;
-      var innerBottomY = st.frameH - botDed;
+      var botDed = st.hasBottomFrame ? st.outerFace : 0, innerBottomY = st.frameH - botDed;
       var leaves = [], splits = [];
       computeLayout(st.tree, st.outerFace, st.outerFace, st.frameW - st.outerFace * 2, st.frameH - st.outerFace - botDed, leaves, splits);
       if (st.hasBottomFrame) {
         leaves.forEach(function (lf) { if (isDoorNoBarBay(lf, innerBottomY)) { lf.noBottomBar = true; lf.h += st.outerFace; } });
         splits.forEach(function (sp) {
           if (sp.dir === 'V' && (sp.y + sp.h >= innerBottomY - 0.5)) {
-            var touch = leaves.some(function (lf) { return lf.noBottomBar && (Math.abs((lf.x + lf.w) - sp.x) < 0.6 || Math.abs(lf.x - (sp.x + sp.w)) < 0.6); });
-            if (touch) sp.h += st.outerFace;
+            if (leaves.some(function (lf) { return lf.noBottomBar && (Math.abs((lf.x + lf.w) - sp.x) < 0.6 || Math.abs(lf.x - (sp.x + sp.w)) < 0.6); })) sp.h += st.outerFace;
           }
         });
       }
@@ -24055,6 +24118,14 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       if (w < 4 || h < 4) return;
       var g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, gls.g1); g.addColorStop(1, gls.g2);
       ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+      if (gls.pattern === 'fluted') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1;
+        for (var fx = x + 4; fx < x + w; fx += 5) { ctx.beginPath(); ctx.moveTo(fx, y); ctx.lineTo(fx, y + h); ctx.stroke(); }
+      } else if (gls.pattern === 'grid') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 0.8;
+        for (var bx = x + 10; bx < x + w; bx += 12) { ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(bx, y + h); ctx.stroke(); }
+        for (var by = y + 10; by < y + h; by += 12) { ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(x + w, by); ctx.stroke(); }
+      }
       ctx.fillStyle = gls.sheen; ctx.beginPath(); ctx.moveTo(x + w * 0.12, y); ctx.lineTo(x + w * 0.42, y); ctx.lineTo(x, y + h * 0.42); ctx.lineTo(x, y + h * 0.12); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h);
     }
@@ -24069,7 +24140,7 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       ctx.strokeStyle = '#475569'; ctx.lineWidth = 0.85; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       var tk = 3; ctx.beginPath(); ctx.moveTo(x1 - tk, y1 + tk); ctx.lineTo(x1 + tk, y1 - tk); ctx.moveTo(x2 - tk, y2 + tk); ctx.lineTo(x2 + tk, y2 - tk); ctx.stroke();
       var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      ctx.font = '700 9px Inter, sans-serif';
+      ctx.font = '700 9px Inter,sans-serif';
       var tw = ctx.measureText(text).width + 8, th = 14;
       ctx.save(); ctx.translate(mx, my); if (isVert) ctx.rotate(-Math.PI / 2);
       ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.8;
@@ -24106,14 +24177,13 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var hx = leftHinge ? (px + pw - sPx * 0.55) : (px + sPx * 0.55), hy = py + ph * 0.5;
       ctx.fillStyle = col.handle; ctx.strokeStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(hx - 2, hy - 6, 4, 12, 1.5); ctx.fill(); ctx.stroke();
       if (inW > 24 && inH > 26) {
-        ctx.fillStyle = 'rgba(220,38,38,0.88)'; ctx.font = '800 8px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(220,38,38,0.88)'; ctx.font = '800 8px Inter,sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(leftHinge ? '◀ L-OPEN' : 'R-OPEN ▶', px + pw / 2, py + sPx + 10);
       }
     }
 
     function drawScene() {
-      var rect = boxEl.getBoundingClientRect();
-      var cw = rect.width, ch = rect.height;
+      var rect = boxEl.getBoundingClientRect(), cw = rect.width, ch = rect.height;
       if (cw < 40 || ch < 40) return;
       ctx.clearRect(0, 0, cw, ch); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
       st.hitRegions = { leaves: [], splits: [], dims: [] };
@@ -24123,31 +24193,24 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var dw = st.frameW * scale, dh = st.frameH * scale;
       var ox = padL + ((cw - padL - padR) - dw) / 2, oy = padT + ((ch - padT - padB) - dh) / 2;
       var oPx = Math.max(5, st.outerFace * scale);
-      var col = RA_COLORS.white, gls = RA_GLASSES.clear;
-      if (scope === 'uc') {
-        var ucC = (document.getElementById('uc_color')?.value || '').toLowerCase();
-        if (ucC.indexOf('oak') !== -1 || ucC.indexOf('walnut') !== -1) col = RA_COLORS.oak;
-        else if (ucC.indexOf('grey') !== -1 || ucC.indexOf('anth') !== -1) col = RA_COLORS.anthracite;
-        else if (ucC.indexOf('black') !== -1) col = RA_COLORS.black;
-      } else if (scope === 'cc') {
-        var ccC = (document.getElementById('cc_alu_color')?.value || '').toLowerCase();
-        if (ccC.indexOf('black') !== -1) col = RA_COLORS.black;
-        else if (ccC.indexOf('silver') !== -1) col = RA_COLORS.silver;
-        else if (ccC.indexOf('wood') !== -1 || ccC.indexOf('oak') !== -1) col = RA_COLORS.oak;
-        else if (ccC.indexOf('white') !== -1) col = RA_COLORS.white;
-        else col = RA_COLORS.anthracite;
-      } else { col = RA_COLORS.silver; }
-
+      var specs = getLiveSpecs();
+      var col = resolveProfileColorTheme(specs.colorName);
+      var defGls = resolveGlassTheme(specs.glassName);
       var archR = st.isArchTop ? Math.min(dw / 2, dh * 0.42) : 0;
+
       ctx.save();
       if (st.isArchTop) {
         ctx.beginPath(); ctx.moveTo(ox, oy + dh); ctx.lineTo(ox, oy + archR);
         ctx.ellipse(ox + dw / 2, oy + archR, dw / 2, archR, 0, Math.PI, 0, false); ctx.lineTo(ox + dw, oy + dh); ctx.closePath(); ctx.clip();
+      } else {
+        ctx.save(); ctx.shadowColor = 'rgba(15,23,42,0.14)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(ox, oy, dw, dh); ctx.restore();
       }
 
       leaves.forEach(function (lf) {
         var px = ox + lf.x * scale, py = oy + lf.y * scale, pw = Math.max(12, lf.w * scale), ph = Math.max(12, lf.h * scale);
         var sPx = Math.max(4.5, 1.8 * scale), m = lf.mat;
+        var gls = lf.glass ? resolveGlassTheme(lf.glass) : defGls;
         st.hitRegions.leaves.push({ id: lf.id, x: px, y: py, w: pw, h: ph, leaf: lf, ox: ox, oy: oy, scale: scale });
         if (m === 'EMPTY') {
           ctx.fillStyle = '#f8fafc'; ctx.fillRect(px, py, pw, ph);
@@ -24247,56 +24310,59 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
 
     function updateTable() {
       var lay = computeResolved(), leaves = lay.leaves, splits = lay.splits;
+      var specs = getLiveSpecs();
       var selF = findNode(st.tree, st.selectedId, null, null);
-      var statusEl = wrap.querySelector('[data-ra="status"]'), actEl = wrap.querySelector('[data-ra="actions"]'), bayOptEl = wrap.querySelector('[data-ra="bayopts"]');
-      actEl.innerHTML = ''; bayOptEl.innerHTML = ''; bayOptEl.style.display = 'none';
+      var statusEl = hostEl.querySelector('[data-ra="status"]'), actEl = hostEl.querySelector('[data-ra="actions"]'), bayOptEl = hostEl.querySelector('[data-ra="bayopts"]');
+      actEl.innerHTML = ''; bayOptEl.innerHTML = ''; bayOptEl.classList.remove('show');
 
       if (selF && selF.node.kind === 'SPLIT') {
         var curSp = splits.find(function (s) { return s.nodeId === selF.node.id; });
-        statusEl.textContent = 'T-Mullion: ' + (selF.node.pipeLabel || 'T-Bar') + ' (90° Cut)';
+        statusEl.textContent = 'T-Mullion: ' + (selF.node.pipeLabel || 'T-Bar') + ' (90° Cut — Drag to move)';
         var same = splits.filter(function (s) { return s.dir === selF.node.dir && s.nodeId !== selF.node.id; });
         if (same.length > 0 && curSp) {
-          var bA = document.createElement('button'); bA.type = 'button'; bA.textContent = t150('align_lvl');
-          bA.style.cssText = 'border:none;background:#1d4ed8;color:#fff;border-radius:6px;padding:3px 8px;font-size:0.64rem;font-weight:800;cursor:pointer;';
+          var bA = document.createElement('button'); bA.type = 'button'; bA.className = 'ra-btn-sm blue'; bA.textContent = t151('align_lvl');
           bA.onclick = function () {
             var tgt = same[0], pos = tgt.dir === 'V' ? tgt.x : tgt.y, nr = (pos - curSp.pStart) / curSp.pAvail;
             if (nr >= 0.14 && nr <= 0.86) { pushUndo(); selF.node.ratio = nr; updateTable(); st.needsDraw = true; }
           };
           actEl.appendChild(bA);
         }
-        var bDel = document.createElement('button'); bDel.type = 'button'; bDel.textContent = 'Remove';
-        bDel.style.cssText = 'border:1px solid #fecaca;background:#fef2f2;color:#dc2626;border-radius:6px;padding:3px 8px;font-size:0.64rem;font-weight:800;cursor:pointer;';
+        var bDel = document.createElement('button'); bDel.type = 'button'; bDel.className = 'ra-btn-sm danger'; bDel.textContent = 'Remove';
         bDel.onclick = function () { pushUndo(); selF.node.kind = 'LEAF'; selF.node.mat = 'EMPTY'; delete selF.node.dir; delete selF.node.ratio; delete selF.node.a; delete selF.node.b; st.selectedId = selF.node.id; updateTable(); st.needsDraw = true; };
         actEl.appendChild(bDel);
       } else if (selF) {
         var lf = leaves.find(function (l) { return l.id === selF.node.id; });
         statusEl.textContent = 'Bay: ' + (lf ? lf.mat.replace('_', ' ') : 'EMPTY') + (lf ? (' (' + fmt(lf.w) + ' × ' + fmt(lf.h) + ')') : '');
         if (lf && lf.mat !== 'EMPTY' && lf.mat !== 'WALL_MINUS') {
-          var bClr = document.createElement('button'); bClr.type = 'button'; bClr.textContent = 'Clear';
-          bClr.style.cssText = 'border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:6px;padding:3px 7px;font-size:0.64rem;font-weight:800;cursor:pointer;';
+          var bClr = document.createElement('button'); bClr.type = 'button'; bClr.className = 'ra-btn-sm'; bClr.textContent = 'Clear';
           bClr.onclick = function () { pushUndo(); selF.node.mat = 'EMPTY'; updateTable(); st.needsDraw = true; };
           actEl.appendChild(bClr);
+          var bh = '';
           if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') {
-            bayOptEl.style.display = 'flex';
-            bayOptEl.innerHTML =
-              (lf.mat === 'DOOR_1' ? '<label style="font-size:0.62rem;font-weight:700;">Open: <select data-bo="hinge"><option value="L"' + ((selF.node.hingeSide || 'L') === 'L' ? ' selected' : '') + '>◀ Left</option><option value="R"' + (selF.node.hingeSide === 'R' ? ' selected' : '') + '>Right ▶</option></select></label>' : '') +
-              '<label style="font-size:0.62rem;font-weight:700;">Style: <select data-bo="dstyle">' +
-              ['GLASS_ACP', 'JALI_ACP', 'JALI_GLASS', 'FULL_GLASS', 'FULL_ACP', 'FULL_JALI'].map(function (v) { return '<option value="' + v + '"' + ((selF.node.doorStyle || 'GLASS_ACP') === v ? ' selected' : '') + '>' + v.replace('_', '+') + '</option>'; }).join('') +
-              '</select></label>' +
-              '<label style="font-size:0.62rem;font-weight:700;">Mid: <select data-bo="mid">' + ['1.75', '2', '2.5', '3', '4'].map(function (v) { return '<option value="' + v + '"' + (String(selF.node.midRail || 2.5) === v ? ' selected' : '') + '>' + v + '"</option>'; }).join('') + '</select></label>' +
-              '<label style="font-size:0.62rem;font-weight:700;">Bot: <select data-bo="bot">' + ['3', '4', '5', '6'].map(function (v) { return '<option value="' + v + '"' + (String(selF.node.botRail || 4) === v ? ' selected' : '') + '>' + v + '"</option>'; }).join('') + '</select></label>';
-            var bindBo = function (attr, fn) { var e = bayOptEl.querySelector('[data-bo="' + attr + '"]'); if (e) e.onchange = fn; };
-            bindBo('hinge', function (e) { selF.node.hingeSide = e.target.value; updateTable(); st.needsDraw = true; });
-            bindBo('dstyle', function (e) { selF.node.doorStyle = e.target.value; updateTable(); st.needsDraw = true; });
-            bindBo('mid', function (e) { selF.node.midRail = parseFloat(e.target.value); updateTable(); st.needsDraw = true; });
-            bindBo('bot', function (e) { selF.node.botRail = parseFloat(e.target.value); updateTable(); st.needsDraw = true; });
+            if (lf.mat === 'DOOR_1') bh += '<label>Open: <select data-bo="hinge"><option value="L"' + ((selF.node.hingeSide || 'L') === 'L' ? ' selected' : '') + '>◀ Left</option><option value="R"' + (selF.node.hingeSide === 'R' ? ' selected' : '') + '>Right ▶</option></select></label>';
+            bh += '<label>Style: <select data-bo="dstyle">' + ['GLASS_ACP', 'JALI_ACP', 'JALI_GLASS', 'FULL_GLASS', 'FULL_ACP', 'FULL_JALI'].map(function (v) { return '<option value="' + v + '"' + ((selF.node.doorStyle || 'GLASS_ACP') === v ? ' selected' : '') + '>' + v.replace('_', '+') + '</option>'; }).join('') + '</select></label>';
+            bh += '<label>Mid: <select data-bo="mid">' + ['1.75', '2', '2.5', '3', '4'].map(function (v) { return '<option value="' + v + '"' + (String(selF.node.midRail || 2.5) === v ? ' selected' : '') + '>' + v + '"</option>'; }).join('') + '</select></label>';
+            bh += '<label>Bot: <select data-bo="bot">' + ['3', '4', '5', '6'].map(function (v) { return '<option value="' + v + '"' + (String(selF.node.botRail || 4) === v ? ' selected' : '') + '>' + v + '"</option>'; }).join('') + '</select></label>';
+          } else if (lf.mat.indexOf('SLIDE') === 0) {
+            bh += '<label>Tracks: <select data-bo="tracks">' + ['2', '3', '4'].map(function (v) { return '<option value="' + v + '"' + (String(lf.tracks) === v ? ' selected' : '') + '>' + v + '-Track</option>'; }).join('') + '</select></label>';
+            bh += '<label>Jali: <select data-bo="jali"><option value="0"' + (!lf.hasJali ? ' selected' : '') + '>No</option><option value="1"' + (lf.hasJali ? ' selected' : '') + '>+ SS Jali</option></select></label>';
+          }
+          if (bh) {
+            bayOptEl.innerHTML = bh; bayOptEl.classList.add('show');
+            var bBo = function (a, fn) { var e = bayOptEl.querySelector('[data-bo="' + a + '"]'); if (e) e.onchange = fn; };
+            bBo('hinge', function (e) { selF.node.hingeSide = e.target.value; updateTable(); st.needsDraw = true; });
+            bBo('dstyle', function (e) { selF.node.doorStyle = e.target.value; updateTable(); st.needsDraw = true; });
+            bBo('mid', function (e) { selF.node.midRail = parseFloat(e.target.value); updateTable(); st.needsDraw = true; });
+            bBo('bot', function (e) { selF.node.botRail = parseFloat(e.target.value); updateTable(); st.needsDraw = true; });
+            bBo('tracks', function (e) { selF.node.tracks = parseInt(e.target.value, 10); updateTable(); st.needsDraw = true; });
+            bBo('jali', function (e) { selF.node.hasJali = e.target.value === '1'; updateTable(); st.needsDraw = true; });
           }
         }
       }
 
       var outerCut = st.miter45 ? '45° Miter' : '90° Cut';
       var rows = [];
-      rows.push(['Outer Vert Frame', fmt(st.frameH), outerCut, '2 pc']);
+      rows.push(['Outer Vert (' + specs.colorName.split(' ')[0] + ')', fmt(st.frameH), outerCut, '2 pc']);
       rows.push(['Outer Top Frame', fmt(st.miter45 ? st.frameW : (st.frameW - st.outerFace * 2)), outerCut, '1 pc']);
       if (st.hasBottomFrame) {
         var allBot = leaves.filter(function (lf) { return lf.y + lf.h >= st.frameH - st.outerFace - 0.5; });
@@ -24306,8 +24372,10 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         else rows.push(['Outer Bottom Frame', '0 (No Bar Under Door)', '—', '0 pc']);
       }
       splits.forEach(function (sp, i) { rows.push([(sp.dir === 'V' ? 'V-T-Mullion #' : 'H-T-Mullion #') + (i + 1) + ' (' + sp.label + ')', fmt(sp.dir === 'V' ? sp.h : sp.w), '90° Cut', '1 pc']); });
+      var netSqFt = 0;
       leaves.forEach(function (lf, i) {
         if (lf.mat === 'EMPTY') return;
+        if (lf.mat !== 'WALL_MINUS') netSqFt += (lf.w * lf.h) / 144;
         if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') {
           var nL = lf.mat === 'DOOR_2' ? 2 : 1, lw = lf.w / nL;
           rows.push(['Door #' + (i + 1) + ' Stile', fmt(lf.h), outerCut, (2 * nL) + ' pc']);
@@ -24318,11 +24386,14 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
           rows.push(['Bay #' + (i + 1) + ' ' + lf.tracks + 'T Slide Sash', fmt(lf.h - 1.5) + ' × ' + fmt(sw), '90° Cut', (lf.hasJali ? lf.tracks - 1 : lf.tracks) + ' Sash']);
           if (lf.hasJali) rows.push(['Bay #' + (i + 1) + ' SS Jali Sash', fmt(lf.h - 1.5) + ' × ' + fmt(sw), '90° Cut', '1 Sash']);
         } else {
-          rows.push(['Bay #' + (i + 1) + ' ' + lf.mat.replace('_', ' '), fmt(lf.h) + ' × ' + fmt(lf.w), (lf.mat === 'FIX' || lf.mat === 'ACP' || lf.mat === 'WALL_MINUS') ? '—' : outerCut, lf.mat === 'WALL_MINUS' ? 'Minus' : '1 pc']);
+          rows.push(['Bay #' + (i + 1) + ' ' + lf.mat.replace('_', ' ') + (lf.mat === 'FIX' ? ' (' + specs.glassThick + ' ' + specs.glassName + ')' : ''), fmt(lf.h) + ' × ' + fmt(lf.w), (lf.mat === 'FIX' || lf.mat === 'ACP' || lf.mat === 'WALL_MINUS') ? '—' : outerCut, lf.mat === 'WALL_MINUS' ? 'Minus' : '1 pc']);
         }
       });
-      wrap.querySelector('[data-ra="cutbody"]').innerHTML = rows.map(function (r) {
-        return '<tr><td style="padding:4px;border-bottom:1px solid #f1f5f9;">' + r[0] + '</td><td style="padding:4px;border-bottom:1px solid #f1f5f9;color:#1d4ed8;font-weight:700;">' + r[1] + '</td><td style="padding:4px;border-bottom:1px solid #f1f5f9;">' + r[2] + '</td><td style="padding:4px;border-bottom:1px solid #f1f5f9;">' + r[3] + '</td></tr>';
+      hostEl.querySelector('[data-ra="kpiBars"]').textContent = (st.hasBottomFrame ? 4 : 3) + splits.length + ' Pcs';
+      hostEl.querySelector('[data-ra="kpiArea"]').textContent = netSqFt.toFixed(1) + ' Sq.Ft';
+      hostEl.querySelector('[data-ra="kpiGlass"]').textContent = specs.glassThick + ' ' + specs.glassName;
+      hostEl.querySelector('[data-ra="cutbody"]').innerHTML = rows.map(function (r) {
+        return '<tr><td>' + r[0] + '</td><td style="color:#1d4ed8;">' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td></tr>';
       }).join('');
       st.lastRows = rows;
     }
@@ -24355,12 +24426,11 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       updateTable(); st.needsDraw = true;
     }
 
-    // Render Pipe Size Chips & Tray
     function renderSizes() {
-      var box = wrap.querySelector('[data-ra="sizes"]');
+      var box = hostEl.querySelector('[data-ra="sizes"]');
       box.innerHTML = PIPE_SIZES.map(function (s, idx) {
         var act = (s.thick === st.activePipeSize.thick && s.label === st.activePipeSize.label);
-        return '<button type="button" data-idx="' + idx + '" style="flex:0 0 auto;border:1px solid ' + (act ? '#1d4ed8' : '#cbd5e1') + ';background:' + (act ? '#1d4ed8' : '#fff') + ';color:' + (act ? '#fff' : '#0f172a') + ';border-radius:6px;padding:3px 7px;font-size:0.63rem;font-weight:700;cursor:pointer;white-space:nowrap;">' + s.label + '</button>';
+        return '<button type="button" class="ra-s-chip' + (act ? ' active' : '') + '" data-idx="' + idx + '">' + s.label + '</button>';
       }).join('');
       box.querySelectorAll('button').forEach(function (b) {
         b.onclick = function () {
@@ -24373,12 +24443,11 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       });
     }
 
-    var trayEl = wrap.querySelector('[data-ra="tray"]');
+    var trayEl = hostEl.querySelector('[data-ra="tray"]');
     trayEl.innerHTML = TRAY_ITEMS.map(function (it) {
-      return '<div data-kind="' + it.kind + '" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;padding:4px 2px;text-align:center;cursor:grab;user-select:none;touch-action:none;display:flex;flex-direction:column;align-items:center;gap:2px;">' +
-        '<svg viewBox="0 0 24 24" width="20" height="20">' + it.svg + '</svg><span style="font-size:0.57rem;font-weight:700;color:#0f172a;line-height:1.1;">' + it.label + '</span></div>';
+      return '<div class="ra-tray-item" data-kind="' + it.kind + '"><svg viewBox="0 0 24 24" width="21" height="21">' + it.svg + '</svg><span>' + it.label + '</span></div>';
     }).join('');
-    trayEl.querySelectorAll('[data-kind]').forEach(function (el) {
+    trayEl.querySelectorAll('.ra-tray-item').forEach(function (el) {
       var kind = el.dataset.kind, sx = 0, sy = 0, dragging = false;
       el.addEventListener('pointerdown', function (ev) { sx = ev.clientX; sy = ev.clientY; dragging = false; st.dragTrayItem = kind; });
       el.addEventListener('pointermove', function (ev) {
@@ -24414,18 +24483,16 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
         var dm = st.hitRegions.dims[d];
         if (pt.x >= dm.x - 4 && pt.x <= dm.x + dm.w + 4 && pt.y >= dm.y - 4 && pt.y <= dm.y + dm.h + 4) {
           var m = dm.meta, curIn = m.kind === 'W' ? st.frameW : (m.kind === 'H' ? st.frameH : m.curIn);
-          var ans = prompt('Exact Size (' + (st.unit === 'mm' ? 'mm' : 'Inch') + '):', String(st.unit === 'mm' ? Math.round(curIn * 25.4) : Math.round(curIn * 10) / 10));
-          var nv = parseFloat(ans);
-          if (nv > 0) {
+          openRaModal(m.kind === 'W' ? 'Frame Width' : (m.kind === 'H' ? 'Frame Height' : 'Bay Size'), 'Exact Size (' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? Math.round(curIn * 25.4) : Math.round(curIn * 10) / 10, function (nv) {
             var ni = st.unit === 'mm' ? nv / 25.4 : nv;
-            if (m.kind === 'W') st.frameW = Math.max(18, ni);
-            else if (m.kind === 'H') st.frameH = Math.max(18, ni);
+            if (m.kind === 'W') { st.frameW = Math.max(18, ni); syncDimInputsUI(); }
+            else if (m.kind === 'H') { st.frameH = Math.max(18, ni); syncDimInputsUI(); }
             else {
               var fb = findNode(st.tree, m.leafId, null, null);
               if (fb && fb.parent) { var spn = m.curIn / (fb.branch === 'a' ? fb.parent.ratio : (1 - fb.parent.ratio)); var nr = ni / spn; if (nr >= 0.14 && nr <= 0.86) { pushUndo(); fb.parent.ratio = fb.branch === 'a' ? nr : (1 - nr); } }
             }
             updateTable(); st.needsDraw = true;
-          }
+          });
           return;
         }
       }
@@ -24440,60 +24507,73 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
       var r = canvas.getBoundingClientRect(), pt = { x: ev.clientX - r.left, y: ev.clientY - r.top }, m = st.dragSplit.meta;
       var wPos = m.dir === 'V' ? ((pt.x - m.ox) / m.scale) : ((pt.y - m.oy) / m.scale);
       var snap = st.unit === 'mm' ? (10 / 25.4) : 0.5;
-      var rel = Math.round((wPos - m.pStart) / snap) * snap;
-      st.dragSplit.node.ratio = Math.min(0.86, Math.max(0.14, rel / m.pAvail));
+      st.dragSplit.node.ratio = Math.min(0.86, Math.max(0.14, (Math.round((wPos - m.pStart) / snap) * snap) / m.pAvail));
       st.needsDraw = true;
     });
     window.addEventListener('pointerup', function () { if (st.dragSplit) { st.dragSplit = null; updateTable(); st.needsDraw = true; } });
 
-    wrap.querySelectorAll('[data-ra-tog]').forEach(function (b) {
+    hostEl.querySelectorAll('[data-ra="unitsw"] button').forEach(function (b) {
+      b.onclick = function () {
+        st.unit = b.dataset.u;
+        hostEl.querySelectorAll('[data-ra="unitsw"] button').forEach(function (x) { x.classList.toggle('active', x.dataset.u === st.unit); });
+        syncDimInputsUI(); updateTable(); st.needsDraw = true;
+      };
+    });
+    hostEl.querySelector('[data-ra="inpW"]').addEventListener('input', function (e) { var v = parseFloat(e.target.value); if (v > 0) { st.frameW = Math.max(18, st.unit === 'mm' ? v / 25.4 : v); updateTable(); st.needsDraw = true; } });
+    hostEl.querySelector('[data-ra="inpH"]').addEventListener('input', function (e) { var v = parseFloat(e.target.value); if (v > 0) { st.frameH = Math.max(18, st.unit === 'mm' ? v / 25.4 : v); updateTable(); st.needsDraw = true; } });
+    hostEl.querySelectorAll('[data-ra="dirsw"] button').forEach(function (b) {
+      b.onclick = function () { st.pipeDir = b.dataset.d; hostEl.querySelectorAll('[data-ra="dirsw"] button').forEach(function (x) { x.classList.toggle('active', x.dataset.d === st.pipeDir); }); };
+    });
+    hostEl.querySelectorAll('[data-ra-tog]').forEach(function (b) {
       b.onclick = function () {
         var k = b.dataset.raTog;
-        if (k === 'bot') { st.hasBottomFrame = !st.hasBottomFrame; b.textContent = t150(st.hasBottomFrame ? 'bot_on' : 'bot_off'); b.style.background = st.hasBottomFrame ? '#0f172a' : '#f8fafc'; b.style.color = st.hasBottomFrame ? '#fff' : '#0f172a'; }
-        if (k === 'nobar') { st.noBarUnderDoor = !st.noBarUnderDoor; b.textContent = t150(st.noBarUnderDoor ? 'nobar_on' : 'nobar_off'); b.style.background = st.noBarUnderDoor ? '#0f172a' : '#f8fafc'; b.style.color = st.noBarUnderDoor ? '#fff' : '#0f172a'; }
-        if (k === 'arch') { st.isArchTop = !st.isArchTop; b.textContent = t150(st.isArchTop ? 'arch_on' : 'arch_off'); b.style.background = st.isArchTop ? '#0f172a' : '#f8fafc'; b.style.color = st.isArchTop ? '#fff' : '#0f172a'; }
+        if (k === 'bot') { st.hasBottomFrame = !st.hasBottomFrame; b.textContent = t151(st.hasBottomFrame ? 'bot_on' : 'bot_off'); b.classList.toggle('on', st.hasBottomFrame); }
+        if (k === 'nobar') { st.noBarUnderDoor = !st.noBarUnderDoor; b.textContent = t151(st.noBarUnderDoor ? 'nobar_on' : 'nobar_off'); b.classList.toggle('on', st.noBarUnderDoor); }
+        if (k === 'arch') { st.isArchTop = !st.isArchTop; b.textContent = t151(st.isArchTop ? 'arch_on' : 'arch_off'); b.classList.toggle('on', st.isArchTop); }
         updateTable(); st.needsDraw = true;
       };
     });
-    wrap.querySelectorAll('[data-ra-preset]').forEach(function (b) {
+    hostEl.querySelectorAll('[data-ra-pre]').forEach(function (b) {
       b.onclick = function () {
-        pushUndo();
-        var m = b.dataset.raPreset;
-        st.frameW = m === 'T' ? 108 : 78; st.frameH = 84;
+        pushUndo(); var m = b.dataset.raPre;
+        st.frameW = m === 'T' ? 108 : 78; st.frameH = 84; syncDimInputsUI();
         if (m === 'LL') st.tree = { id: ++st.nextId, kind: 'SPLIT', dir: 'V', ratio: 0.45, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'DOOR_1', hingeSide: 'L' }, b: { id: ++st.nextId, kind: 'SPLIT', dir: 'H', ratio: 0.56, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'TURN_R' }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'WALL_MINUS' } } };
         else if (m === 'LR') st.tree = { id: ++st.nextId, kind: 'SPLIT', dir: 'V', ratio: 0.55, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'SPLIT', dir: 'H', ratio: 0.56, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'TURN_L' }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'WALL_MINUS' } }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'DOOR_1', hingeSide: 'R' } };
         else st.tree = { id: ++st.nextId, kind: 'SPLIT', dir: 'V', ratio: 0.33, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'SPLIT', dir: 'H', ratio: 0.56, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'TURN_L' }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'WALL_MINUS' } }, b: { id: ++st.nextId, kind: 'SPLIT', dir: 'V', ratio: 0.5, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'DOOR_1', hingeSide: 'L' }, b: { id: ++st.nextId, kind: 'SPLIT', dir: 'H', ratio: 0.56, pipeThick: 1.75, pipeLabel: '1.75" Tube', a: { id: ++st.nextId, kind: 'LEAF', mat: 'TURN_R' }, b: { id: ++st.nextId, kind: 'LEAF', mat: 'WALL_MINUS' } } } };
         st.selectedId = firstLeaf(st.tree).id; updateTable(); st.needsDraw = true;
       };
     });
-    wrap.querySelectorAll('[data-ra-dir]').forEach(function (b) {
-      b.onclick = function () {
-        st.pipeDir = b.dataset.raDir;
-        wrap.querySelectorAll('[data-ra-dir]').forEach(function (x) {
-          var act = x.dataset.raDir === st.pipeDir;
-          x.style.background = act ? '#0f172a' : '#e2e8f0'; x.style.color = act ? '#fff' : '#334155';
-        });
-      };
-    });
-    wrap.querySelectorAll('[data-ra-act]').forEach(function (b) {
+    hostEl.querySelectorAll('[data-ra-act]').forEach(function (b) {
       b.onclick = function () {
         var a = b.dataset.raAct;
         if (a === 'undo' && st.history.length) { st.tree = JSON.parse(st.history.pop()); st.selectedId = firstLeaf(st.tree).id; updateTable(); st.needsDraw = true; }
         else if (a === 'empty') { pushUndo(); st.tree = { id: ++st.nextId, kind: 'LEAF', mat: 'EMPTY' }; st.selectedId = st.tree.id; updateTable(); st.needsDraw = true; }
         else if (a === 'custompipe') {
-          var v = parseFloat(prompt('Custom Pipe Width (' + (st.unit === 'mm' ? 'mm' : 'Inch') + '):', st.unit === 'mm' ? '50' : '2'));
-          if (v > 0) { var inc = st.unit === 'mm' ? v / 25.4 : v; st.activePipeSize = { thick: Math.max(0.5, Math.min(8, inc)), label: fmt(inc) + ' Pipe' }; renderSizes(); }
+          openRaModal('Custom Pipe Width', 'Size (' + (st.unit === 'mm' ? 'mm' : 'Inch') + ')', st.unit === 'mm' ? 50 : 2, function (v) {
+            var inc = st.unit === 'mm' ? v / 25.4 : v;
+            st.activePipeSize = { thick: Math.max(0.5, Math.min(8, inc)), label: fmt(inc) + ' Pipe' };
+            renderSizes();
+          });
         } else if (a === 'syncpt') {
           var ptOut = document.getElementById('pt_out');
           if (ptOut) {
+            var specs = getLiveSpecs();
             var txt = '=== COMBINED PARTITION + SLIDING + DOOR CAD CUTTING CHART ===\n' +
-              'Frame: ' + fmt(st.frameW) + ' W x ' + fmt(st.frameH) + ' H | Bottom Frame: ' + (st.hasBottomFrame ? 'ON' : 'OFF') + ' | No Bar Under Door: ' + (st.noBarUnderDoor ? 'ON' : 'OFF') + '\n' +
+              'Frame: ' + fmt(st.frameW) + ' W x ' + fmt(st.frameH) + ' H | Color: ' + specs.colorName + ' | Glass: ' + specs.glassThick + ' ' + specs.glassName + '\n' +
               (st.lastRows || []).map(function (r) { return '- ' + r[0] + ': ' + r[1] + ' [' + r[2] + '] x ' + r[3]; }).join('\n') +
               '\n============================================================\n\n';
             ptOut.textContent = txt + ptOut.textContent;
           }
         }
       };
+    });
+
+    // Live-listen to parent calculator Color / Glass / Thickness selects!
+    var watchIds = scope === 'cc' ? ['cc_alu_color', 'cc_g_type', 'cc_g_thick', 'cc_g_grade', 'cc_w', 'cc_h', 'cc_unit'] :
+                   (scope === 'pt' ? ['pt_alu_color', 'pt_g_type', 'pt_g_thick'] : [scope + '_color', scope + '_g_type', scope + '_g_thick', scope + '_g_grade', scope + '_w', scope + '_h', scope + '_unit']);
+    watchIds.forEach(function (wid) {
+      var el = document.getElementById(wid);
+      if (el) el.addEventListener('change', function () { syncFromForm(); updateTable(); st.needsDraw = true; });
     });
 
     function resize() {
@@ -24506,36 +24586,38 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
     }
     function tick() { if (st.needsDraw) { st.needsDraw = false; drawScene(); } requestAnimationFrame(tick); }
     window.addEventListener('resize', resize);
-    syncFromCalculatorInputs();
-    renderSizes();
-    resize();
-    updateTable();
+    syncFromForm(); renderSizes(); resize(); updateTable();
     requestAnimationFrame(tick);
 
-    return { sync: function () { syncFromCalculatorInputs(); updateTable(); st.needsDraw = true; }, resize: resize };
+    return { sync: function () { syncFromForm(); updateTable(); st.needsDraw = true; }, resize: resize };
   }
 
-  var raInstances = {};
-  function initV150() {
+  var raMap = {};
+  function initV151() {
     injectZTBoxes();
-    var ccWrap = document.getElementById('cc_icad_wrap');
-    var ucWrap = document.getElementById('uc_icad_wrap');
-    var ptWrap = document.getElementById('pt_cad_designer_wrapper');
-    if (ccWrap && !raInstances.cc) raInstances.cc = createRaInstance(ccWrap, 'cc', true);
-    if (ucWrap && !raInstances.uc) raInstances.uc = createRaInstance(ucWrap, 'uc', true);
-    if (ptWrap && !raInstances.pt) raInstances.pt = createRaInstance(ptWrap, 'pt', false);
+    var targets = [
+      ['cc_icad_wrap', 'cc', true],
+      ['uc_icad_wrap', 'uc', true],
+      ['us_cad_wrap', 'us', true],
+      ['ud_cad_wrap', 'ud', true],
+      ['pt_cad_designer_wrapper', 'pt', false]
+    ];
+    targets.forEach(function (t) {
+      var el = document.getElementById(t[0]);
+      if (el && !raMap[t[1]]) raMap[t[1]] = createExactRaStudio(el, t[1], t[2]);
+    });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(initV150, 350); });
-  else setTimeout(initV150, 350);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(initV151, 300); });
+  else setTimeout(initV151, 300);
 
   if (typeof window.openScreen === 'function') {
-    var origOpenScreen = window.openScreen;
+    var origOpen = window.openScreen;
     window.openScreen = function () {
-      var res = origOpenScreen.apply(this, arguments);
+      var res = origOpen.apply(this, arguments);
       setTimeout(function () {
-        initV150();
-        Object.keys(raInstances).forEach(function (k) { if (raInstances[k]) { raInstances[k].resize(); raInstances[k].sync(); } });
+        initV151();
+        Object.keys(raMap).forEach(function (k) { if (raMap[k]) { raMap[k].resize(); raMap[k].sync(); } });
       }, 120);
       return res;
     };
