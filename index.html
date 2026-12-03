@@ -52,7 +52,7 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v148') caches.delete(k);
+            if (k !== 'smart-worker-pro-v149') caches.delete(k);
           });
         });
       }
@@ -638,10 +638,12 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 .pro-card-title { font-size: 0.9rem !important; font-weight: 800 !important; color: #0f172a !important; line-height: 1.25 !important; margin-bottom: 3px !important; }
 .pro-card-sub { font-size: 0.71rem !important; color: #64748b !important; line-height: 1.3 !important; }
 
+
+  .sw-ra-cad-host { width:100%; max-width:100%; overflow:hidden; }
 </style>
 
-<style id="sw-v148-executive-theme">
-  /* ==================== v148: EXECUTIVE SLATE & NAVY CALM THEME + MOBILE FIT ==================== */
+<style id="sw-v149-executive-theme">
+  /* ==================== v149: EXECUTIVE SLATE & NAVY CALM THEME + MOBILE FIT ==================== */
   body {
     background: #f1f5f9 !important;
     color: #0f172a;
@@ -706,12 +708,19 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     border-radius: 10px !important;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16) !important;
   }
-  .screen .btn-clear {
+  .screen .btn-clear:not([onclick*="exportBillPdf"]) {
     background: #f8fafc !important;
     color: #334155 !important;
     border: 1px solid #cbd5e1 !important;
     border-radius: 10px !important;
     box-shadow: none !important;
+  }
+  .screen button[onclick*="exportBillPdf"] {
+    background: #0f172a !important;
+    color: #fbbf24 !important;
+    border: none !important;
+    border-radius: 10px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2) !important;
   }
   .sw-qroom-bar {
     flex-wrap: nowrap !important;
@@ -743,7 +752,6 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     display: block !important;
     margin: 0 auto !important;
   }
-  #cc_color_preview_box { display: none !important; }
   .sw-deduct-toggle {
     width: 100%;
     display: flex;
@@ -760,7 +768,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     margin: 6px 0;
     box-sizing: border-box;
   }
-  #sw_v148_toast {
+  #sw_v149_toast {
     position: fixed;
     left: 50%;
     bottom: 76px;
@@ -781,7 +789,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     transition: opacity 0.2s ease, transform 0.2s ease;
     white-space: pre-line;
   }
-  #sw_v148_toast.show {
+  #sw_v149_toast.show {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
     pointer-events: auto;
@@ -1000,7 +1008,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
    </div>
  </div>
 
- <!-- Active Project & New Project Bar (v148) -->
+ <!-- Active Project & New Project Bar (v149) -->
  <div style="padding: 10px 16px 0 16px;">
    <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:13px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 2px 6px rgba(15,23,42,0.05);">
      <div style="min-width:0; flex:1;">
@@ -3250,7 +3258,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <!-- ================= 8. PRO QUOTATION SCREEN ================= -->
  <div id="screen-quotation" class="screen">
  <div class="form-box">
- <!-- v148: Separate QUOTATION vs BILL / INVOICE Mode Switcher -->
+ <!-- v149: Separate QUOTATION vs BILL / INVOICE Mode Switcher -->
  <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#e2e8f0; padding:4px; border-radius:12px; margin-bottom:10px;">
    <button type="button" id="btnDocModeQuotation" onclick="setBillingDocMode('quotation')" style="border:none; border-radius:9px; padding:10px 6px; font-size:0.78rem; font-weight:800; cursor:pointer; background:#0284c7; color:#fff; display:flex; align-items:center; justify-content:center; gap:5px;">
      <i class="fa-solid fa-file-lines"></i> <span data-qb-i18n="tab_quote">QUOTATION</span>
@@ -3282,7 +3290,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
      <i class="fa-solid fa-file-pdf"></i> <span id="sw_top_export_pdf_lbl" data-qb-i18n="btn_quote_pdf">QUOTATION PDF</span>
    </button>
  </div>
- <!-- v148: Active Project Auto-Bill Sync Bar -->
+ <!-- v149: Active Project Auto-Bill Sync Bar -->
  <div style="background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:11px; padding:9px 10px; margin-bottom:10px;">
    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
      <div style="min-width:0; flex:1;">
@@ -3296,7 +3304,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
    </div>
    <div id="sw_q_sync_status" style="font-size:0.68rem; font-weight:700; color:#0f766e; margin-top:4px; display:none;"></div>
  </div>
- <!-- v148: Live Editable Bill Items List (Rate / Qty / Remove) -->
+ <!-- v149: Live Editable Bill Items List (Rate / Qty / Remove) -->
  <div id="sw_editable_bill_box" style="display:none; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:11px; padding:9px; margin-bottom:10px;">
    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
      <span style="font-size:0.73rem; font-weight:800; color:#0f172a;"><i class="fa-solid fa-pen-to-square" style="color:#7c3aed;"></i> <span data-np-i18n="edit_bill_title">EDIT BILL RATES &amp; QTY</span></span>
@@ -5982,7 +5990,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=148"></script>
+  <script src="app.js?v=150"></script>
 <!-- Instant PWA & Offline Service Worker Registration -->
 <script>
   if ('serviceWorker' in navigator) {
@@ -6084,7 +6092,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
   </div>
 
 
-<!-- v148: NEW PROJECT MODAL -->
+<!-- v149: NEW PROJECT MODAL -->
 <div id="swNewProjectModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99998; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#ffffff; border-radius:16px; width:100%; max-width:400px; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.35);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -6116,7 +6124,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
   </div>
 </div>
 
-<!-- v148: SAVED PROJECTS SWITCHER MODAL -->
+<!-- v149: SAVED PROJECTS SWITCHER MODAL -->
 <div id="swSavedProjectsModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:99998; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#ffffff; border-radius:16px; width:100%; max-width:420px; max-height:82vh; display:flex; flex-direction:column; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.35);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -6134,7 +6142,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 </div>
 
 
-<!-- v148: FULL BILL / QUOTATION ITEM EDIT MODAL -->
+<!-- v149: FULL BILL / QUOTATION ITEM EDIT MODAL -->
 <div id="swEditBillItemModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); z-index:99999; align-items:center; justify-content:center; padding:14px;">
   <div style="background:#ffffff; border-radius:16px; width:100%; max-width:420px; max-height:88vh; overflow-y:auto; padding:16px; box-shadow:0 16px 40px rgba(0,0,0,0.4);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
