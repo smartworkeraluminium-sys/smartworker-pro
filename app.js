@@ -808,12 +808,12 @@ function renderOrderTrackerList() {
 
     html += '<div style="background:#ffffff; border:1.5px solid #cbd5e1; border-left:5px solid ' + badgeCol + '; border-radius:10px; padding:10px;">';
     html += '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px;">';
-    html += '<div><div style="font-size:0.9rem; font-weight:800; color:#0f172a;">' + o.client + ' <span style="font-size:0.75rem; color:#64748b;">(' + o.phone + ')</span></div>';
-    html += '<div style="font-size:0.74rem; font-weight:700; color:#0369a1;">📍 Site: ' + o.site + '  |  🚚 Delivery: <b style="color:#be123c;">' + (o.deliveryDate || 'Not Set') + '</b></div></div>';
+    html += '<div><div style="font-size:0.9rem; font-weight:800; color:#0f172a;">' + escapeHtml(o.client) + ' <span style="font-size:0.75rem; color:#64748b;">(' + escapeHtml(o.phone) + ')</span></div>';
+    html += '<div style="font-size:0.74rem; font-weight:700; color:#0369a1;">📍 Site: ' + escapeHtml(o.site) + '  |  🚚 Delivery: <b style="color:#be123c;">' + escapeHtml(o.deliveryDate || 'Not Set') + '</b></div></div>';
     html += '<span style="font-size:0.7rem; font-weight:800; background:' + badgeCol + '; color:#fff; padding:2px 8px; border-radius:12px;">' + pct + '%</span>';
     html += '</div>';
 
-    html += '<div style="font-size:0.78rem; color:#334155; font-weight:700; background:#f8fafc; padding:5px 8px; border-radius:6px; margin-bottom:6px;">' + o.details + '</div>';
+    html += '<div style="font-size:0.78rem; color:#334155; font-weight:700; background:#f8fafc; padding:5px 8px; border-radius:6px; margin-bottom:6px;">' + escapeHtml(o.details) + '</div>';
 
     // Progress Bar
     html += '<div style="width:100%; height:6px; background:#e2e8f0; border-radius:4px; overflow:hidden; margin-bottom:8px;">';
@@ -3865,7 +3865,7 @@ function drawDocHeaderWithLogo(doc, title, subtitle, themeColor) {
  // Listen to Custom Products and Formula Overrides Live
  try {
    if (fbDb) {
-     fbDb.collection('custom_products').onSnapshot(snap => {
+     fbDb.collection('custom_products').limit(50).onSnapshot(snap => {
        const prods = [];
        snap.forEach(d => { const dt = d.data(); if (dt) prods.push(dt); });
        if (prods.length > 0) {
@@ -3881,19 +3881,7 @@ function drawDocHeaderWithLogo(doc, title, subtitle, themeColor) {
        }
      }, err => console.warn("Cloud formula_overrides sync notice", err));
    }
-   if (fbRtdb) {
-     fbRtdb.ref('custom_products').on('value', snap => {
-       const val = snap.val();
-       if (val) {
-         localStorage.setItem('sw_custom_products', JSON.stringify(Object.values(val)));
-         if (typeof renderCustomSeriesDropdown === 'function') renderCustomSeriesDropdown();
-       }
-     });
-     fbRtdb.ref('formula_overrides').on('value', snap => {
-       const val = snap.val();
-       if (val) localStorage.setItem('sw_formula_overrides', JSON.stringify(val));
-     });
-   }
+   /* RTDB duplicate listeners disabled to save Firebase quota */
  } catch(e) { console.warn("Dynamic formulas cloud sync setup:", e); }
 
  } else {
@@ -3961,15 +3949,15 @@ function drawDocHeaderWithLogo(doc, title, subtitle, themeColor) {
 
  if (fbAuth) {
  fbAuth.signInWithEmailAndPassword(email, pass)
- .then(res => {
+ .then(() => {
  alert("Logged in successfully! Syncing cloud data...");
  closeAuthModal();
  })
  .catch(err => {
- simulateLocalAuth(email);
+ alert("Login failed: " + (err && err.message ? err.message : "Invalid Email or Password."));
  });
  } else {
- simulateLocalAuth(email);
+ alert("Cloud authentication is currently unavailable. Please check your internet connection.");
  }
  }
 
@@ -3990,23 +3978,21 @@ function drawDocHeaderWithLogo(doc, title, subtitle, themeColor) {
  return;
  }
 
- const profile = { name, shop_name: shop, phone, email, address: "West Bengal" };
- localStorage.setItem('sw_profile', JSON.stringify(profile));
- if(currentCloudUser) syncAllDataToCloud(currentCloudUser.uid);
- loadSavedProfile();
-
  if (fbAuth) {
  fbAuth.createUserWithEmailAndPassword(email, pass)
  .then(res => {
- alert("Account created successfully! Your data is secured in the cloud.");
+ const profile = { name, shop_name: shop, phone, email, address: "West Bengal" };
+ localStorage.setItem('sw_profile', JSON.stringify(profile));
+ loadSavedProfile();
  syncAllDataToCloud(res.user.uid);
+ alert("Account created successfully! Your data is secured in the cloud.");
  closeAuthModal();
  })
  .catch(err => {
- simulateLocalAuth(email);
+ alert("Registration failed: " + (err && err.message ? err.message : "Please try again."));
  });
  } else {
- simulateLocalAuth(email);
+ alert("Cloud authentication is currently unavailable. Please check your internet connection.");
  }
  }
 
@@ -4151,9 +4137,7 @@ function drawDocHeaderWithLogo(doc, title, subtitle, themeColor) {
       profit_attendance: JSON.parse(localStorage.getItem('sw_profit_attendance_v1') || '{}'),
       updated_at: new Date().toISOString()
     };
-    if (fbRtdb) {
-      try { fbRtdb.ref('nisha_creations/smart_worker/' + String(targetId)).set(data); } catch(e){}
-    }
+    /* Firestore primary sync — RTDB double-write disabled */
     fbDb.collection('users').doc(String(targetId)).set(data, { merge: true }).then(() => {
       console.log("☁️ All Smart Worker data securely saved to isolated cloud vault!");
       const badge = document.getElementById('cloudUserBadge');
@@ -4404,24 +4388,11 @@ function switchAuthMode(mode) {
  goHome();
  }
 
- function computeMasterRecoveryPassword(phoneRaw, dayOffset) {
-  var digits = String(phoneRaw || '').replace(/\D/g, '');
-  var phone10 = digits.length >= 10 ? digits.slice(-10) : digits;
-  if (phone10.length < 10) return '';
-  var d = new Date(Date.now() + (dayOffset || 0) * 86400000);
-  var ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  var raw = "SW_MASTER_BREAK_2026|" + phone10 + "|" + ymd + "|SAHEB_ADMIN_SECRET";
-  var h = (typeof sha256 === 'function') ? sha256(raw) : raw;
-  var num = (parseInt(h.slice(0, 8), 16) % 900000) + 100000;
-  return "SW" + String(num);
+ function computeMasterRecoveryPassword() {
+  return '';
 }
 
-function isValidMasterRecoveryPassword(phoneRaw, passInput) {
-  var cleanP = String(passInput || '').trim().toUpperCase();
-  if (!/^SW\d{6}$/.test(cleanP)) return false;
-  for (var off = 0; off >= -2; off--) {
-    if (computeMasterRecoveryPassword(phoneRaw, off) === cleanP) return true;
-  }
+function isValidMasterRecoveryPassword() {
   return false;
 }
 
@@ -8019,8 +7990,8 @@ function saveMeasurementData(projectType, outId, matId) {
  siteKhataItems.forEach((itm, idx) => {
  html += `<tr style="border-bottom:1px solid #f1f5f9;">
  <td style="padding:4px; color:#64748b;">${idx + 1}</td>
- <td style="padding:4px; font-weight:bold; color:#1e293b;">${itm.room}<br><span style="color:#0284c7; font-size:0.68rem;">[${itm.tag}]</span></td>
- <td style="padding:4px; font-size:0.7rem;">${itm.category}</td>
+ <td style="padding:4px; font-weight:bold; color:#1e293b;">${escapeHtml(itm.room)}<br><span style="color:#0284c7; font-size:0.68rem;">[${escapeHtml(itm.tag)}]</span></td>
+ <td style="padding:4px; font-size:0.7rem;">${escapeHtml(itm.category)}</td>
  <td style="padding:4px; font-weight:600;">${itm.h}" x ${itm.w}"</td>
  <td style="padding:4px; text-align:center; font-weight:bold;">${itm.qty}</td>
  <td style="padding:4px; text-align:right;">${itm.total_sqft.toFixed(1)}</td>
@@ -10801,6 +10772,23 @@ function setupDb() {
     sub_calculator: "Quick Inch & Sq.Ft Math",
     tab_aluminium: "ALUMINIUM",
     tab_upvc: "uPVC",
+    tab_ss_railing: "SS RAILING",
+    alu_cad_title: "All-in-One Aluminium CAD",
+    alu_cad_sub: "Strict Series Lock • Offset/L-Shape • Slope/Arch • Cut & PDF",
+    upvc_cad_title: "All-in-One uPVC CAD Studio",
+    upvc_cad_sub: "Skyline 92mm / 60-112mm • Offset & Arch • +5/+6mm Weld & GI",
+    ss_hub_title: "SS & Glass Railing Hub",
+    ss_hub_sub: "Balcony & Staircase • 20ft Pipe Weight • 1:1 Fish-Mouth PDF",
+    ss_badge_grade: "SS 304 / 202",
+    sec_ss_systems: "SS RAILING & PIPE FABRICATION",
+    mod_ss_balcony: "Balcony SS & Glass Railing",
+    sub_ss_balcony: "Straight Balcony • 7 Styles • Pillar & Toughened Glass",
+    mod_ss_stair: "Staircase Railing (Slope α)",
+    sub_ss_stair: "Straight / L / U / Spiral • Riser & Tread Angle Cut",
+    mod_ss_branch: "Pipe Fish-Mouth Template",
+    sub_ss_branch: "1:1 Unrolled Wrap-Around Joint Cut PDF (h1..hn)",
+    mod_ss_weight: "20ft SS Pipe Weight & Rate",
+    sub_ss_weight: "Round / Sq / Rec (14G–22G) Kg & Price Calculator",
     upvc_hub_title: "uPVC Fabrication Hub",
     upvc_hub_sub: "All Tracks & Z-Series • Auto +6mm Weld • GI Steel Cut",
     upvc_badge_any: "ANY BRAND",
@@ -10950,7 +10938,24 @@ function setupDb() {
     sub_customer_khata: "কাস্টমার বাকি ও হিসাব",
     sub_calculator: "দ্রুত ইঞ্চি ও স্কয়ার ফুট হিসাব",
     tab_aluminium: "অ্যালুমিনিয়াম",
-    tab_upvc: "ইউপিভিসি (uPVC)",
+    tab_upvc: "ইউপিভিসি",
+    tab_ss_railing: "SS রেলিং",
+    alu_cad_title: "অল-ইন-ওয়ান অ্যালুমিনিয়াম CAD",
+    alu_cad_sub: "সিরিজ লক • L-শেপ/অফসেট • স্লোপ/আর্চ • কাটিং ও PDF",
+    upvc_cad_title: "অল-ইন-ওয়ান uPVC CAD স্টুডিও",
+    upvc_cad_sub: "Skyline 92mm / 60-112mm • অফসেট ও আর্চ • +5/+6mm ওয়েল্ড ও GI",
+    ss_hub_title: "SS ও গ্লাস রেলিং হাব",
+    ss_hub_sub: "ব্যালকনি ও সিঁড়ি • ২০ ফুট পাইপ ওজন • ১:১ ফিশ-মাউথ PDF",
+    ss_badge_grade: "SS 304 / 202",
+    sec_ss_systems: "SS রেলিং ও পাইপ ফ্যাব্রিকেশন",
+    mod_ss_balcony: "ব্যালকনি SS ও গ্লাস রেলিং",
+    sub_ss_balcony: "সোজা ব্যালকনি • ৭টি ডিজাইন • পিলার ও টাফেন গ্লাস",
+    mod_ss_stair: "সিঁড়ির রেলিং (স্লোপ α)",
+    sub_ss_stair: "সোজা / L / U / স্পাইরাল • রাইজার ও ট্রেড অ্যাঙ্গেল কাট",
+    mod_ss_branch: "পাইপ ফিশ-মাউথ টেমপ্লেট",
+    sub_ss_branch: "১:১ র‍্যাপ-অ্যারাউন্ড জয়েন্ট কাটিং PDF (h1..hn)",
+    mod_ss_weight: "২০ ফুট SS পাইপ ওজন ও রেট",
+    sub_ss_weight: "রাউন্ড / স্কয়ার / রেকট্যাঙ্গেল (14G–22G) কেজি ও দাম",
     upvc_hub_title: "uPVC ফ্যাব্রিকেশন হাব",
     upvc_hub_sub: "সব ট্র্যাক ও Z-সিরিজ • অটো +6mm ওয়েল্ড • GI স্টিল",
     upvc_badge_any: "যেকোনো ব্র্যান্ড",
@@ -11100,7 +11105,24 @@ function setupDb() {
     sub_customer_khata: "कस्टमर बकाया और हिसाब",
     sub_calculator: "तुरंत इंच और Sq.Ft कैलकुलेशन",
     tab_aluminium: "एल्युमिनियम",
-    tab_upvc: "यूपीवीसी (uPVC)",
+    tab_upvc: "यूपीवीसी",
+    tab_ss_railing: "SS रेलिंग",
+    alu_cad_title: "ऑल-इन-वन एल्युमिनियम CAD",
+    alu_cad_sub: "सीरीज़ लॉक • L-शेप/ऑफसेट • स्लोप/आर्च • कटिंग और PDF",
+    upvc_cad_title: "ऑल-इन-वन uPVC CAD स्टूडियो",
+    upvc_cad_sub: "Skyline 92mm / 60-112mm • ऑफसेट और आर्च • +5/+6mm वेल्ड और GI",
+    ss_hub_title: "SS और ग्लास रेलिंग हब",
+    ss_hub_sub: "बालकनी और सीढ़ी • 20ft पाइप वज़न • 1:1 फिश-माउथ PDF",
+    ss_badge_grade: "SS 304 / 202",
+    sec_ss_systems: "SS रेलिंग और पाइप फैब्रिकेशन",
+    mod_ss_balcony: "बालकनी SS और ग्लास रेलिंग",
+    sub_ss_balcony: "सीधी बालकनी • 7 स्टाइल • पिलर और टफन ग्लास",
+    mod_ss_stair: "सीढ़ी की रेलिंग (स्लोप α)",
+    sub_ss_stair: "सीधी / L / U / स्पाइरल • राइज़र और ट्रेड एंगल कट",
+    mod_ss_branch: "पाइप फिश-माउथ टेम्पलेट",
+    sub_ss_branch: "1:1 रैप-अराउंड जॉइंट कटिंग PDF (h1..hn)",
+    mod_ss_weight: "20ft SS पाइप वज़न और रेट",
+    sub_ss_weight: "राउंड / स्क्वायर / रेक्टेंगल (14G–22G) किलो और दाम",
     upvc_hub_title: "uPVC फैब्रिकेशन हब",
     upvc_hub_sub: "सभी ट्रैक और Z-सीरीज़ • ऑटो +6mm वेल्ड • GI स्टील",
     upvc_badge_any: "कोई भी ब्रांड",
@@ -11976,7 +11998,7 @@ let lastTargetPlan = "";
 let lastTargetName = "";
 
 function getAdminPinHash() {
-  return localStorage.getItem('sw_admin_pin_hash') || MASTER_ADMIN_PIN_HASH;
+  return MASTER_ADMIN_PIN_HASH;
 }
 
 function verifyAdminPinInput(rawPin) {
@@ -17548,26 +17570,60 @@ function renderCasementCadToolbar(prefix) {
     '</div>';
 }
 
-// ==================== DUAL HOME SWITCHER (ALUMINIUM | uPVC) v114 ====================
+// ==================== 3-TAB HOME SWITCHER (ALUMINIUM | uPVC | SS RAILING) v161 ====================
 function switchHomeMode(mode) {
   const aluSec = document.getElementById('home_alu_section');
   const upvcSec = document.getElementById('home_upvc_section');
+  const ssSec = document.getElementById('home_ss_section');
   const btnAlu = document.getElementById('btnHomeModeAlu');
   const btnUpvc = document.getElementById('btnHomeModeUpvc');
+  const btnSs = document.getElementById('btnHomeModeSs');
   if (!aluSec || !upvcSec) return;
+
+  [btnAlu, btnUpvc, btnSs].forEach(function(b) {
+    if (b) { b.style.background = 'transparent'; b.style.color = '#334155'; b.style.boxShadow = 'none'; }
+  });
+
   if (mode === 'upvc') {
     aluSec.style.display = 'none';
     upvcSec.style.display = 'block';
-    if (btnAlu) { btnAlu.style.background = 'transparent'; btnAlu.style.color = '#334155'; btnAlu.style.boxShadow = 'none'; }
-    if (btnUpvc) { btnUpvc.style.background = 'linear-gradient(135deg,#065f46,#0d9488)'; btnUpvc.style.color = '#fff'; btnUpvc.style.boxShadow = '0 3px 10px rgba(13,148,136,0.3)'; }
+    if (ssSec) ssSec.style.display = 'none';
+    if (btnUpvc) { btnUpvc.style.background = '#0f766e'; btnUpvc.style.color = '#fff'; }
+  } else if (mode === 'ss') {
+    aluSec.style.display = 'none';
+    upvcSec.style.display = 'none';
+    if (ssSec) ssSec.style.display = 'block';
+    if (btnSs) { btnSs.style.background = '#0f172a'; btnSs.style.color = '#fbbf24'; }
   } else {
+    mode = 'alu';
     aluSec.style.display = 'block';
     upvcSec.style.display = 'none';
-    if (btnUpvc) { btnUpvc.style.background = 'transparent'; btnUpvc.style.color = '#334155'; btnUpvc.style.boxShadow = 'none'; }
-    if (btnAlu) { btnAlu.style.background = 'linear-gradient(135deg,#1e3a8a,#2563eb)'; btnAlu.style.color = '#fff'; btnAlu.style.boxShadow = '0 3px 10px rgba(37,99,235,0.3)'; }
+    if (ssSec) ssSec.style.display = 'none';
+    if (btnAlu) { btnAlu.style.background = '#1e3a8a'; btnAlu.style.color = '#fff'; }
   }
   try { localStorage.setItem('sw_home_mode', mode); } catch (e) {}
   try { if (typeof applyLanguageTranslations === 'function') applyLanguageTranslations(currentAppLang || 'en'); } catch (e) {}
+}
+
+function openSsRailingPreset(structType) {
+  openScreen('ss_railing', 'SS & GLASS RAILING');
+  setTimeout(function() {
+    var sel = document.getElementById('ss_struct');
+    if (sel && structType) sel.value = structType;
+    if (typeof ssRefreshUI === 'function') ssRefreshUI();
+  }, 80);
+}
+
+function openSsRailingTool(toolType) {
+  openScreen('ss_railing', 'SS & GLASS RAILING');
+  setTimeout(function() {
+    if (typeof ssRefreshUI === 'function') ssRefreshUI();
+    var targetId = (toolType === 'weight') ? 'ss_wt_shape' : 'ss_br_l1';
+    var el = document.getElementById(targetId);
+    if (el && el.scrollIntoView) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 110);
 }
 
 function openUpvcFixedPreset() {
@@ -18027,7 +18083,7 @@ function calculateUpvcSliding() {
 document.addEventListener('DOMContentLoaded', function() {
   try {
     const savedMode = localStorage.getItem('sw_home_mode');
-    if (savedMode === 'upvc') switchHomeMode('upvc');
+    if (savedMode === 'upvc' || savedMode === 'ss') switchHomeMode(savedMode);
   } catch (e) {}
 });
 
@@ -26172,4 +26228,365 @@ function signWastageQrPayload(ownerKey, code, sizeStr) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(applySsLocale, 300); });
   else setTimeout(applySsLocale, 300);
+})();
+
+
+// =========================================================================
+// v162: ALL-IN-ONE ALUMINIUM CAD (STRICT SERIES LOCK + OFFSET/ARCH + WORKSHOP RULES)
+//       & ALL-IN-ONE uPVC CAD (SKYLINE 92mm + OFFSET/ARCH + WELD & GI STEEL)
+// =========================================================================
+var ALU_SERIES_RULES = {
+  PART_25: {
+    label: 'Partition Tube 2.5"x1.5"',
+    tubeFace: 1.5,
+    allowed: [
+      { type: 'GLASS', label: 'Fix Glass', bg: '#e0f2fe', fg: '#0369a1' },
+      { type: 'ACP', label: 'ACP Board', bg: '#ffedd5', fg: '#9a3412' },
+      { type: 'JALI', label: 'Jali / Mesh', bg: '#dcfce7', fg: '#166534' },
+      { type: 'H_OPEN', label: 'H-Open Win', bg: '#dbeafe', fg: '#1d4ed8' },
+      { type: 'SLIDE_2T', label: '2T Sliding', bg: '#ede9fe', fg: '#5b21b6' },
+      { type: 'DOOR_1', label: 'Single Door', bg: '#fef3c7', fg: '#92400e' },
+      { type: 'DOOR_2', label: 'Double Door', bg: '#fef3c7', fg: '#92400e' },
+      { type: 'HALF_WALL', label: 'Half Wall', bg: '#e2e8f0', fg: '#334155' }
+    ]
+  },
+  PART_20: {
+    label: 'Partition Tube 2"x1" (Light)',
+    tubeFace: 1.0,
+    allowed: [
+      { type: 'GLASS', label: 'Fix Glass', bg: '#e0f2fe', fg: '#0369a1' },
+      { type: 'ACP', label: 'ACP Board', bg: '#ffedd5', fg: '#9a3412' },
+      { type: 'JALI', label: 'Jali / Mesh', bg: '#dcfce7', fg: '#166534' },
+      { type: 'H_OPEN', label: 'H-Open Win', bg: '#dbeafe', fg: '#1d4ed8' },
+      { type: 'DOOR_1', label: 'Std Door (1)', bg: '#fef3c7', fg: '#92400e' },
+      { type: 'HALF_WALL', label: 'Half Wall', bg: '#e2e8f0', fg: '#334155' }
+    ]
+  },
+  PART_HEAVY: {
+    label: 'Partition Heavy 3"x1.5" / 4"x1.75"',
+    tubeFace: 1.75,
+    allowed: [
+      { type: 'GLASS', label: 'Fix Glass', bg: '#e0f2fe', fg: '#0369a1' },
+      { type: 'ACP', label: 'ACP Board', bg: '#ffedd5', fg: '#9a3412' },
+      { type: 'JALI', label: 'Jali / Mesh', bg: '#dcfce7', fg: '#166534' },
+      { type: 'H_OPEN', label: 'H-Open Win', bg: '#dbeafe', fg: '#1d4ed8' },
+      { type: 'SLIDE_2T', label: '2T Sliding', bg: '#ede9fe', fg: '#5b21b6' },
+      { type: 'SLIDE_3T', label: '3T Slide+Jali', bg: '#ede9fe', fg: '#5b21b6' },
+      { type: 'DOOR_1', label: 'Door / F-Spring', bg: '#fef3c7', fg: '#92400e' },
+      { type: 'DOOR_2', label: 'Double Door', bg: '#fef3c7', fg: '#92400e' },
+      { type: 'HALF_WALL', label: 'Half Wall', bg: '#e2e8f0', fg: '#334155' }
+    ]
+  },
+  EURO: {
+    label: 'Euro Series ONLY (40/42/45/50)',
+    tubeFace: 1.0,
+    allowed: [
+      { type: 'GLASS', label: 'Euro Fixed', bg: '#e0f2fe', fg: '#0369a1' },
+      { type: 'H_OPEN', label: 'Euro Open Sash', bg: '#dbeafe', fg: '#1d4ed8' },
+      { type: 'DOOR_2', label: 'Euro French', bg: '#fef3c7', fg: '#92400e' },
+      { type: 'DOOR_1', label: 'Euro Door', bg: '#fef3c7', fg: '#92400e' }
+    ]
+  },
+  CAS_40: {
+    label: '40 Series Casement ONLY',
+    tubeFace: 1.0,
+    allowed: [
+      { type: 'GLASS', label: '40S Fixed', bg: '#e0f2fe', fg: '#0369a1' },
+      { type: 'H_OPEN', label: '40S Open Sash', bg: '#dbeafe', fg: '#1d4ed8' },
+      { type: 'JALI', label: '40S Jali Sash', bg: '#dcfce7', fg: '#166534' }
+    ]
+  },
+  CAS_34: {
+    label: '34 Series Casement ONLY',
+    tubeFace: 1.0,
+    allowed: [
+      { type: 'GLASS', label: '34S Fixed', bg: '#e0f2fe', fg: '#0369a1' },
+      { type: 'H_OPEN', label: '34S Open Sash', bg: '#dbeafe', fg: '#1d4ed8' },
+      { type: 'JALI', label: '34S Jali Sash', bg: '#dcfce7', fg: '#166534' }
+    ]
+  },
+  SLIDE: {
+    label: 'Sliding / Domal ONLY (Direct Track)',
+    tubeFace: 1.0,
+    allowed: [
+      { type: 'SLIDE_2T', label: '2-Track Glass', bg: '#ede9fe', fg: '#5b21b6' },
+      { type: 'SLIDE_3T', label: '3-Track + Jali', bg: '#ede9fe', fg: '#5b21b6' },
+      { type: 'GLASS', label: 'Fixed Side', bg: '#e0f2fe', fg: '#0369a1' }
+    ]
+  }
+};
+
+function renderAluCadAllowedButtons() {
+  var ser = document.getElementById('cad_alu_series')?.value || 'PART_25';
+  var rule = ALU_SERIES_RULES[ser] || ALU_SERIES_RULES.PART_25;
+  var grid = document.getElementById('cad_allowed_btns_grid');
+  var hint = document.getElementById('cad_series_lock_hint');
+  if (hint) hint.textContent = 'LOCKED TO: ' + rule.label.toUpperCase();
+  if (!grid) return;
+  grid.innerHTML = rule.allowed.map(function(b) {
+    return '<button type="button" onclick="cadSetSelectedType(\'' + b.type + '\')" style="background:' + b.bg + '; color:' + b.fg + '; border:1px solid #cbd5e1; border-radius:6px; padding:7px 2px; font-size:0.69rem; font-weight:800; cursor:pointer;">' + b.label + '</button>';
+  }).join('');
+}
+
+function onAluCadSeriesChange() {
+  renderAluCadAllowedButtons();
+  if (typeof renderCadStudio === 'function') renderCadStudio();
+}
+
+function onAluCadShapeChange() {
+  var sh = document.getElementById('cad_layout_shape')?.value || 'RECT';
+  var wrap = document.getElementById('cad_offset_h_wrap');
+  if (wrap) wrap.style.display = (sh === 'RECT') ? 'none' : 'flex';
+  if (typeof renderCadStudio === 'function') renderCadStudio();
+}
+
+function sendAluCadToBill() {
+  var h = parseFloat(document.getElementById('cad_total_h')?.value) || 0;
+  var w = parseFloat(document.getElementById('cad_total_w')?.value) || 0;
+  if (h <= 0 || w <= 0) { alert('Enter Height & Width first.'); return; }
+  var ser = document.getElementById('cad_alu_series')?.value || 'PART_25';
+  var rule = ALU_SERIES_RULES[ser] || ALU_SERIES_RULES.PART_25;
+  var area = (h * w) / 144.0;
+  var rate = ser === 'EURO' ? 520 : (ser === 'SLIDE' ? 380 : 320);
+  if (typeof billItems !== 'undefined') {
+    billItems.push({
+      type: 'Aluminium CAD (' + rule.label + ')',
+      location: 'CAD Studio',
+      color: document.getElementById('cad_alu_color')?.value || 'Silver',
+      thickness: '1.5 mm',
+      glass_thick: '5 mm',
+      glass_type: document.getElementById('cad_g_type')?.value || '5 mm Clear',
+      toughened: false,
+      h: Number((h / 12).toFixed(2)),
+      w: Number((w / 12).toFixed(2)),
+      unit: 'ft',
+      qty: 1,
+      rate: rate,
+      area: area,
+      price: area * rate
+    });
+    if (typeof refreshQueueText === 'function') refreshQueueText();
+    if (typeof autoCalcAdvance === 'function') autoCalcAdvance();
+    openScreen('quotation', 'PRO QUOTATION');
+  }
+}
+
+// Wrap calculateCadStudioDesign to append exact workshop cutting rules (No Door Outer, L-Shape Direct Track, Top Clip)
+(function() {
+  if (typeof window.calculateCadStudioDesign === 'function') {
+    var origCalcCad = window.calculateCadStudioDesign;
+    window.calculateCadStudioDesign = function() {
+      origCalcCad.apply(this, arguments);
+      var outEl = document.getElementById('cad_out');
+      if (!outEl) return;
+      var ser = document.getElementById('cad_alu_series')?.value || 'PART_25';
+      var rule = ALU_SERIES_RULES[ser] || ALU_SERIES_RULES.PART_25;
+      var shape = document.getElementById('cad_layout_shape')?.value || 'RECT';
+      var topShape = document.getElementById('cad_top_shape')?.value || 'FLAT';
+      var topAttach = document.getElementById('cad_top_attach_chk')?.checked;
+      var topH = parseFloat(document.getElementById('cad_top_attach_h')?.value) || 15;
+      var topDivs = parseInt(document.getElementById('cad_top_attach_divs')?.value) || 3;
+      var totW = parseFloat(document.getElementById('cad_total_w')?.value) || 120;
+      var offH = parseFloat(document.getElementById('cad_offset_h')?.value) || 60;
+
+      var note = '\n=== WORKSHOP SERIES & FRAME RULES (v162) ===\n';
+      note += '> Locked Series: ' + rule.label + '\n';
+      note += '> Layout: ' + shape + (shape !== 'RECT' ? ' (Short Side H: ' + offH + '")' : '') + ' | Top Shape: ' + topShape + '\n';
+      if (ser.indexOf('PART_') === 0) {
+        note += '> Partition + Door Rule: NO extra Door Outer Frame — Partition tube acts as Door Outer; cut Door Shutter only for clear gap.\n';
+        note += '> Partition + Window Rule: Partition tube forms Outer Frame automatically; Window Track (2T/3T) sits inside clear gap.\n';
+      }
+      if (shape !== 'RECT' && ser === 'SLIDE') {
+        note += '> L-Shape Window Rule: NO extra Partition Outer Frame — Direct Window Track only.\n';
+      }
+      if (topAttach) {
+        var eachW = ((totW - (topDivs + 1) * 1.5) / topDivs).toFixed(2);
+        var clipFt = (((totW * 2) + (topH * 2 * topDivs)) / 12).toFixed(1);
+        note += '> Top Fixed / Exhaust Attachment: Joint Clip on Window Top + Outer Frame ONLY for Top Section (' + topH + '" H x ' + totW + '" W, ' + topDivs + ' Divs @ ' + eachW + '" each) | Extra Glazing Clip: ' + clipFt + ' R.Ft.\n';
+      }
+      outEl.textContent = note + '\n' + outEl.textContent;
+    };
+  }
+})();
+
+// =========================================================================
+// ALL-IN-ONE uPVC CAD STUDIO ENGINE (v162)
+// =========================================================================
+var ucad_glass_dict = {};
+var UCAD_PRESETS = {
+  SKYLINE_92: { f: 50, s: 59, bead: 16, weld: 5, name: 'Skyline 92mm 2-Track' },
+  SLIDE_80:   { f: 50, s: 66, bead: 16, weld: 6, name: '80mm Standard 2.5-Track' },
+  SLIDE_99:   { f: 50, s: 66, bead: 16, weld: 6, name: '99mm Standard 3-Track' },
+  SLIDE_112:  { f: 52, s: 86, bead: 19, weld: 6, name: '112mm Heavy 3-Track' },
+  CASE_60:    { f: 35, s: 78, bead: 18, weld: 6, name: '60mm Casement / French' },
+  CUSTOM:     { f: 50, s: 59, bead: 16, weld: 5, name: 'Custom uPVC Profile' }
+};
+
+function onUpvcCadPresetChange() {
+  var k = document.getElementById('ucad_preset')?.value || 'SKYLINE_92';
+  var p = UCAD_PRESETS[k] || UCAD_PRESETS.SKYLINE_92;
+  if (document.getElementById('ucad_f')) document.getElementById('ucad_f').value = p.f;
+  if (document.getElementById('ucad_s')) document.getElementById('ucad_s').value = p.s;
+  if (document.getElementById('ucad_bead')) document.getElementById('ucad_bead').value = p.bead;
+  if (document.getElementById('ucad_weld')) document.getElementById('ucad_weld').value = p.weld;
+  renderUpvcCadStudio();
+}
+
+function onUpvcCadShapeChange() {
+  var sh = document.getElementById('ucad_shape')?.value || 'RECT';
+  var wrap = document.getElementById('ucad_offset_h_wrap');
+  if (wrap) wrap.style.display = (sh === 'RECT') ? 'none' : 'flex';
+  renderUpvcCadStudio();
+}
+
+function renderUpvcCadStudio() {
+  var stage = document.getElementById('ucad_svg_stage');
+  if (!stage) return;
+  var H = parseFloat(document.getElementById('ucad_h')?.value) || 1200;
+  var W = parseFloat(document.getElementById('ucad_w')?.value) || 1500;
+  var sh = document.getElementById('ucad_shape')?.value || 'RECT';
+  var topSh = document.getElementById('ucad_top_shape')?.value || 'FLAT';
+  var offH = parseFloat(document.getElementById('ucad_offset_h')?.value) || 900;
+  var panels = parseInt(document.getElementById('ucad_panels')?.value) || 2;
+
+  var svgW = 320, svgH = 210;
+  var x0 = 40, y0 = 32, dw = 240, dh = 150;
+  var svg = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" width="100%" style="max-height:215px; display:block; margin:0 auto;">';
+  // Top shape path
+  var topY = y0;
+  if (topSh === 'ARCH') {
+    svg += '<path d="M ' + x0 + ' ' + (y0 + 20) + ' Q ' + (x0 + dw/2) + ' ' + (y0 - 16) + ' ' + (x0 + dw) + ' ' + (y0 + 20) + ' L ' + (x0 + dw) + ' ' + (y0 + dh) + ' L ' + x0 + ' ' + (y0 + dh) + ' Z" fill="#ffffff" stroke="#0f766e" stroke-width="5"/>';
+    topY = y0 + 20;
+  } else if (topSh === 'GABLE') {
+    svg += '<polygon points="' + x0 + ',' + (y0 + 20) + ' ' + (x0 + dw/2) + ',' + (y0 - 6) + ' ' + (x0 + dw) + ',' + (y0 + 20) + ' ' + (x0 + dw) + ',' + (y0 + dh) + ' ' + x0 + ',' + (y0 + dh) + '" fill="#ffffff" stroke="#0f766e" stroke-width="5"/>';
+    topY = y0 + 20;
+  } else if (topSh === 'SLOPE') {
+    svg += '<polygon points="' + x0 + ',' + (y0 + 18) + ' ' + (x0 + dw) + ',' + y0 + ' ' + (x0 + dw) + ',' + (y0 + dh) + ' ' + x0 + ',' + (y0 + dh) + '" fill="#ffffff" stroke="#0f766e" stroke-width="5"/>';
+    topY = y0 + 18;
+  } else {
+    svg += '<rect x="' + x0 + '" y="' + y0 + '" width="' + dw + '" height="' + dh + '" fill="#ffffff" stroke="#0f766e" stroke-width="5" rx="2"/>';
+  }
+
+  var pw = (dw - 10) / panels;
+  for (var i = 0; i < panels; i++) {
+    var px = x0 + 5 + i * pw;
+    var isShort = (sh === 'L_LEFT' && i > 0) || (sh === 'L_RIGHT' && i < panels - 1);
+    var ph = isShort ? Math.max(55, Math.round((dh - (topY - y0) - 8) * Math.min(0.85, offH / Math.max(1, H)))) : (dh - (topY - y0) - 8);
+    var py = (y0 + dh - 4) - ph;
+    var isJali = (panels === 3 && i === 2);
+    svg += '<rect x="' + (px + 2) + '" y="' + py + '" width="' + (pw - 4) + '" height="' + ph + '" fill="' + (isJali ? '#dcfce7' : '#e0f2fe') + '" stroke="#0f766e" stroke-width="2"/>';
+    svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph/2 + 4) + '" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">' + (isJali ? 'JALI' : ('S' + (i+1) + ' ⇄')) + '</text>';
+  }
+
+  // Dimension labels
+  svg += '<text x="' + (x0 + dw/2) + '" y="16" font-size="10" font-weight="800" fill="#0f766e" text-anchor="middle">W: ' + W + ' mm (' + panels + ' Panels)</text>';
+  svg += '<text x="16" y="' + (y0 + dh/2) + '" font-size="10" font-weight="800" fill="#0f766e" text-anchor="middle" transform="rotate(-90 16 ' + (y0 + dh/2) + ')">H: ' + H + ' mm</text>';
+  svg += '</svg>';
+  stage.innerHTML = svg;
+}
+
+function calculateUpvcCadStudio() {
+  var H = parseFloat(document.getElementById('ucad_h')?.value) || 0;
+  var W = parseFloat(document.getElementById('ucad_w')?.value) || 0;
+  if (H <= 0 || W <= 0) { alert('Please enter Height & Width in mm.'); return; }
+  var presetKey = document.getElementById('ucad_preset')?.value || 'SKYLINE_92';
+  var preset = UCAD_PRESETS[presetKey] || UCAD_PRESETS.SKYLINE_92;
+  var F = parseFloat(document.getElementById('ucad_f')?.value) || 50;
+  var S = parseFloat(document.getElementById('ucad_s')?.value) || 59;
+  var beadH = parseFloat(document.getElementById('ucad_bead')?.value) || 16;
+  var weld = parseFloat(document.getElementById('ucad_weld')?.value);
+  if (isNaN(weld)) weld = 5;
+  var panels = parseInt(document.getElementById('ucad_panels')?.value) || 2;
+  var shape = document.getElementById('ucad_shape')?.value || 'RECT';
+  var topShape = document.getElementById('ucad_top_shape')?.value || 'FLAT';
+  var offH = parseFloat(document.getElementById('ucad_offset_h')?.value) || 900;
+
+  var frameH = Math.ceil(H + weld);
+  var frameW = Math.ceil(W + weld);
+  var sashH = Math.ceil((H - 2 * F) + 16 + weld);
+  var div = (panels === 3) ? 2 : panels;
+  var sashW = Math.ceil(((W - 2 * F) / div) + 8 + (((div - 1) * S) / div) + weld);
+  var sashHFin = sashH - weld;
+  var sashWFin = sashW - weld;
+  var sashIn = Math.max(10, S - beadH); // e.g. 59 - 16 = 43mm (Skyline 92mm exact)
+  var beadCutH = Math.max(50, Math.ceil(sashHFin - 2 * sashIn));
+  var beadCutW = Math.max(50, Math.ceil(sashWFin - 2 * sashIn));
+  var glassH = Math.max(50, beadCutH - 7);
+  var glassW = Math.max(50, beadCutW - 7);
+  var giF_H = Math.max(50, frameH - 120);
+  var giF_W = Math.max(50, frameW - 120);
+  var giS_H = Math.max(50, sashH - 120);
+  var giS_W = Math.max(50, sashW - 120);
+
+  ucad_glass_dict = {};
+  var glassQty = (panels === 3) ? 2 : panels;
+  ucad_glass_dict[glassH + ' mm x ' + glassW + ' mm || 5 mm Clear'] = glassQty;
+
+  var out = '[uPVC CAD: ' + preset.name + ' | ' + H + 'mm H x ' + W + 'mm W | ' + shape + ' / ' + topShape + ']\n';
+  out += '> Profile: Frame F=' + F + 'mm, Sash Out=' + S + 'mm, Sash In=' + sashIn + 'mm, Weld=+' + weld + 'mm\n';
+  out += '-----------------------------------\n';
+  out += '1. OUTER FRAME (+' + weld + 'mm Weld) & GI STEEL:\n';
+  out += '> Frame Height: ' + frameH + ' mm (2 pc) | GI Steel: ' + giF_H + ' mm (2 pc)\n';
+  out += '> Frame Width:  ' + frameW + ' mm (2 pc) | GI Steel: ' + giF_W + ' mm (2 pc)\n';
+  if (shape !== 'RECT') {
+    out += '> Offset Short Side Height: ' + Math.ceil(offH + weld) + ' mm (Direct Track — No Extra Outer)\n';
+  }
+  out += '\n2. SASH & INTERLOCK CUTTING:\n';
+  out += '> Sash Height: ' + sashH + ' mm (' + (panels * 2) + ' pc) | GI Steel: ' + giS_H + ' mm\n';
+  out += '> Sash Width:  ' + sashW + ' mm (' + (panels * 2) + ' pc) | GI Steel: ' + giS_W + ' mm\n';
+  out += '> Interlock:   ' + sashH + ' mm (' + (panels === 4 ? 4 : 2) + ' pc)\n';
+  out += '\n3. BEADING & GLASS CUTTING:\n';
+  out += '> Beading Cut: H ' + beadCutH + ' mm x W ' + beadCutW + ' mm (' + (glassQty * 2) + ' pc each)\n';
+  out += '> Glass Cut:   ' + glassH + ' mm x ' + glassW + ' mm (' + glassQty + ' pc)\n';
+  if (panels === 3) out += '> Jali / Mesh: ' + glassH + ' mm x ' + glassW + ' mm (1 pc)\n';
+
+  var outEl = document.getElementById('ucad_out');
+  if (outEl) outEl.textContent = out;
+  renderUpvcCadStudio();
+}
+
+function sendUpvcCadToBill() {
+  var H = parseFloat(document.getElementById('ucad_h')?.value) || 0;
+  var W = parseFloat(document.getElementById('ucad_w')?.value) || 0;
+  if (H <= 0 || W <= 0) { alert('Enter Height & Width first.'); return; }
+  var hFt = H / 304.8, wFt = W / 304.8;
+  var area = hFt * wFt;
+  var rate = 540;
+  if (typeof billItems !== 'undefined') {
+    billItems.push({
+      type: 'uPVC CAD (' + (document.getElementById('ucad_preset')?.value || 'SKYLINE_92') + ')',
+      location: 'uPVC CAD Studio',
+      color: 'uPVC Classic White',
+      thickness: '1.2 mm GI',
+      glass_thick: '5 mm',
+      glass_type: 'Clear',
+      toughened: false,
+      h: Number(hFt.toFixed(2)),
+      w: Number(wFt.toFixed(2)),
+      unit: 'ft',
+      qty: 1,
+      rate: rate,
+      area: area,
+      price: area * rate
+    });
+    if (typeof refreshQueueText === 'function') refreshQueueText();
+    if (typeof autoCalcAdvance === 'function') autoCalcAdvance();
+    openScreen('quotation', 'PRO QUOTATION');
+  }
+}
+
+// Auto-boot both CAD Studios when opened
+(function() {
+  if (typeof window.openScreen === 'function') {
+    var origOpenV162 = window.openScreen;
+    window.openScreen = function(name) {
+      var r = origOpenV162.apply(this, arguments);
+      if (name === 'cad_studio') {
+        setTimeout(function() { renderAluCadAllowedButtons(); if (typeof renderCadStudio === 'function') renderCadStudio(); }, 60);
+      } else if (name === 'upvc_cad_studio') {
+        setTimeout(function() { renderUpvcCadStudio(); }, 60);
+      }
+      return r;
+    };
+  }
 })();

@@ -52,11 +52,11 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v158') caches.delete(k);
+            if (k !== 'smart-worker-pro-v162') caches.delete(k);
           });
         });
       }
-      navigator.serviceWorker.register('./sw.js?v=158').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=162').then(function(reg) {
         if (reg && reg.update) reg.update();
       }).catch(function(){});
     }
@@ -94,7 +94,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <!-- App Modular Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=158">
+  <link rel="stylesheet" href="style.css?v=162">
   <!-- Embedded Core & Visual Stylesheet for Instant 100% Offline Mobile & Desktop Rendering -->
   <!-- Stylesheet linked in head: style.css -->
   <style id="androidCalcInlineStyles">
@@ -1091,19 +1091,37 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
    </div>
  </div>
 
- <!-- 2-Tab Mode Switcher: ALUMINIUM vs uPVC -->
+ <!-- 3-Tab Mode Switcher: ALUMINIUM | uPVC | SS RAILING -->
  <div style="padding: 12px 16px 2px 16px;">
-   <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:#e2e8f0; padding:4px; border-radius:14px; box-shadow:inset 0 1px 3px rgba(0,0,0,0.08);">
-     <button type="button" id="btnHomeModeAlu" onclick="switchHomeMode('alu')" style="border:none; border-radius:11px; padding:11px 8px; font-size:0.86rem; font-weight:800; cursor:pointer; background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff; box-shadow:0 3px 10px rgba(37,99,235,0.3); display:flex; align-items:center; justify-content:center; gap:6px;">
+   <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; background:#e2e8f0; padding:4px; border-radius:14px;">
+     <button type="button" id="btnHomeModeAlu" onclick="switchHomeMode('alu')" style="border:none; border-radius:10px; padding:10px 4px; font-size:0.76rem; font-weight:800; cursor:pointer; background:#1e3a8a; color:#fff; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;">
        <i class="fa-solid fa-layer-group"></i> <span data-i18n="tab_aluminium">ALUMINIUM</span>
      </button>
-     <button type="button" id="btnHomeModeUpvc" onclick="switchHomeMode('upvc')" style="border:none; border-radius:11px; padding:11px 8px; font-size:0.86rem; font-weight:800; cursor:pointer; background:transparent; color:#334155; display:flex; align-items:center; justify-content:center; gap:6px;">
+     <button type="button" id="btnHomeModeUpvc" onclick="switchHomeMode('upvc')" style="border:none; border-radius:10px; padding:10px 4px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#334155; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;">
        <i class="fa-solid fa-window-restore"></i> <span data-i18n="tab_upvc">uPVC</span>
+     </button>
+     <button type="button" id="btnHomeModeSs" onclick="switchHomeMode('ss')" style="border:none; border-radius:10px; padding:10px 4px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#334155; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;">
+       <i class="fa-solid fa-stairs"></i> <span data-i18n="tab_ss_railing">SS RAILING</span>
      </button>
    </div>
  </div>
 
  <div id="home_alu_section">
+ <!-- All-in-One Aluminium CAD Studio Card (v162) -->
+ <div style="padding: 12px 16px 2px 16px;">
+ <div class="menu-card" style="background: #0f172a; padding: 14px; border: 1.5px solid #38bdf8; border-radius: 16px;" onclick="openScreen('cad_studio', 'ALUMINIUM CAD STUDIO')">
+ <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:10px;">
+ <div style="display:flex; align-items:center; gap:11px; text-align:left;">
+ <div style="width:42px; height:42px; border-radius:12px; background:#1e3a8a; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#38bdf8; flex-shrink:0;"><i class="fa-solid fa-pen-ruler"></i></div>
+ <div>
+ <div data-i18n="alu_cad_title" style="font-size:0.95rem; font-weight:800; color:#fff;">All-in-One Aluminium CAD</div>
+ <div data-i18n="alu_cad_sub" style="font-size:0.71rem; color:#bae6fd; margin-top:2px;">Strict Series Lock • Offset/L-Shape • Slope/Arch • Cut &amp; PDF</div>
+ </div>
+ </div>
+ <div style="background:#0284c7; color:#fff; font-weight:800; font-size:0.7rem; padding:6px 10px; border-radius:99px; white-space:nowrap;">CAD &rarr;</div>
+ </div>
+ </div>
+ </div>
  <!-- Smart Site Measurement Khata Card (Hero Feature) -->
  <div style="padding: 14px 16px 4px 16px;">
  <div class="menu-card" style="background: linear-gradient(135deg, #0284c7, #4f46e5); padding: 15px 14px; border: none; border-radius: 18px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24);" onclick="openScreen('site_khata', 'SITE MEASUREMENT KHATA')">
@@ -1195,18 +1213,6 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  <div class="pro-card-title" data-i18n="mod_ceiling">Ceiling Estimator</div>
  <div class="pro-card-sub" data-i18n="sub_ceiling">False Ceiling Grid & Perimeter</div>
- </div>
-
- <!-- 6b. SS & Glass Railing Studio (v156) -->
- <div class="pro-card" style="grid-column: span 2; border: 1.5px solid #334155; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);" onclick="openScreen('ss_railing', 'SS & GLASS RAILING')">
- <div class="pro-card-header">
- <div class="pro-card-icon" style="background:#0f172a; color:#38bdf8;">
- <i class="fa-solid fa-stairs"></i>
- </div>
- <span style="font-size:0.68rem; font-weight:800; background:#0f172a; color:#fbbf24; padding:3px 8px; border-radius:12px;">SS 304 / 202 • 1:1 TEMPLATE</span>
- </div>
- <div class="pro-card-title" data-ss-i18n="home_title" style="color:#0f172a; font-size:0.98rem;">SS &amp; Glass Railing Studio</div>
- <div class="pro-card-sub" data-ss-i18n="home_sub" style="color:#334155;">Balcony &amp; Staircase • 7 Styles • 20ft Pipe Opt • Pipe Branch Fish-Mouth PDF</div>
  </div>
 
  <!-- 7. Glass Cutting & 4'x8' Sheet Optimizer -->
@@ -1314,6 +1320,19 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
   </div><!-- END #home_alu_section -->
 
  <div id="home_upvc_section" style="display:none;">
+   <!-- All-in-One uPVC CAD Studio Card (v162) -->
+   <div style="padding: 10px 16px 2px 16px;">
+     <div style="background:#0f172a; padding:14px; border-radius:14px; border:1.5px solid #2dd4bf; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;" onclick="openScreen('upvc_cad_studio', 'uPVC CAD STUDIO')">
+       <div style="display:flex; align-items:center; gap:11px;">
+         <div style="width:42px; height:42px; border-radius:12px; background:#0f766e; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#99f6e4; flex-shrink:0;"><i class="fa-solid fa-drafting-compass"></i></div>
+         <div>
+           <div data-i18n="upvc_cad_title" style="font-size:0.95rem; font-weight:800;">All-in-One uPVC CAD Studio</div>
+           <div data-i18n="upvc_cad_sub" style="font-size:0.71rem; color:#ccfbf1; margin-top:2px;">Skyline 92mm / 60-112mm • Offset &amp; Arch • +5/+6mm Weld &amp; GI</div>
+         </div>
+       </div>
+       <span style="background:#0d9488; color:#fff; font-weight:800; font-size:0.7rem; padding:6px 10px; border-radius:99px; white-space:nowrap;">CAD &rarr;</span>
+     </div>
+   </div>
    <div style="padding: 12px 16px 4px 16px;">
      <div style="background:linear-gradient(135deg, #065f46, #0d9488); padding:15px 14px; border-radius:14px; border:1.5px solid #2dd4bf; box-shadow:0 6px 16px rgba(13,148,136,0.22); color:#fff; display:flex; align-items:center; justify-content:space-between;">
        <div style="display:flex; align-items:center; gap:11px;">
@@ -1397,6 +1416,105 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
        <div class="pro-card-sub" data-i18n="mod_khata_sub">Digital Khata Book: Room Tracking, Auto Labour &amp; Billing</div>
      </div>
      <div class="pro-card" onclick="openUpvcQuotation()">
+       <div class="pro-card-header">
+         <div class="pro-card-icon" style="background:#f5f3ff; color:#6d28d9;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+         <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
+       </div>
+       <div class="pro-card-title" data-i18n="mod_quotation">Pro Quotation</div>
+       <div class="pro-card-sub" data-i18n="sub_quotation">Client GST Invoice &amp; PDF Bill</div>
+     </div>
+     <div class="pro-card" onclick="openScreen('customer_lookup', 'CUSTOMER BOOK')">
+       <div class="pro-card-header">
+         <div class="pro-card-icon" style="background:#eef2ff; color:#4338ca;"><i class="fa-solid fa-address-book"></i></div>
+         <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
+       </div>
+       <div class="pro-card-title" data-i18n="mod_customer_khata">Customer Khata</div>
+       <div class="pro-card-sub" data-i18n="sub_customer_khata">Client Balance &amp; Records</div>
+     </div>
+     <div class="pro-card" onclick="openScreen('order_tracker', 'ORDER & DELIVERY TRACKER')">
+       <div class="pro-card-header">
+         <div class="pro-card-icon" style="background:#f0fdf4; color:#16a34a;"><i class="fa-solid fa-truck-fast"></i></div>
+         <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
+       </div>
+       <div class="pro-card-title" data-i18n="mod_order_tracker">Order Tracker</div>
+       <div class="pro-card-sub" data-i18n="sub_order_tracker">Live Work &amp; Delivery Status</div>
+     </div>
+   </div>
+ </div>
+
+ <div id="home_ss_section" style="display:none;">
+   <div style="padding: 12px 16px 4px 16px;">
+     <div style="background:#0f172a; padding:15px 14px; border-radius:14px; border:1.5px solid #38bdf8; color:#fff; display:flex; align-items:center; justify-content:space-between;">
+       <div style="display:flex; align-items:center; gap:11px;">
+         <div style="font-size:1.95rem; color:#38bdf8;"><i class="fa-solid fa-stairs"></i></div>
+         <div>
+           <div data-i18n="ss_hub_title" style="font-size:1.02rem; font-weight:800;">SS &amp; Glass Railing Hub</div>
+           <div data-i18n="ss_hub_sub" style="font-size:0.73rem; color:#bae6fd; margin-top:2px;">Balcony &amp; Staircase • 20ft Pipe Weight • 1:1 Fish-Mouth PDF</div>
+         </div>
+       </div>
+       <span data-i18n="ss_badge_grade" style="background:#fbbf24; color:#0f172a; font-weight:800; font-size:0.68rem; padding:3px 7px; border-radius:6px;">SS 304 / 202</span>
+     </div>
+   </div>
+
+   <div class="menu-section-title" style="margin-top:14px; color:#0f172a;"><span data-i18n="sec_ss_systems">SS RAILING &amp; PIPE FABRICATION</span></div>
+   <div class="pro-card-grid">
+     <div class="pro-card" style="border:1.5px solid #0284c7;" onclick="openSsRailingPreset('BALCONY')">
+       <div class="pro-card-header">
+         <div class="pro-card-icon" style="background:#f0f9ff; color:#0284c7;"><i class="fa-solid fa-grip-lines"></i></div>
+         <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
+       </div>
+       <div class="pro-card-title" data-i18n="mod_ss_balcony">Balcony SS &amp; Glass Railing</div>
+       <div class="pro-card-sub" data-i18n="sub_ss_balcony">Straight Balcony • 7 Styles • Pillar &amp; Toughened Glass</div>
+     </div>
+
+     <div class="pro-card" style="border:1.5px solid #1e3a8a;" onclick="openSsRailingPreset('STAIR_STRAIGHT')">
+       <div class="pro-card-header">
+         <div class="pro-card-icon" style="background:#eff6ff; color:#1e3a8a;"><i class="fa-solid fa-stairs"></i></div>
+         <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
+       </div>
+       <div class="pro-card-title" data-i18n="mod_ss_stair">Staircase Railing (Slope α)</div>
+       <div class="pro-card-sub" data-i18n="sub_ss_stair">Straight / L / U / Spiral • Riser &amp; Tread Angle Cut</div>
+     </div>
+
+     <div class="pro-card" style="border:1.5px solid #0f766e;" onclick="openSsRailingTool('branch')">
+       <div class="pro-card-header">
+         <div class="pro-card-icon" style="background:#f0fdfa; color:#0f766e;"><i class="fa-solid fa-compass-drafting"></i></div>
+         <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
+       </div>
+       <div class="pro-card-title" data-i18n="mod_ss_branch">Pipe Fish-Mouth Template</div>
+       <div class="pro-card-sub" data-i18n="sub_ss_branch">1:1 Unrolled Wrap-Around Joint Cut PDF (h1..hn)</div>
+     </div>
+
+     <div class="pro-card" style="border:1.5px solid #b45309;" onclick="openSsRailingTool('weight')">
+       <div class="pro-card-header">
+         <div class="pro-card-icon" style="background:#fffbeb; color:#b45309;"><i class="fa-solid fa-weight-scale"></i></div>
+         <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
+       </div>
+       <div class="pro-card-title" data-i18n="mod_ss_weight">20ft SS Pipe Weight &amp; Rate</div>
+       <div class="pro-card-sub" data-i18n="sub_ss_weight">Round / Sq / Rec (14G–22G) Kg &amp; Price Calculator</div>
+     </div>
+
+     <div class="pro-card" style="grid-column: span 2; border: 1.5px solid #334155; background: #f8fafc;" onclick="openScreen('ss_railing', 'SS & GLASS RAILING')">
+       <div class="pro-card-header">
+         <div class="pro-card-icon" style="background:#0f172a; color:#38bdf8;"><i class="fa-solid fa-sliders"></i></div>
+         <span style="font-size:0.68rem; font-weight:800; background:#0f172a; color:#fbbf24; padding:3px 8px; border-radius:12px;">FULL STUDIO</span>
+       </div>
+       <div class="pro-card-title" style="color:#0f172a; font-size:0.96rem;" data-ss-i18n="home_title">SS &amp; Glass Railing Studio</div>
+       <div class="pro-card-sub" style="color:#334155;" data-ss-i18n="home_sub">Balcony &amp; Staircase • 7 Styles • 20ft Pipe Opt • Pipe Branch Fish-Mouth PDF</div>
+     </div>
+   </div>
+
+   <div class="menu-section-title" style="color:#0f172a;"><span data-i18n="sec_shared_tools">SHARED WORKSHOP &amp; BILLING</span></div>
+   <div class="pro-card-grid">
+     <div class="pro-card" onclick="openScreen('glass_cutting', 'GLASS CUTTING (4x8 SHEET)')">
+       <div class="pro-card-header">
+         <div class="pro-card-icon" style="background:#f0f9ff; color:#0284c7;"><i class="fa-solid fa-table-cells"></i></div>
+         <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
+       </div>
+       <div class="pro-card-title" data-i18n="mod_glass_opt">Glass 4'x8' Optimizer</div>
+       <div class="pro-card-sub" data-i18n="sub_glass_opt">Min-Waste Glass Sheet Layout &amp; PDF</div>
+     </div>
+     <div class="pro-card" onclick="openScreen('quotation', 'PRO QUOTATION')">
        <div class="pro-card-header">
          <div class="pro-card-icon" style="background:#f5f3ff; color:#6d28d9;"><i class="fa-solid fa-file-invoice-dollar"></i></div>
          <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
@@ -4640,107 +4758,239 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 
 
  <!-- ================= 7B. GLASS CUTTING & 4'x8' SHEET OPTIMIZER SCREEN ================= -->
-  <!-- ================= 13Z. FREE DESIGN STUDIO (INTERACTIVE CUSTOM CAD BUILDER v83) ================= -->
+  <!-- ================= 13Z. ALL-IN-ONE ALUMINIUM CAD STUDIO (v162 — STRICT SERIES LOCK + OFFSET/ARCH) ================= -->
  <div id="screen-cad_studio" class="screen">
-   <div class="form-box" style="border-top: 4px solid #7c3aed;">
+   <div class="form-box" style="border-top: 4px solid #1e3a8a; background:#ffffff;">
      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
        <div>
-         <div style="font-size:0.98rem; font-weight:800; color:#5b21b6;"><i class="fa-solid fa-pen-ruler"></i> FREE DESIGN STUDIO (CUSTOM CAD)</div>
-         <div style="font-size:0.71rem; color:#475569;">Tap any box in the drawing to Split, Resize, or place Door / Window / Half Wall / Jali / ACP!</div>
+         <div style="font-size:0.95rem; font-weight:800; color:#0f172a;"><i class="fa-solid fa-pen-ruler" style="color:#1e3a8a;"></i> <span data-i18n="alu_cad_title">ALL-IN-ONE ALUMINIUM CAD</span></div>
+         <div style="font-size:0.7rem; color:#475569;">Strict Series Lock • L-Shape/Offset • Slope/Arch • Workshop Exact Cuts</div>
        </div>
-       <button type="button" onclick="openCadFullScreenCustomerView()" style="background:#0284c7; color:#fff; border:none; padding:6px 10px; border-radius:7px; font-size:0.72rem; font-weight:800; cursor:pointer;">
-         <i class="fa-solid fa-expand"></i> Full-Screen
+       <button type="button" onclick="openCadFullScreenCustomerView()" style="background:#0f172a; color:#fbbf24; border:none; padding:6px 10px; border-radius:8px; font-size:0.7rem; font-weight:800; cursor:pointer;">
+         <i class="fa-solid fa-expand"></i> Full View
        </button>
      </div>
 
-     <!-- Total Wall Dimensions & Color Specs -->
+     <!-- Series Lock + Shape Controls -->
      <div class="form-grid" style="margin-bottom:8px;">
-       <div class="form-group">
-         <label style="color:#5b21b6; font-weight:700;">Total Height (In):</label>
-         <input type="number" id="cad_total_h" value="96" step="0.5" oninput="renderCadStudio()" style="font-weight:800; text-align:center;">
-       </div>
-       <div class="form-group">
-         <label style="color:#5b21b6; font-weight:700;">Total Width (In):</label>
-         <input type="number" id="cad_total_w" value="120" step="0.5" oninput="renderCadStudio()" style="font-weight:800; text-align:center;">
-       </div>
-       <div class="form-group">
-         <label style="color:#0f766e; font-weight:700;">Alu Color:</label>
-         <select id="cad_alu_color" onchange="renderCadStudio()">
-           <option value="Anodized Silver Glossy" selected>Anodized Silver</option>
-           <option value="Powder Coated Black">Powder Coated Black</option>
-           <option value="Powder Coated White">Powder Coated White</option>
-           <option value="Powder Coated Brown">Powder Coated Brown</option>
-           <option value="Anodized Golden Glossy">Anodized Golden</option>
-           <option value="Wooden Finish Teak">Wooden Finish Teak</option>
+       <div class="form-group" style="grid-column: 1 / -1;">
+         <label style="color:#1e3a8a; font-weight:800;">1. Select Aluminium Series (Strict Lock):</label>
+         <select id="cad_alu_series" onchange="onAluCadSeriesChange()" style="font-weight:800; border:1.5px solid #1e3a8a;">
+           <option value="PART_25" selected>Partition Tube 2.5"x1.5" (Fixed / H-Open / Door / 2T Slide)</option>
+           <option value="PART_20">Partition Tube 2"x1" (Fixed / H-Open / Std Door Only)</option>
+           <option value="PART_HEAVY">Partition Heavy 3"x1.5" / 4"x1.75" (All + 3T Slide / Floor Spring)</option>
+           <option value="EURO">Euro Series ONLY (Euro 40 / 42 / 45 / 50 — No Mix)</option>
+           <option value="CAS_40">40 Series Casement ONLY (40 Series Fixed / Sash)</option>
+           <option value="CAS_34">34 Series Casement ONLY (34 Series Fixed / Sash)</option>
+           <option value="SLIDE">Sliding / Domal ONLY (27x65 / 18x40 — Direct Track)</option>
          </select>
        </div>
        <div class="form-group">
-         <label style="color:#0284c7; font-weight:700;">Glass & Tube:</label>
+         <label style="color:#0f172a; font-weight:700;">Total Height (H):</label>
+         <input type="number" id="cad_total_h" value="96" step="0.5" oninput="renderCadStudio()" style="font-weight:800; text-align:center;">
+       </div>
+       <div class="form-group">
+         <label style="color:#0f172a; font-weight:700;">Total Width (W):</label>
+         <input type="number" id="cad_total_w" value="120" step="0.5" oninput="renderCadStudio()" style="font-weight:800; text-align:center;">
+       </div>
+       <div class="form-group">
+         <label style="color:#0f766e; font-weight:700;">Layout Shape:</label>
+         <select id="cad_layout_shape" onchange="onAluCadShapeChange()">
+           <option value="RECT" selected>Standard Rectangle</option>
+           <option value="L_LEFT">L-Shape / Offset (Left Tall)</option>
+           <option value="L_RIGHT">L-Shape / Offset (Right Tall)</option>
+         </select>
+       </div>
+       <div class="form-group">
+         <label style="color:#0f766e; font-weight:700;">Top Shape:</label>
+         <select id="cad_top_shape" onchange="renderCadStudio()">
+           <option value="FLAT" selected>Flat Top</option>
+           <option value="SLOPE">Slope Top</option>
+           <option value="ARCH">Arch Top</option>
+           <option value="GABLE">Gable / Peak Top</option>
+         </select>
+       </div>
+       <div class="form-group" id="cad_offset_h_wrap" style="display:none;">
+         <label style="color:#b45309; font-weight:700;">Short Side Height (In):</label>
+         <input type="number" id="cad_offset_h" value="60" step="0.5" oninput="renderCadStudio()" style="font-weight:800; text-align:center;">
+       </div>
+       <div class="form-group">
+         <label style="color:#0284c7; font-weight:700;">Unit / Color:</label>
+         <select id="cad_alu_color" onchange="renderCadStudio()">
+           <option value="Anodized Silver Glossy" selected>Silver (In)</option>
+           <option value="Powder Coated Black">Black (In)</option>
+           <option value="Powder Coated White">White (In)</option>
+           <option value="Powder Coated Brown">Brown (In)</option>
+           <option value="Anodized Golden Glossy">Golden (In)</option>
+           <option value="Wooden Finish Teak">Wooden Teak</option>
+         </select>
+       </div>
+       <div class="form-group">
+         <label style="color:#0284c7; font-weight:700;">Glass Spec:</label>
          <select id="cad_g_type" onchange="renderCadStudio()">
            <option value="5 mm Clear" selected>5 mm Clear</option>
            <option value="5 mm Tinted Black">5 mm Tinted Black</option>
            <option value="5 mm Tinted Blue">5 mm Tinted Blue</option>
            <option value="5 mm Frosted">5 mm Frosted</option>
-           <option value="5 mm One Way Brown">5 mm One Way Brown</option>
-           <option value="8 mm Toughened Clear">8 mm Toughened Clear</option>
+           <option value="5 mm One Way Brown">5 mm One Way</option>
+           <option value="8 mm Toughened Clear">8 mm Toughened</option>
+         </select>
+       </div>
+     </div>
+
+     <!-- Top Fixed / Exhaust Attachment Strip (For Window Top Clip) -->
+     <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+       <label style="display:flex; align-items:center; gap:6px; font-size:0.72rem; font-weight:800; color:#0f172a; cursor:pointer; margin:0;">
+         <input type="checkbox" id="cad_top_attach_chk" onchange="renderCadStudio()" style="width:16px; height:16px; accent-color:#0f172a;">
+         <span>Top Fixed / Exhaust Clip (মাথায় ফিক্সড/এক্সহস্ট)</span>
+       </label>
+       <div style="display:flex; gap:5px; align-items:center;">
+         <input type="number" id="cad_top_attach_h" value="15" min="6" max="36" oninput="renderCadStudio()" style="width:56px; padding:4px; font-size:0.72rem; font-weight:800; text-align:center;" title="Top Fixed Height (In)">
+         <select id="cad_top_attach_divs" onchange="renderCadStudio()" style="padding:4px 6px; font-size:0.72rem; font-weight:800;">
+           <option value="2">2 Fixed</option>
+           <option value="3" selected>3 Fixed / Exh</option>
          </select>
        </div>
      </div>
 
      <!-- Interactive CAD Drawing Canvas -->
-     <div id="cad_svg_stage" style="background:linear-gradient(180deg, #f8fafc, #e2e8f0); border:2px solid #7c3aed; border-radius:12px; padding:8px; margin-bottom:10px; text-align:center;"></div>
+     <div id="cad_svg_stage" style="background:#f8fafc; border:1.5px solid #1e3a8a; border-radius:12px; padding:8px; margin-bottom:10px; text-align:center;"></div>
 
      <!-- Selected Box Action Toolbar -->
-     <div id="cad_selected_toolbar" style="background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:10px; padding:10px; margin-bottom:10px;">
+     <div id="cad_selected_toolbar" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:10px;">
        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;">
-         <span id="cad_sel_info" style="font-size:0.75rem; font-weight:800; color:#4c1d95;">Selected Box: Tap any box above</span>
+         <span id="cad_sel_info" style="font-size:0.74rem; font-weight:800; color:#0f172a;">Selected Box: Tap any box above</span>
          <div style="display:flex; gap:5px;">
-           <button type="button" onclick="cadUndoAction()" style="background:#f59e0b; color:#fff; border:none; border-radius:6px; padding:4px 9px; font-size:0.7rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i> Undo</button>
-           <button type="button" onclick="cadResetCanvas()" style="background:#ef4444; color:#fff; border:none; border-radius:6px; padding:4px 9px; font-size:0.7rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-trash"></i> Reset</button>
+           <button type="button" onclick="cadUndoAction()" style="background:#475569; color:#fff; border:none; border-radius:6px; padding:5px 9px; font-size:0.68rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i> Undo</button>
+           <button type="button" onclick="cadResetCanvas()" style="background:#dc2626; color:#fff; border:none; border-radius:6px; padding:5px 9px; font-size:0.68rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-trash"></i> Reset</button>
          </div>
        </div>
 
-       <!-- Split & Exact Resize Controls -->
        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
-         <button type="button" onclick="cadSplitSelected('V')" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:8px 4px; font-size:0.72rem; font-weight:800; cursor:pointer;">
-           <i class="fa-solid fa-table-columns"></i> Split Left/Right
-         </button>
-         <button type="button" onclick="cadSplitSelected('H')" style="background:#0f766e; color:#fff; border:none; border-radius:7px; padding:8px 4px; font-size:0.72rem; font-weight:800; cursor:pointer;">
-           <i class="fa-solid fa-bars"></i> Split Top/Bot
-         </button>
-         <button type="button" onclick="cadResizeSelectedPrompt()" style="background:#7c3aed; color:#fff; border:none; border-radius:7px; padding:8px 4px; font-size:0.72rem; font-weight:800; cursor:pointer;">
-           <i class="fa-solid fa-ruler"></i> Set Exact Size
-         </button>
+         <button type="button" onclick="cadSplitSelected('V')" style="background:#1e3a8a; color:#fff; border:none; border-radius:7px; padding:8px 4px; font-size:0.7rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-table-columns"></i> Split L/R</button>
+         <button type="button" onclick="cadSplitSelected('H')" style="background:#0f766e; color:#fff; border:none; border-radius:7px; padding:8px 4px; font-size:0.7rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-bars"></i> Split T/B</button>
+         <button type="button" onclick="cadResizeSelectedPrompt()" style="background:#0f172a; color:#fbbf24; border:none; border-radius:7px; padding:8px 4px; font-size:0.7rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-ruler"></i> Exact Size</button>
        </div>
 
-       <!-- Fill Selected Box With Any Item -->
-       <div style="font-size:0.7rem; font-weight:800; color:#334155; margin-bottom:5px;">PUT INSIDE SELECTED BOX:</div>
-       <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:5px;">
-         <button type="button" onclick="cadSetSelectedType('GLASS')" style="background:#e0f2fe; color:#0369a1; border:1px solid #38bdf8; border-radius:6px; padding:6px 2px; font-size:0.7rem; font-weight:800; cursor:pointer;">Glass</button>
-         <button type="button" onclick="cadSetSelectedType('ACP')" style="background:#ffedd5; color:#9a3412; border:1px solid #fb923c; border-radius:6px; padding:6px 2px; font-size:0.7rem; font-weight:800; cursor:pointer;">ACP Board</button>
-         <button type="button" onclick="cadSetSelectedType('JALI')" style="background:#dcfce7; color:#166534; border:1px solid #4ade80; border-radius:6px; padding:6px 2px; font-size:0.7rem; font-weight:800; cursor:pointer;">Jali / Mesh</button>
-         <button type="button" onclick="cadSetSelectedType('DOOR_1')" style="background:#fef3c7; color:#92400e; border:1px solid #fbbf24; border-radius:6px; padding:6px 2px; font-size:0.7rem; font-weight:800; cursor:pointer;">Single Door</button>
-         <button type="button" onclick="cadSetSelectedType('DOOR_2')" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:6px; padding:6px 2px; font-size:0.7rem; font-weight:800; cursor:pointer;">Double Door</button>
-         <button type="button" onclick="cadSetSelectedType('HALF_WALL')" style="background:#e7e5e4; color:#44403c; border:1px solid #a8a29e; border-radius:6px; padding:6px 2px; font-size:0.7rem; font-weight:800; cursor:pointer;">Half Wall</button>
-         <button type="button" onclick="cadSetSelectedType('SLIDE_2T')" style="background:#ede9fe; color:#5b21b6; border:1px solid #a78bfa; border-radius:6px; padding:6px 2px; font-size:0.7rem; font-weight:800; cursor:pointer;">2T Sliding</button>
-         <button type="button" onclick="cadSetSelectedType('SLIDE_3T')" style="background:#ede9fe; color:#5b21b6; border:1px solid #8b5cf6; border-radius:6px; padding:6px 2px; font-size:0.7rem; font-weight:800; cursor:pointer;">3T Slide+Jali</button>
-         <button type="button" onclick="cadSetSelectedType('H_OPEN')" style="background:#dbeafe; color:#1d4ed8; border:1px solid #60a5fa; border-radius:6px; padding:6px 2px; font-size:0.7rem; font-weight:800; cursor:pointer;">Open Window</button>
-       </div>
+       <div id="cad_series_lock_hint" style="font-size:0.68rem; font-weight:800; color:#1e3a8a; margin-bottom:5px;">ALLOWED SECTIONS FOR SELECTED SERIES:</div>
+       <div id="cad_allowed_btns_grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:5px;"></div>
      </div>
 
      <!-- Calculate & Export Buttons -->
-     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:7px;">
-       <button type="button" class="action-btn" style="background:#7c3aed; padding:11px 6px; font-size:0.78rem; font-weight:800; border-radius:8px;" onclick="calculateCadStudioDesign()">
+     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:7px; margin-bottom:6px;">
+       <button type="button" class="action-btn" style="background:#0f172a; color:#fff; padding:11px 6px; font-size:0.78rem; font-weight:800; border-radius:8px;" onclick="calculateCadStudioDesign()">
          <i class="fa-solid fa-calculator"></i> + CALCULATE ALL
        </button>
-       <button type="button" class="action-btn" style="background:#0284c7; padding:11px 6px; font-size:0.78rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('CAD_Studio_Glass', 'Custom CAD Design', cad_glass_dict, 'cad_out')">
-         <i class="fa-solid fa-hashtag"></i> GLASS PDF
+       <button type="button" class="action-btn" style="background:#0284c7; color:#fff; padding:11px 6px; font-size:0.78rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('Alu_CAD_Glass', 'Aluminium CAD Design', cad_glass_dict, 'cad_out')">
+         <i class="fa-solid fa-file-pdf"></i> GLASS PDF
+       </button>
+     </div>
+     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:7px;">
+       <button type="button" class="action-btn" style="background:#1e3a8a; color:#fff; padding:9px 6px; font-size:0.74rem; font-weight:800; border-radius:8px;" onclick="exportCutPdf('Alu_CAD_Cutting', 'Aluminium CAD Design', 'cad_out', 'cad_out')">
+         <i class="fa-solid fa-scissors"></i> CUTTING PDF
+       </button>
+       <button type="button" class="action-btn" style="background:#0f766e; color:#fff; padding:9px 6px; font-size:0.74rem; font-weight:800; border-radius:8px;" onclick="sendAluCadToBill()">
+         <i class="fa-solid fa-file-invoice-dollar"></i> + ADD TO BILL
        </button>
      </div>
    </div>
 
-   <div class="output-label" style="color:#5b21b6;">CUSTOM DESIGN CUTTING LIST & MATERIAL SUMMARY:</div>
+   <div class="output-label" style="color:#0f172a;">ALUMINIUM CAD CUTTING LIST &amp; WORKSHOP RULES:</div>
    <div class="output-area" id="cad_out"></div>
+ </div>
+
+ <!-- ================= 13Z2. ALL-IN-ONE uPVC CAD STUDIO (v162 — SKYLINE 92mm + OFFSET/ARCH + WELD & GI) ================= -->
+ <div id="screen-upvc_cad_studio" class="screen">
+   <div class="form-box" style="border-top: 4px solid #0f766e; background:#ffffff;">
+     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+       <div>
+         <div style="font-size:0.95rem; font-weight:800; color:#0f766e;"><i class="fa-solid fa-drafting-compass"></i> <span data-i18n="upvc_cad_title">ALL-IN-ONE uPVC CAD STUDIO</span></div>
+         <div style="font-size:0.7rem; color:#475569;">Skyline 92mm / 60-112mm • Offset &amp; Arch • Auto Weld, GI Steel &amp; Beading</div>
+       </div>
+     </div>
+
+     <div class="form-grid" style="margin-bottom:8px;">
+       <div class="form-group" style="grid-column: 1 / -1;">
+         <label style="color:#0f766e; font-weight:800;">1. Select uPVC Profile / Brand Preset:</label>
+         <select id="ucad_preset" onchange="onUpvcCadPresetChange()" style="font-weight:800; border:1.5px solid #0f766e;">
+           <option value="SKYLINE_92" selected>Skyline 92mm 2-Track (F=50, S=59, Bead=16, Weld=+5mm)</option>
+           <option value="SLIDE_80">80mm Standard 2.5-Track (F=50, S=66, Bead=16, Weld=+6mm)</option>
+           <option value="SLIDE_99">99mm Standard 3-Track (F=50, S=66, Bead=16, Weld=+6mm)</option>
+           <option value="SLIDE_112">112mm Heavy 3-Track (F=52, S=86, Bead=19, Weld=+6mm)</option>
+           <option value="CASE_60">60mm uPVC Casement / French (B=35, S=78, Weld=+6mm)</option>
+           <option value="CUSTOM">Custom uPVC Profile (Edit mm Below)</option>
+         </select>
+       </div>
+       <div class="form-group">
+         <label>Total Height (mm):</label>
+         <input type="number" id="ucad_h" value="1200" step="10" oninput="renderUpvcCadStudio()" style="font-weight:800; text-align:center;">
+       </div>
+       <div class="form-group">
+         <label>Total Width (mm):</label>
+         <input type="number" id="ucad_w" value="1500" step="10" oninput="renderUpvcCadStudio()" style="font-weight:800; text-align:center;">
+       </div>
+       <div class="form-group">
+         <label>Layout Shape:</label>
+         <select id="ucad_shape" onchange="onUpvcCadShapeChange()">
+           <option value="RECT" selected>Standard Rectangle</option>
+           <option value="L_LEFT">L-Shape / Offset (Left Tall)</option>
+           <option value="L_RIGHT">L-Shape / Offset (Right Tall)</option>
+         </select>
+       </div>
+       <div class="form-group">
+         <label>Top Shape:</label>
+         <select id="ucad_top_shape" onchange="renderUpvcCadStudio()">
+           <option value="FLAT" selected>Flat Top</option>
+           <option value="SLOPE">Slope Top</option>
+           <option value="ARCH">Arch Top</option>
+           <option value="GABLE">Gable / Peak Top</option>
+         </select>
+       </div>
+       <div class="form-group" id="ucad_offset_h_wrap" style="display:none;">
+         <label style="color:#b45309;">Short Side Height (mm):</label>
+         <input type="number" id="ucad_offset_h" value="900" step="10" oninput="renderUpvcCadStudio()" style="font-weight:800; text-align:center;">
+       </div>
+       <div class="form-group">
+         <label>Panels / Shutters:</label>
+         <select id="ucad_panels" onchange="renderUpvcCadStudio()">
+           <option value="2" selected>2 Panels (2 Glass)</option>
+           <option value="3">3 Panels (2 Glass + 1 Jali)</option>
+           <option value="4">4 Panels (Center Open)</option>
+         </select>
+       </div>
+     </div>
+
+     <!-- Compact Deductions Row -->
+     <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:5px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:9px; padding:7px; margin-bottom:8px;">
+       <div><label style="font-size:0.63rem; font-weight:800; color:#0f766e;">Frame F:</label><input type="number" id="ucad_f" value="50" style="width:100%; padding:4px; font-size:0.76rem; font-weight:800; text-align:center;"></div>
+       <div><label style="font-size:0.63rem; font-weight:800; color:#0f766e;">Sash S:</label><input type="number" id="ucad_s" value="59" style="width:100%; padding:4px; font-size:0.76rem; font-weight:800; text-align:center;"></div>
+       <div><label style="font-size:0.63rem; font-weight:800; color:#0f766e;">Bead Ht:</label><input type="number" id="ucad_bead" value="16" style="width:100%; padding:4px; font-size:0.76rem; font-weight:800; text-align:center;"></div>
+       <div><label style="font-size:0.63rem; font-weight:800; color:#0f766e;">Weld (+):</label><input type="number" id="ucad_weld" value="5" style="width:100%; padding:4px; font-size:0.76rem; font-weight:800; text-align:center;"></div>
+     </div>
+
+     <!-- Interactive uPVC SVG Canvas -->
+     <div id="ucad_svg_stage" style="background:#f8fafc; border:1.5px solid #0f766e; border-radius:12px; padding:8px; margin-bottom:10px; text-align:center;"></div>
+
+     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:7px; margin-bottom:6px;">
+       <button type="button" class="action-btn" style="background:#0f766e; color:#fff; padding:11px 6px; font-size:0.78rem; font-weight:800; border-radius:8px;" onclick="calculateUpvcCadStudio()">
+         <i class="fa-solid fa-calculator"></i> + CALCULATE uPVC CAD
+       </button>
+       <button type="button" class="action-btn" style="background:#0284c7; color:#fff; padding:11px 6px; font-size:0.78rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('uPVC_CAD_Glass', 'uPVC CAD Design', ucad_glass_dict, 'ucad_out')">
+         <i class="fa-solid fa-file-pdf"></i> GLASS PDF
+       </button>
+     </div>
+     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:7px;">
+       <button type="button" class="action-btn" style="background:#1e3a8a; color:#fff; padding:9px 6px; font-size:0.74rem; font-weight:800; border-radius:8px;" onclick="exportCutPdf('uPVC_CAD_Cutting', 'uPVC CAD Design', 'ucad_out', 'ucad_out')">
+         <i class="fa-solid fa-scissors"></i> CUTTING PDF
+       </button>
+       <button type="button" class="action-btn" style="background:#0f172a; color:#fbbf24; padding:9px 6px; font-size:0.74rem; font-weight:800; border-radius:8px;" onclick="sendUpvcCadToBill()">
+         <i class="fa-solid fa-file-invoice-dollar"></i> + ADD TO BILL
+       </button>
+     </div>
+   </div>
+
+   <div class="output-label" style="color:#0f766e;">uPVC CAD CUTTING SHEET (FRAME, SASH, INTERLOCK, BEADING, GI &amp; GLASS):</div>
+   <div class="output-area" id="ucad_out"></div>
  </div>
 
 <div id="screen-glass_cutting" class="screen">
@@ -6088,7 +6338,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=158"></script>
+  <script src="app.js?v=162"></script>
 
 
 <!-- Secure Password Reset & Owner Verification Request Modal -->
