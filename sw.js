@@ -1,13 +1,13 @@
-const CACHE_NAME = 'smart-worker-pro-v155';
+const CACHE_NAME = 'smart-worker-pro-v158';
 const CORE_ASSETS = [
   './',
   './index.html',
   './index.html?source=pwa',
-  './style.css?v=107',
-  './app.js?v=155',
+  './style.css?v=158',
+  './app.js?v=158',
   './manifest.json',
   './logo.png?v=34',
-  './icon-192.png',
+  './logo.png',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js'
 ];

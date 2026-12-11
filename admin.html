@@ -522,6 +522,7 @@
 </head>
 <body>
 
+  <div id="adminDashboardShell" style="display:none;">
   <!-- Top Header Bar -->
   <div class="top-bar">
     <div class="brand">
@@ -537,6 +538,9 @@
     <div style="display:flex; align-items:center; gap:8px;">
       <button type="button" id="topHomeShortcutBtn" onclick="openAdminScreen('home', 'ADMIN DASHBOARD')" class="back-btn" style="display:none; background:#1e3a8a; border-color:#3b82f6; color:#fff;">
         <i class="fa-solid fa-table-cells-large"></i> Menu
+      </button>
+      <button type="button" id="btnAdminLockLogout" onclick="lockAdminDashboard()" class="back-btn" style="background:#7f1d1d; border-color:#ef4444; color:#fecaca;">
+        <i class="fa-solid fa-lock"></i> Lock
       </button>
       <a href="index.html" class="back-btn">
         <i class="fa-solid fa-mobile-screen"></i> App
@@ -2188,7 +2192,7 @@
     function initFirebaseLiveListener() {
       try {
         const config = {
-          apiKey: "AIzaSyBYBRTvmuf3mHuP1kveMv98idLAhJys2-M",
+          apiKey: "AIzaSyBYBRTvmuf3mHuP1kveMv104idLAhJys2-M",
           authDomain: "nisha-creations.firebaseapp.com",
           databaseURL: "https://nisha-creations-default-rtdb.firebaseio.com",
           projectId: "nisha-creations",
@@ -2603,61 +2607,109 @@
       saveAdminFormulaOverrides();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      autoFillPlanCost();
-      renderPasswordResetQueue();
-      renderSubscribers();
-      renderAdminCustomProducts();
-      loadAdminFormulaOverridesIntoForm();
-      initFirebaseLiveListener();
-    });
-  </script>
+    window.__adminDashboardBooted = false;
+    function bootAdminDashboard() {
+      var shell = document.getElementById('adminDashboardShell');
+      var gate = document.getElementById('adminLockGate');
+      if (shell) shell.style.display = 'block';
+      if (gate) gate.style.display = 'none';
+      if (!window.__adminDashboardBooted) {
+        window.__adminDashboardBooted = true;
+        autoFillPlanCost();
+        renderPasswordResetQueue();
+        renderSubscribers();
+        renderAdminCustomProducts();
+        loadAdminFormulaOverridesIntoForm();
+        initFirebaseLiveListener();
+        setTimeout(function() {
+          if (typeof qaPopulateCustomerPicker === 'function') qaPopulateCustomerPicker();
+        }, 400);
+      }
+    }
 
-  <!-- MASTER ADMIN PIN LOCK OVERLAY (SHA-256 PROTECTED) -->
-  <div id="masterAdminLockGate" style="position:fixed; inset:0; background:linear-gradient(135deg,#020617,#0f172a); z-index:999999; display:flex; align-items:center; justify-content:center; padding:20px;">
-    <div style="background:#1e293b; border:1.5px solid #334155; border-radius:18px; padding:28px 22px; width:100%; max-width:360px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-      <div style="width:58px; height:58px; border-radius:50%; background:rgba(56,189,248,0.12); color:#38bdf8; display:flex; align-items:center; justify-content:center; font-size:1.6rem; margin:0 auto 14px;">
+    function lockAdminDashboard() {
+      try {
+        sessionStorage.removeItem('sw_admin_authenticated');
+        sessionStorage.removeItem('sw_admin_gate_unlocked');
+      } catch (e) {}
+      var shell = document.getElementById('adminDashboardShell');
+      var gate = document.getElementById('adminLockGate');
+      var inp = document.getElementById('admGatePinInput');
+      var err = document.getElementById('admGateErr');
+      if (shell) shell.style.display = 'none';
+      if (gate) gate.style.display = 'flex';
+      if (inp) { inp.value = ''; inp.focus(); }
+      if (err) err.textContent = '';
+    }
+  </script>
+  </div><!-- /#adminDashboardShell -->
+
+  <!-- MANDATORY ADMIN PIN / PASSWORD LOCK GATE (SHA-256 PROTECTED, MATTE #0b132b) -->
+  <div id="adminLockGate" style="position:fixed; inset:0; background:#0b132b; z-index:999999; display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#131d36; border:1.5px solid #243354; border-radius:18px; padding:28px 22px; width:100%; max-width:360px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+      <div style="width:58px; height:58px; border-radius:50%; background:rgba(56,189,248,0.12); color:#38bdf8; display:flex; align-items:center; justify-content:center; font-size:1.6rem; margin:0 auto 14px; border:1px solid rgba(56,189,248,0.28);">
         <i class="fa-solid fa-shield-halved"></i>
       </div>
       <h3 style="color:#f8fafc; font-size:1.15rem; font-weight:800; margin-bottom:4px;">ADMIN SECURITY LOCK</h3>
-      <p style="color:#94a3b8; font-size:0.78rem; margin-bottom:18px;">Enter your 6-digit Master Admin PIN to unlock the control center</p>
-      <input type="password" id="admGatePinInput" inputmode="numeric" maxlength="12" placeholder="••••••" style="width:100%; padding:12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#38bdf8; font-size:1.35rem; font-weight:800; text-align:center; letter-spacing:6px; margin-bottom:14px;" onkeydown="if(event.key==='Enter') verifyAdminGatePin()">
-      <button type="button" onclick="verifyAdminGatePin()" style="width:100%; padding:12px; border-radius:10px; border:none; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; font-weight:800; font-size:0.92rem; cursor:pointer;">
+      <p style="color:#94a3b8; font-size:0.78rem; margin-bottom:18px;">Enter your Master Admin PIN / Password to unlock the dashboard &amp; cloud sync</p>
+      <input type="password" id="admGatePinInput" autocomplete="current-password" maxlength="24" placeholder="••••••" style="width:100%; padding:12px; border-radius:10px; border:1.5px solid #334155; background:#0b132b; color:#38bdf8; font-size:1.3rem; font-weight:800; text-align:center; letter-spacing:5px; margin-bottom:14px; outline:none;" onkeydown="if(event.key==='Enter') verifyAdminGatePin()">
+      <button type="button" onclick="verifyAdminGatePin()" style="width:100%; padding:12px; border-radius:10px; border:none; background:#0284c7; color:#fff; font-weight:800; font-size:0.92rem; cursor:pointer;">
         <i class="fa-solid fa-unlock-keyhole"></i> UNLOCK ADMIN PORTAL
       </button>
       <div id="admGateErr" style="color:#f87171; font-size:0.76rem; font-weight:700; margin-top:10px; min-height:18px;"></div>
+      <a href="index.html" style="display:inline-block; margin-top:10px; color:#94a3b8; font-size:0.74rem; text-decoration:none; font-weight:600;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Smart Worker Pro
+      </a>
     </div>
   </div>
   <script>
     (function(){
-      
       var _h = (window.location && window.location.hostname) ? String(window.location.hostname).toLowerCase().trim() : '';
       var _p = (window.location && window.location.protocol) ? String(window.location.protocol).toLowerCase() : '';
       if (_h && _p !== 'file:' && _p !== 'content:' && _h !== 'localhost' && _h !== '127.0.0.1' && _h !== 'smartworkerpro.in' && _h !== 'www.smartworkerpro.in' && !_h.endsWith('.smartworkerpro.in') && !_h.endsWith('.web.app') && !_h.endsWith('.firebaseapp.com') && !_h.endsWith('.pages.dev') && !_h.endsWith('.vercel.app') && !_h.endsWith('.netlify.app') && !_h.endsWith('.github.io')) {
-        document.body.innerHTML = '<div style="position:fixed;inset:0;background:#020617;color:#f87171;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-weight:800;padding:20px;text-align:center;">🛡️ UNAUTHORIZED DOMAIN BLOCKED — Licensed exclusively to SmartWorkerPro.in</div>';
+        document.body.innerHTML = '<div style="position:fixed;inset:0;background:#0b132b;color:#f87171;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-weight:800;padding:20px;text-align:center;">🛡️ UNAUTHORIZED DOMAIN BLOCKED — Licensed exclusively to SmartWorkerPro.in</div>';
         return;
       }
 
-      const MASTER_HASH = "584a7334e8e0e5233965da1ac78cf9b48548fd6fbb0257432436a86788276b85";
-      const PREFIX = "SW_ADMIN_MASTER_PIN_V27::";
-      if (sessionStorage.getItem('sw_admin_gate_unlocked') === MASTER_HASH) {
-        var g = document.getElementById('masterAdminLockGate');
-        if (g) g.style.display = 'none';
+      const MASTER_ADMIN_PIN_HASH = "584a7334e8e0e5233965da1ac78cf9b48548fd6fbb0257432436a86788276b85";
+      const ADMIN_PIN_SALT_PREFIX = "SW_ADMIN_MASTER_PIN_V27::";
+
+      function getAdminPinHash() {
+        return localStorage.getItem('sw_admin_pin_hash') || MASTER_ADMIN_PIN_HASH;
       }
+
       window.verifyAdminGatePin = function() {
         var inp = document.getElementById('admGatePinInput');
         var err = document.getElementById('admGateErr');
         var val = inp ? String(inp.value || '').trim() : '';
-        var activeHash = localStorage.getItem('sw_admin_pin_hash') || MASTER_HASH;
-        if (typeof sha256 === 'function' && sha256(PREFIX + val) === activeHash) {
-          sessionStorage.setItem('sw_admin_gate_unlocked', activeHash);
-          var g = document.getElementById('masterAdminLockGate');
-          if (g) g.style.display = 'none';
-        } else {
-          if (err) err.textContent = '❌ Invalid Admin Security PIN! Access Denied.';
+        if (!val) {
+          if (err) err.textContent = '❌ Please enter your Admin PIN / Password.';
+          return;
+        }
+        var activeHash = getAdminPinHash();
+        if (typeof sha256 === 'function' && sha256(ADMIN_PIN_SALT_PREFIX + val) === activeHash) {
+          sessionStorage.setItem('sw_admin_authenticated', '1');
+          if (err) err.textContent = '';
           if (inp) inp.value = '';
+          bootAdminDashboard();
+        } else {
+          if (err) err.textContent = '❌ Invalid Admin Security PIN / Password! Access Denied.';
+          if (inp) { inp.value = ''; inp.focus(); }
         }
       };
+
+      window.addEventListener('DOMContentLoaded', function() {
+        const authVal = sessionStorage.getItem('sw_admin_authenticated');
+        if (authVal === '1' || authVal === 'true') {
+          bootAdminDashboard();
+        } else {
+          var shell = document.getElementById('adminDashboardShell');
+          var gate = document.getElementById('adminLockGate');
+          if (shell) shell.style.display = 'none';
+          if (gate) gate.style.display = 'flex';
+        }
+      });
+
       document.addEventListener('contextmenu', function(e) {
         var t = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
         if (t !== 'INPUT' && t !== 'TEXTAREA') e.preventDefault();
@@ -2848,9 +2900,9 @@
       }
     }
 
-    // Auto-populate customer picker on load & after every refresh
-    setTimeout(qaPopulateCustomerPicker, 600);
-    setTimeout(qaPopulateCustomerPicker, 2500);
+    // Auto-populate customer picker only when authenticated
+    setTimeout(function() { const authVal = sessionStorage.getItem('sw_admin_authenticated'); if (authVal === '1' || authVal === 'true') qaPopulateCustomerPicker(); }, 600);
+    setTimeout(function() { const authVal = sessionStorage.getItem('sw_admin_authenticated'); if (authVal === '1' || authVal === 'true') qaPopulateCustomerPicker(); }, 2500);
 
 </script>
 

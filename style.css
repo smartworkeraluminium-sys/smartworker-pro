@@ -1276,3 +1276,88 @@ button, .pro-card, .menu-card, .nav-item, .k-btn, .action-btn, select, input, .g
   text-overflow: ellipsis;
   display: block;
 }
+
+/* =========================================================================
+   v158 Production Additions: Top Bar Layout, Khata Filter Pills & Keypad
+   Matched to Smart Worker Pro #0b132b Navy Theme
+   ========================================================================= */
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 36px;
+  flex-shrink: 0;
+}
+
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 36px;
+  flex-shrink: 0;
+}
+
+.khata-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.khata-filter-pill:hover {
+  border-color: #0b132b;
+  color: #0b132b;
+  background: #f1f5f9;
+}
+
+.khata-filter-pill.active {
+  background: #0b132b !important;
+  color: #fbbf24 !important;
+  border-color: #0b132b !important;
+  box-shadow: 0 2px 8px rgba(11, 19, 43, 0.22);
+}
+
+.khata-filter-pill:active {
+  transform: scale(0.96);
+}
+
+.ak-num,
+#screen-calculator .ak-btn.ak-num {
+  background: var(--calc-bg, #ffffff);
+  color: var(--calc-text, #0b132b);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.12s ease, transform 0.08s ease;
+}
+
+.ak-num:active,
+#screen-calculator .ak-btn.ak-num:active {
+  background: var(--calc-btn-hover, #e2e8f0) !important;
+  transform: scale(0.97);
+}
+
+@media (max-width: 480px) {
+  .top-bar-left,
+  .top-bar-right {
+    gap: 4px;
+    min-width: 32px;
+  }
+  .khata-filter-pill {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+  }
+}

@@ -30,7 +30,7 @@
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Android, Web",
     "url": "https://smartworkeraluminium-sys.github.io/smartworker-pro/",
-    "image": "https://smartworkeraluminium-sys.github.io/smartworker-pro/icon-192.png",
+    "image": "https://smartworkeraluminium-sys.github.io/smartworker-pro/logo.png",
     "description": "Aluminium, uPVC and Glass fabrication measurement, cutting list, bar & sheet optimizer, and PDF quotation app."
   }
   </script>
@@ -52,11 +52,11 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v155') caches.delete(k);
+            if (k !== 'smart-worker-pro-v158') caches.delete(k);
           });
         });
       }
-      navigator.serviceWorker.register('./sw.js?v=155').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=158').then(function(reg) {
         if (reg && reg.update) reg.update();
       }).catch(function(){});
     }
@@ -68,11 +68,11 @@
   <meta name="theme-color" content="#0b132b">
   
   <!-- App Icons for Home Screen & Favicon -->
-  <link rel="icon" type="image/png" sizes="192x192" href="https://smartworkeraluminium-sys.github.io/smartworker-pro/icon-192.png">
-  <link rel="icon" type="image/png" sizes="48x48" href="icon-192.png">
-  <link rel="shortcut icon" type="image/png" href="icon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="https://smartworkeraluminium-sys.github.io/smartworker-pro/logo.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="logo.png">
+  <link rel="shortcut icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="logo.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="logo.png">
   
   <!-- Icons & Typography (Non-Blocking Fast Load) -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -94,7 +94,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <!-- App Modular Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=107">
+  <link rel="stylesheet" href="style.css?v=158">
   <!-- Embedded Core & Visual Stylesheet for Instant 100% Offline Mobile & Desktop Rendering -->
   <!-- Stylesheet linked in head: style.css -->
   <style id="androidCalcInlineStyles">
@@ -1195,6 +1195,18 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  <div class="pro-card-title" data-i18n="mod_ceiling">Ceiling Estimator</div>
  <div class="pro-card-sub" data-i18n="sub_ceiling">False Ceiling Grid & Perimeter</div>
+ </div>
+
+ <!-- 6b. SS & Glass Railing Studio (v156) -->
+ <div class="pro-card" style="grid-column: span 2; border: 1.5px solid #334155; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);" onclick="openScreen('ss_railing', 'SS & GLASS RAILING')">
+ <div class="pro-card-header">
+ <div class="pro-card-icon" style="background:#0f172a; color:#38bdf8;">
+ <i class="fa-solid fa-stairs"></i>
+ </div>
+ <span style="font-size:0.68rem; font-weight:800; background:#0f172a; color:#fbbf24; padding:3px 8px; border-radius:12px;">SS 304 / 202 • 1:1 TEMPLATE</span>
+ </div>
+ <div class="pro-card-title" data-ss-i18n="home_title" style="color:#0f172a; font-size:0.98rem;">SS &amp; Glass Railing Studio</div>
+ <div class="pro-card-sub" data-ss-i18n="home_sub" style="color:#334155;">Balcony &amp; Staircase • 7 Styles • 20ft Pipe Opt • Pipe Branch Fish-Mouth PDF</div>
  </div>
 
  <!-- 7. Glass Cutting & 4'x8' Sheet Optimizer -->
@@ -3013,7 +3025,301 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
 
  <!-- ================= 7. CEILING ESTIMATOR SCREEN ================= -->
- <div id="screen-ceiling" class="screen">
+ <div id="screen-ss_railing" class="screen">
+  <div class="card" style="padding:12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <div style="font-size:0.86rem;font-weight:800;color:#0f172a;" data-ss-i18n="scr_title">SS &amp; Glass Railing Studio</div>
+      <select id="ss_unit" onchange="ssOnUnitChange()" style="padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.74rem;font-weight:800;background:#fff;color:#0f172a;">
+        <option value="in">Feet / Inch</option>
+        <option value="mm">Millimeter (mm)</option>
+      </select>
+    </div>
+
+    <!-- Structure & Design Pattern -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_struct">Structure / Location</label>
+        <select id="ss_struct" onchange="ssRefreshUI()">
+          <option value="BALCONY">Straight Balcony</option>
+          <option value="STAIR_STRAIGHT">Straight Staircase</option>
+          <option value="STAIR_L">L-Shape Staircase (90°)</option>
+          <option value="STAIR_U">U-Shape / Dog-Leg (180°)</option>
+          <option value="STAIR_SPIRAL">Spiral / Curved Staircase</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_style">Design Style (7 Types)</label>
+        <select id="ss_style" onchange="ssRefreshUI()">
+          <option value="PIPE_HORIZ">1. Horizontal Pipe (3/4/5 Lines)</option>
+          <option value="PIPE_VERT">2. Vertical Baluster (Child-Safe)</option>
+          <option value="PILLAR_GLASS">3. SS Pillar + Toughened Glass</option>
+          <option value="FRAMELESS">4. Frameless Side-Mount Glass</option>
+          <option value="PIPE_GLASS">5. Pipe + Half Glass Combo</option>
+          <option value="DESIGNER_PVD">6. Designer / PVD Gold Master Pillar</option>
+          <option value="WALL_HANDRAIL">7. Wall-Mounted Handrail</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Pipe Sizes, Grade & Gauge (Round, Square & Rectangle + 14G-22G) -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;">
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_master">Master Pillar</label>
+        <select id="ss_master_sz" onchange="ssRefreshUI()">
+          <option value="R|3" selected>3" Round</option>
+          <option value="R|2.5">2.5" Round</option>
+          <option value="R|2">2" Round</option>
+          <option value="S|80x80">80×80 (3") Sq</option>
+          <option value="S|60x60">60×60 (2.5") Sq</option>
+          <option value="S|50x50">50×50 (2") Sq</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_top">Top Handrail</label>
+        <select id="ss_top_sz" onchange="ssRefreshUI()">
+          <option value="R|2" selected>2" Round</option>
+          <option value="R|1.5">1.5" Round</option>
+          <option value="S|50x50">50×50 (2"×2") Sq</option>
+          <option value="S|40x40">40×40 (1.5") Sq</option>
+          <option value="REC|50x25">50×25 (2"×1") Rec</option>
+          <option value="REC|60x40">60×40 (2.5"×1.5") Rec</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_sub">Sub-Pillar</label>
+        <select id="ss_sub_sz" onchange="ssRefreshUI()">
+          <option value="R|1.5" selected>1.5" Round</option>
+          <option value="R|1.25">1.25" Round</option>
+          <option value="R|1">1" Round</option>
+          <option value="R|3/4">3/4" Round</option>
+          <option value="R|5/8">5/8" Round</option>
+          <option value="S|40x40">40×40 (1.5") Sq</option>
+          <option value="S|30x30">30×30 (1.25") Sq</option>
+          <option value="S|25x25">25×25 (1") Sq</option>
+          <option value="S|20x20">20×20 (3/4") Sq</option>
+          <option value="REC|40x20">40×20 (1.5"×3/4") Rec</option>
+          <option value="REC|25x12">25×12 (1"×1/2") Rec</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_filler">Filler Pipe</label>
+        <select id="ss_filler_sz" onchange="ssRefreshUI()">
+          <option value="R|1">1" Round</option>
+          <option value="R|7/8">7/8" Round</option>
+          <option value="R|3/4" selected>3/4" Round</option>
+          <option value="R|5/8">5/8" Round</option>
+          <option value="R|1/2">1/2" Round</option>
+          <option value="R|3/8">3/8" Round</option>
+          <option value="S|25x25">25×25 (1") Sq</option>
+          <option value="S|20x20">20×20 (3/4") Sq</option>
+          <option value="S|12x12">12×12 (1/2") Sq</option>
+          <option value="REC|25x12">25×12 (1"×1/2") Rec</option>
+          <option value="REC|10x30">10×30 (3/8"×1.25") Rec</option>
+          <option value="REC|10x40">10×40 (3/8"×1.5") Rec</option>
+          <option value="REC|50x25">50×25 (2"×1") Rec</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_grade">SS Grade / Gauge</label>
+        <select id="ss_grade" onchange="ssRefreshUI()">
+          <option value="304_14G">SS 304 • 14G</option>
+          <option value="304_16G" selected>SS 304 • 16G</option>
+          <option value="304_18G">SS 304 • 18G</option>
+          <option value="304_20G">SS 304 • 20G</option>
+          <option value="304_22G">SS 304 • 22G</option>
+          <option value="202_14G">SS 202 • 14G</option>
+          <option value="202_16G">SS 202 • 16G</option>
+          <option value="202_18G">SS 202 • 18G</option>
+          <option value="202_20G">SS 202 • 20G</option>
+          <option value="202_22G">SS 202 • 22G</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_lines">Lines / Glass</label>
+        <select id="ss_lines_glass" onchange="ssRefreshUI()">
+          <option value="3">3 Pipe Lines</option>
+          <option value="4" selected>4 Pipe Lines</option>
+          <option value="5">5 Pipe Lines</option>
+          <option value="10MM">10mm Toughened</option>
+          <option value="12MM">12mm Toughened</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Balcony Inputs -->
+    <div id="ss_balcony_box" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+      <div class="form-group" style="margin:0;">
+        <label id="ss_lbl_len">Total Length (ft)</label>
+        <input type="number" step="0.1" id="ss_len" value="15" oninput="ssRefreshUI()">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label id="ss_lbl_h">Railing Height (in)</label>
+        <input type="number" step="0.5" id="ss_h" value="36" oninput="ssRefreshUI()">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label id="ss_lbl_sp">Pillar Spacing (in)</label>
+        <input type="number" step="1" id="ss_spacing" value="36" oninput="ssRefreshUI()">
+      </div>
+    </div>
+
+    <!-- Staircase Inputs -->
+    <div id="ss_stair_box" style="display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:8px;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+        <span style="font-size:0.68rem;font-weight:800;color:#0f172a;" data-ss-i18n="lbl_stair_mode">Staircase Geometry Input:</span>
+        <select id="ss_stair_mode" onchange="ssRefreshUI()" style="padding:3px 7px;border:1px solid #94a3b8;border-radius:6px;font-size:0.68rem;font-weight:700;">
+          <option value="STEPS">By Step Riser &amp; Tread</option>
+          <option value="TOTAL">By Total Rise &amp; Run</option>
+        </select>
+      </div>
+      <div id="ss_steps_row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+        <div class="form-group" style="margin:0;"><label id="ss_lbl_riser">Riser (in)</label><input type="number" step="0.25" id="ss_riser" value="6.5" oninput="ssRefreshUI()"></div>
+        <div class="form-group" style="margin:0;"><label id="ss_lbl_tread">Tread (in)</label><input type="number" step="0.25" id="ss_tread" value="10" oninput="ssRefreshUI()"></div>
+        <div class="form-group" style="margin:0;"><label data-ss-i18n="lbl_steps">Steps</label><input type="number" step="1" id="ss_steps" value="16" oninput="ssRefreshUI()"></div>
+        <div class="form-group" style="margin:0;"><label id="ss_lbl_land">Landing (in)</label><input type="number" step="1" id="ss_landing" value="36" oninput="ssRefreshUI()"></div>
+      </div>
+      <div id="ss_total_row" style="display:none;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+        <div class="form-group" style="margin:0;"><label id="ss_lbl_trise">Total Rise (in)</label><input type="number" step="1" id="ss_tot_rise" value="104" oninput="ssRefreshUI()"></div>
+        <div class="form-group" style="margin:0;"><label id="ss_lbl_trun">Total Run (in)</label><input type="number" step="1" id="ss_tot_run" value="160" oninput="ssRefreshUI()"></div>
+        <div class="form-group" style="margin:0;"><label id="ss_lbl_land2">Landing (in)</label><input type="number" step="1" id="ss_landing2" value="36" oninput="ssRefreshUI()"></div>
+      </div>
+      <div id="ss_spiral_row" style="display:none;margin-top:6px;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span style="font-size:0.65rem;font-weight:800;color:#1d4ed8;" data-ss-i18n="lbl_spiral_bend">Curved Bending Allowance (+):</span>
+        <input type="number" step="1" id="ss_bend_allow" value="12" style="width:68px;padding:4px;border:1px solid #93c5fd;border-radius:6px;font-size:0.72rem;font-weight:800;text-align:center;" oninput="ssRefreshUI()">
+        <span id="ss_bend_unit_lbl" style="font-size:0.65rem;font-weight:700;">in</span>
+      </div>
+    </div>
+
+    <!-- Rate/Rft, Rate/Kg & Location -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px;margin-bottom:8px;">
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_rate">Rate / Rft (₹)</label>
+        <input type="number" step="10" id="ss_rate" value="650" oninput="ssRefreshUI()">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_rate_kg">Rate / Kg (₹)</label>
+        <input type="number" step="5" id="ss_rate_kg" value="240" oninput="ssRefreshUI()">
+      </div>
+      <div class="form-group" style="margin:0;">
+        <label data-ss-i18n="lbl_loc">Location / Floor</label>
+        <input type="text" id="ss_loc" placeholder="1st Floor / Balcony">
+      </div>
+    </div>
+
+    <!-- Live 2D Railing Preview Canvas -->
+    <div style="width:100%;height:230px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;overflow:hidden;margin-bottom:8px;">
+      <canvas id="ss_preview_canvas" style="width:100%;height:100%;display:block;"></canvas>
+    </div>
+
+    <!-- Main Action Buttons -->
+    <div style="display:flex;gap:6px;margin-bottom:6px;">
+      <button type="button" class="action-btn btn-calc" style="flex:1;background:#0f172a;" onclick="calculateSsRailing()" data-ss-i18n="btn_calc">+ CALCULATE RAILING</button>
+      <button type="button" class="action-btn btn-clear" style="flex:0.35;" onclick="clearSsRailing()" data-ss-i18n="btn_clear">CLEAR</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:10px;">
+      <button type="button" class="action-btn" style="background:#0f766e;padding:8px 4px;font-size:0.69rem;font-weight:800;border-radius:8px;" onclick="sendSsRailingToQuotation()" data-ss-i18n="btn_quote">SEND TO QUOTE</button>
+      <button type="button" class="action-btn" style="background:#1e3a8a;padding:8px 4px;font-size:0.69rem;font-weight:800;border-radius:8px;" onclick="exportCutPdf('SS_Railing_Cutting', 'SS & Glass Railing', 'ss_out', 'ss_mat_out')" data-ss-i18n="btn_cut_pdf">CUT / MAT PDF</button>
+      <button type="button" class="action-btn" style="background:#b45309;padding:8px 4px;font-size:0.69rem;font-weight:800;border-radius:8px;" onclick="exportHardwarePdf('SS_Railing_Hardware', 'SS & Glass Railing', 'ss_out')" data-ss-i18n="btn_hw_pdf">HARDWARE PDF</button>
+    </div>
+
+    <!-- PIPE-TO-PIPE BRANCH UNROLLED TEMPLATE (FISH-MOUTH h1..hn) -->
+    <div style="background:#f8fafc;border:1.5px solid #0284c7;border-radius:11px;padding:10px;margin-bottom:10px;">
+      <div style="font-size:0.76rem;font-weight:800;color:#0369a1;margin-bottom:6px;" data-ss-i18n="br_title">Pipe Branch Cutting / Wrap-Around Template (Fish-Mouth h1..hn)</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px;">
+        <button type="button" class="ra-s-chip" onclick="ssApplyBranchPreset(3, 2)">2" → 3" Master</button>
+        <button type="button" class="ra-s-chip" onclick="ssApplyBranchPreset(2, 1.5)">1.5" → 2" Top</button>
+        <button type="button" class="ra-s-chip" onclick="ssApplyBranchPreset(2, 0.75)">3/4" → 2" Top</button>
+        <button type="button" class="ra-s-chip" onclick="ssApplyBranchPreset(2, 0.625)">5/8" → 2" Top</button>
+        <button type="button" class="ra-s-chip" style="border-color:#0f766e;color:#0f766e;" onclick="ssApplyStairAngleToBranch()" data-ss-i18n="br_use_ang">Use Stair Slope α</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:7px;">
+        <div class="form-group" style="margin:0;"><label id="ss_br_l1_lbl">L1 (in)</label><input type="number" step="0.1" id="ss_br_l1" value="12" oninput="ssRenderBranchModule()"></div>
+        <div class="form-group" style="margin:0;"><label id="ss_br_D_lbl">D Main</label><input type="number" step="0.125" id="ss_br_D" value="3" oninput="ssRenderBranchModule()"></div>
+        <div class="form-group" style="margin:0;"><label id="ss_br_d_lbl">d Branch</label><input type="number" step="0.125" id="ss_br_d" value="2" oninput="ssRenderBranchModule()"></div>
+        <div class="form-group" style="margin:0;"><label>α (Deg)</label><input type="number" step="0.5" min="15" max="90" id="ss_br_ang" value="33" oninput="ssRenderBranchModule()"></div>
+        <div class="form-group" style="margin:0;"><label>Div (n)</label>
+          <select id="ss_br_n" onchange="ssRenderBranchModule()">
+            <option value="8">8</option>
+            <option value="12" selected>12</option>
+            <option value="16">16</option>
+            <option value="24">24</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Two Technical Canvas Diagrams: Side Elevation + Unrolled Wrap-Around Pattern -->
+      <div style="display:grid;grid-template-columns:1fr;gap:7px;margin-bottom:7px;">
+        <div style="width:100%;height:155px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
+          <canvas id="ss_br_elev_canvas" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+        <div style="width:100%;height:175px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
+          <canvas id="ss_br_flat_canvas" style="width:100%;height:100%;display:block;"></canvas>
+        </div>
+      </div>
+
+      <div id="ss_br_readout" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:7px;font-family:monospace;font-size:0.68rem;line-height:1.45;color:#0f172a;white-space:pre-wrap;margin-bottom:7px;"></div>
+      <button type="button" class="action-btn" style="width:100%;background:linear-gradient(135deg,#0284c7,#1d4ed8);color:#fff;padding:9px;font-size:0.74rem;font-weight:800;border-radius:8px;" onclick="ssDownloadWrapAroundPdf()" data-ss-i18n="br_pdf">Download 1:1 Wrap-Around PDF Template (A4)</button>
+    </div>
+
+    <!-- SS PIPE WEIGHT & RATE CALCULATOR (20 FT INDIAN STANDARD CHART: RAILING / GATE / GRILL) -->
+    <div style="background:#f8fafc;border:1.5px solid #0f766e;border-radius:11px;padding:10px;margin-bottom:10px;">
+      <div onclick="ssToggleWeightCalc()" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:6px;">
+        <span style="font-size:0.76rem;font-weight:800;color:#0f766e;" data-ss-i18n="wt_title">SS Pipe Weight &amp; Rate Calculator (20 ft Chart — Railing / Gate / Grill)</span>
+        <span id="ss_wt_chev" style="font-size:0.75rem;font-weight:800;color:#0f766e;">▼</span>
+      </div>
+      <div id="ss_wt_body" style="margin-top:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1.3fr 0.85fr;gap:5px;margin-bottom:6px;">
+          <div class="form-group" style="margin:0;">
+            <label data-ss-i18n="wt_shape">Pipe Shape</label>
+            <select id="ss_wt_shape" onchange="ssWeightShapeChanged()">
+              <option value="R">Round</option>
+              <option value="S">Square</option>
+              <option value="REC">Rectangle</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label data-ss-i18n="wt_size">Pipe Size</label>
+            <select id="ss_wt_size" onchange="ssWeightSizeChanged()"></select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label data-ss-i18n="wt_gauge">Gauge</label>
+            <select id="ss_wt_gauge" onchange="ssWeightPreviewUpdate()"></select>
+          </div>
+        </div>
+        <div id="ss_wt_live_badge" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:7px;padding:5px 8px;font-size:0.68rem;font-weight:800;color:#065f46;margin-bottom:6px;">
+          20 ft Weight: 11.2 kg | Per Ft: 0.56 kg/ft
+        </div>
+        <div style="display:grid;grid-template-columns:0.9fr 1.1fr 1fr;gap:5px;margin-bottom:7px;">
+          <div class="form-group" style="margin:0;">
+            <label data-ss-i18n="wt_qty">Quantity</label>
+            <input type="number" step="0.5" min="0.5" id="ss_wt_qty" value="2" oninput="ssWeightPreviewUpdate()">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label data-ss-i18n="wt_mode">Unit Mode</label>
+            <select id="ss_wt_mode" onchange="ssWeightPreviewUpdate()">
+              <option value="LEN20">20 ft Lengths</option>
+              <option value="FEET">Total Feet</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label data-ss-i18n="wt_rate">Rate (₹/kg)</label>
+            <input type="number" step="5" id="ss_wt_rate" value="240" oninput="ssWeightPreviewUpdate()">
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;margin-bottom:7px;">
+          <button type="button" class="action-btn" style="flex:1;background:#0f766e;color:#fff;padding:8px;font-size:0.72rem;font-weight:800;border-radius:8px;" onclick="ssAddPipeToWeightList()" data-ss-i18n="wt_add">+ Add Pipe to Estimate</button>
+          <button type="button" class="action-btn btn-clear" style="flex:0.35;padding:8px;font-size:0.7rem;" onclick="ssClearPipeWeightList()" data-ss-i18n="wt_clear">Clear List</button>
+        </div>
+        <div id="ss_wt_list_box" style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:7px;font-size:0.69rem;color:#0f172a;margin-bottom:6px;"></div>
+        <button type="button" class="action-btn" style="width:100%;background:#1e3a8a;color:#fff;padding:8px;font-size:0.72rem;font-weight:800;border-radius:8px;" onclick="ssSendPipeListToQuotation()" data-ss-i18n="wt_send_q">Send Pipe List to Pro Quotation</button>
+      </div>
+    </div>
+
+    <div class="output-area" id="ss_out"></div>
+    <div class="output-area" id="ss_mat_out"></div>
+  </div>
+</div>
+
+<div id="screen-ceiling" class="screen">
  <div class="form-box">
  <div class="form-grid">
  <div class="form-group" style="grid-column: span 2;">
@@ -5782,7 +6088,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=155"></script>
+  <script src="app.js?v=158"></script>
 
 
 <!-- Secure Password Reset & Owner Verification Request Modal -->
