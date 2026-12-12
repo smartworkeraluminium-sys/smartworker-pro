@@ -26590,3 +26590,125 @@ function sendUpvcCadToBill() {
     };
   }
 })();
+
+
+// =========================================================================
+// v163: TECHNICAL 2D BLUEPRINT SVG + DIMENSION CALLOUTS RENDERER
+// =========================================================================
+(function() {
+  if (typeof window.renderCadStudio === 'function') {
+    var origRenderCad = window.renderCadStudio;
+    window.renderCadStudio = function() {
+      origRenderCad.apply(this, arguments);
+      var stage = document.getElementById('cad_svg_stage');
+      if (!stage) return;
+
+      var H = parseFloat(document.getElementById('cad_total_h')?.value) || 96;
+      var W = parseFloat(document.getElementById('cad_total_w')?.value) || 120;
+      var shape = document.getElementById('cad_layout_shape')?.value || 'L_LEFT';
+      var topShape = document.getElementById('cad_top_shape')?.value || 'SLOPE';
+      var offH = parseFloat(document.getElementById('cad_offset_h')?.value) || 60;
+      var gType = document.getElementById('cad_g_type')?.value || '5 mm Clear';
+      var ser = document.getElementById('cad_alu_series')?.value || 'PART_25';
+      var topAttach = document.getElementById('cad_top_attach_chk')?.checked;
+      var topH = parseFloat(document.getElementById('cad_top_attach_h')?.value) || 15;
+      var topDivs = parseInt(document.getElementById('cad_top_attach_divs')?.value) || 3;
+
+      var svg = '<svg viewBox="0 0 360 270" width="100%" style="max-height:265px; display:block; margin:0 auto; background:#ffffff;">';
+      // Fine architectural blueprint grid
+      svg += '<defs><pattern id="bpGrid163" width="12" height="12" patternUnits="userSpaceOnUse">';
+      svg += '<path d="M 12 0 L 0 0 0 12" fill="none" stroke="#e2e8f0" stroke-width="0.6"/>';
+      svg += '</pattern></defs>';
+      svg += '<rect x="0" y="0" width="360" height="270" fill="url(#bpGrid163)"/>';
+
+      var x0 = 56, y0 = 42, dw = 236, dh = 172;
+      var topExtra = (topShape !== 'FLAT') ? 16 : 0;
+      var baseTopY = y0 + topExtra;
+      var baseBotY = y0 + dh;
+
+      // Top dimension line (Total Width)
+      svg += '<line x1="' + x0 + '" y1="16" x2="' + (x0 + dw) + '" y2="16" stroke="#1e293b" stroke-width="0.9"/>';
+      svg += '<line x1="' + x0 + '" y1="11" x2="' + x0 + '" y2="21" stroke="#1e293b" stroke-width="0.9"/>';
+      svg += '<line x1="' + (x0 + dw) + '" y1="11" x2="' + (x0 + dw) + '" y2="21" stroke="#1e293b" stroke-width="0.9"/>';
+      svg += '<rect x="' + (x0 + dw/2 - 38) + '" y="8" width="76" height="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.6"/>';
+      svg += '<text x="' + (x0 + dw/2) + '" y="18" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">Total W: ' + W + '"</text>';
+
+      // Left dimension line (Total Height)
+      svg += '<line x1="20" y1="' + y0 + '" x2="20" y2="' + baseBotY + '" stroke="#1e293b" stroke-width="0.9"/>';
+      svg += '<line x1="15" y1="' + y0 + '" x2="25" y2="' + y0 + '" stroke="#1e293b" stroke-width="0.9"/>';
+      svg += '<line x1="15" y1="' + baseBotY + '" x2="25" y2="' + baseBotY + '" stroke="#1e293b" stroke-width="0.9"/>';
+      svg += '<text x="12" y="' + (y0 + dh/2) + '" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle" transform="rotate(-90 12 ' + (y0 + dh/2) + ')">Total H: ' + H + '"</text>';
+
+      // Outer frame with Top Shape
+      if (topShape === 'ARCH') {
+        svg += '<path d="M ' + x0 + ' ' + baseTopY + ' Q ' + (x0 + dw/2) + ' ' + (y0 - 2) + ' ' + (x0 + dw) + ' ' + baseTopY + ' L ' + (x0 + dw) + ' ' + baseBotY + ' L ' + x0 + ' ' + baseBotY + ' Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3.2"/>';
+      } else if (topShape === 'GABLE') {
+        svg += '<polygon points="' + x0 + ',' + baseTopY + ' ' + (x0 + dw/2) + ',' + y0 + ' ' + (x0 + dw) + ',' + baseTopY + ' ' + (x0 + dw) + ',' + baseBotY + ' ' + x0 + ',' + baseBotY + '" fill="#f8fafc" stroke="#0f172a" stroke-width="3.2"/>';
+      } else if (topShape === 'SLOPE') {
+        svg += '<polygon points="' + x0 + ',' + baseTopY + ' ' + (x0 + dw) + ',' + y0 + ' ' + (x0 + dw) + ',' + baseBotY + ' ' + x0 + ',' + baseBotY + '" fill="#f8fafc" stroke="#0f172a" stroke-width="3.2"/>';
+        svg += '<text x="' + (x0 + dw*0.62) + '" y="' + (y0 + 10) + '" font-size="7.5" font-weight="800" fill="#0284c7">Slope</text>';
+      } else {
+        svg += '<rect x="' + x0 + '" y="' + baseTopY + '" width="' + dw + '" height="' + (baseBotY - baseTopY) + '" fill="#f8fafc" stroke="#0f172a" stroke-width="3.2"/>';
+      }
+
+      // Left Door / Tall bay + Right Offset / Sliding bay (2D CAD Blueprint style)
+      var leftW = Math.round(dw * 0.42);
+      var rightW = dw - leftW - 14;
+      var rx = x0 + leftW + 10;
+      var ratioOff = Math.max(0.35, Math.min(0.85, offH / Math.max(1, H)));
+      var rightH = (shape === 'RECT') ? (baseBotY - baseTopY - 12) : Math.round((baseBotY - baseTopY - 12) * ratioOff);
+      var ry = (shape === 'RECT') ? (baseTopY + 6) : (baseBotY - 6 - rightH);
+
+      // Left Door Frame & Dashed Swing Lines
+      var lx = x0 + 6, ly = baseTopY + 6, lh = baseBotY - baseTopY - 12, lw = leftW - 8;
+      svg += '<rect x="' + lx + '" y="' + ly + '" width="' + lw + '" height="' + lh + '" fill="#eff6ff" stroke="#1e293b" stroke-width="1.8"/>';
+      svg += '<line x1="' + lx + '" y1="' + ly + '" x2="' + (lx + lw) + '" y2="' + (ly + lh/2) + '" stroke="#475569" stroke-width="0.8" stroke-dasharray="3,2"/>';
+      svg += '<line x1="' + lx + '" y1="' + (ly + lh) + '" x2="' + (lx + lw) + '" y2="' + (ly + lh/2) + '" stroke="#475569" stroke-width="0.8" stroke-dasharray="3,2"/>';
+      // Handle dot
+      svg += '<circle cx="' + (lx + lw - 6) + '" cy="' + (ly + lh*0.52) + '" r="2.2" fill="#0f172a"/>';
+      // W1 dimension at bottom
+      svg += '<text x="' + (lx + lw/2) + '" y="' + (baseBotY + 13) + '" font-size="7.5" font-weight="800" fill="#0f172a" text-anchor="middle">W1: ' + Math.round(W * 0.42) + '"</text>';
+
+      // Right Offset / Sliding 2-Track Bay
+      svg += '<rect x="' + rx + '" y="' + ry + '" width="' + rightW + '" height="' + rightH + '" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8"/>';
+      var sw = (rightW - 8) / 2;
+      for (var s = 0; s < 2; s++) {
+        var sx = rx + 4 + s * sw;
+        svg += '<rect x="' + sx + '" y="' + (ry + 4) + '" width="' + sw + '" height="' + (rightH - 8) + '" fill="#ffffff" fill-opacity="0.7" stroke="#0284c7" stroke-width="1.2"/>';
+        // Diagonal glass reflection lines
+        svg += '<line x1="' + (sx + 6) + '" y1="' + (ry + rightH - 12) + '" x2="' + (sx + 16) + '" y2="' + (ry + 12) + '" stroke="#64748b" stroke-width="0.8"/>';
+        // Sliding arrows
+        var ay = ry + rightH * 0.45;
+        svg += '<line x1="' + (sx + 8) + '" y1="' + ay + '" x2="' + (sx + sw - 8) + '" y2="' + ay + '" stroke="#0f172a" stroke-width="0.9"/>';
+        svg += '<polyline points="' + (sx + sw - 12) + ',' + (ay - 2.5) + ' ' + (sx + sw - 8) + ',' + ay + ' ' + (sx + sw - 12) + ',' + (ay + 2.5) + '" fill="none" stroke="#0f172a" stroke-width="0.9"/>';
+      }
+      // Sill ledge line & W2 label
+      svg += '<line x1="' + (rx - 4) + '" y1="' + (ry + rightH + 2) + '" x2="' + (rx + rightW + 4) + '" y2="' + (ry + rightH + 2) + '" stroke="#0f172a" stroke-width="2.2"/>';
+      svg += '<text x="' + (rx + rightW/2) + '" y="' + (baseBotY + 13) + '" font-size="7.5" font-weight="800" fill="#0f172a" text-anchor="middle">W2: ' + Math.round(W * 0.58) + '"</text>';
+
+      // Top Fixed / Exhaust Clip boxes if enabled
+      if (topAttach) {
+        var fw = (rightW - 6) / topDivs;
+        for (var f = 0; f < topDivs; f++) {
+          var fx = rx + 3 + f * fw;
+          svg += '<rect x="' + fx + '" y="' + (baseTopY + 5) + '" width="' + (fw - 2) + '" height="16" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>';
+          svg += '<text x="' + (fx + fw/2 - 1) + '" y="' + (baseTopY + 15.5) + '" font-size="6.2" font-weight="800" fill="#92400e" text-anchor="middle">FIX ' + (f+1) + '</text>';
+        }
+      }
+
+      // Technical Leader Callouts (like reference 2D blueprint)
+      svg += '<line x1="' + (rx + rightW*0.35) + '" y1="' + (ry + rightH*0.72) + '" x2="296" y2="236" stroke="#0f172a" stroke-width="0.8"/>';
+      svg += '<circle cx="' + (rx + rightW*0.35) + '" cy="' + (ry + rightH*0.72) + '" r="1.8" fill="#0f172a"/>';
+      svg += '<text x="298" y="234" font-size="6.8" font-weight="800" fill="#0f172a">Glass: ' + gType.slice(0,12) + '</text>';
+      svg += '<text x="298" y="243" font-size="6.5" font-weight="700" fill="#334155">Sliding: 2-Track</text>';
+
+      // Right side height callout
+      if (shape !== 'RECT') {
+        svg += '<text x="' + (x0 + dw + 14) + '" y="' + (ry + rightH/2) + '" font-size="7.2" font-weight="800" fill="#b45309" text-anchor="middle" transform="rotate(90 ' + (x0 + dw + 14) + ',' + (ry + rightH/2) + ')">Off H: ' + offH + '"</text>';
+      }
+
+      svg += '</svg>';
+      stage.innerHTML = svg;
+    };
+  }
+})();
