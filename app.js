@@ -26982,3 +26982,247 @@ function sendUpvcCadToBill() {
     }
   };
 })();
+
+
+// =========================================================================
+// v166: PARTITION-ONLY 2D BLUEPRINT CAD STUDIO + 90-DEG CUT + TL ATTACH
+// =========================================================================
+(function() {
+  function ensurePtBlueprintHost() {
+    var host = document.getElementById('pt_cad_designer_wrapper');
+    if (!host) return false;
+    if (document.getElementById('pt_v166_blueprint_box')) return true;
+
+    host.innerHTML =
+      '<div id="pt_v166_blueprint_box" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(15,23,42,0.05);">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#f8fafc; border-bottom:1px solid #e2e8f0;">' +
+          '<span id="pt_cad_sel_info" style="font-size:0.67rem; font-weight:800; color:#0f766e;">Selected: Fixed Glass</span>' +
+          '<div style="display:flex; gap:5px;">' +
+            '<button type="button" onclick="ptCadUndo()" title="Undo" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:3px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i></button>' +
+            '<button type="button" onclick="ptCadReset()" title="Reset" style="background:#ffffff; border:1px solid #fecaca; color:#dc2626; border-radius:6px; padding:3px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-trash"></i></button>' +
+            '<button type="button" onclick="openPtCadFullScreen()" title="Full 2D" style="background:#182334; color:#ffffff; border:none; border-radius:6px; padding:3px 8px; font-size:0.66rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-expand"></i></button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="pt_cad_svg_stage" style="background:#ffffff; padding:4px 2px 6px 2px; border-bottom:1px solid #e2e8f0;"></div>' +
+        '<div style="padding:8px; background:#f8fafc;">' +
+          '<div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:5px; margin-bottom:7px;">' +
+            '<button type="button" onclick="ptV166SplitPrompt()" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:9px; padding:7px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;">' +
+              '<i class="fa-solid fa-table-columns" style="font-size:0.9rem; color:#1e293b;"></i>' +
+              '<span style="font-size:0.62rem; font-weight:800; color:#18181b;">ভাগ করুন</span>' +
+              '<span style="font-size:0.5rem; color:#64748b;">(Split)</span>' +
+            '</button>' +
+            '<button type="button" onclick="ptV166SetMat(\'DOOR_1\')" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:9px; padding:7px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;">' +
+              '<i class="fa-solid fa-door-open" style="font-size:0.9rem; color:#1e293b;"></i>' +
+              '<span style="font-size:0.62rem; font-weight:800; color:#18181b;">দরজা</span>' +
+              '<span style="font-size:0.5rem; color:#64748b;">(90° Door)</span>' +
+            '</button>' +
+            '<button type="button" onclick="ptV166ToggleSlide()" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:9px; padding:7px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;">' +
+              '<i class="fa-solid fa-right-left" style="font-size:0.9rem; color:#1e293b;"></i>' +
+              '<span style="font-size:0.62rem; font-weight:800; color:#18181b;">স্লাইডিং</span>' +
+              '<span style="font-size:0.5rem; color:#64748b;">(TL Slide)</span>' +
+            '</button>' +
+            '<button type="button" onclick="ptV166SetMat(\'GLASS\')" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:9px; padding:7px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;">' +
+              '<i class="fa-regular fa-square" style="font-size:0.9rem; color:#1e293b;"></i>' +
+              '<span style="font-size:0.62rem; font-weight:800; color:#18181b;">ফিক্সড গ্লাস</span>' +
+              '<span style="font-size:0.5rem; color:#64748b;">(Glass)</span>' +
+            '</button>' +
+            '<button type="button" onclick="ptV166ResizePrompt()" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:9px; padding:7px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;">' +
+              '<i class="fa-solid fa-up-right-and-down-left-from-center" style="font-size:0.9rem; color:#1e293b;"></i>' +
+              '<span style="font-size:0.62rem; font-weight:800; color:#18181b;">মাপ দিন</span>' +
+              '<span style="font-size:0.5rem; color:#64748b;">(Resize)</span>' +
+            '</button>' +
+          '</div>' +
+          '<div style="display:flex; gap:4px; flex-wrap:wrap;">' +
+            '<button type="button" onclick="ptV166SetMat(\'ACP\')" style="background:#ffedd5; color:#9a3412; border:1px solid #fdba74; border-radius:6px; padding:4px 7px; font-size:0.62rem; font-weight:800; cursor:pointer;">ACP Board</button>' +
+            '<button type="button" onclick="ptV166SetMat(\'JALI\')" style="background:#dcfce7; color:#166534; border:1px solid #86efac; border-radius:6px; padding:4px 7px; font-size:0.62rem; font-weight:800; cursor:pointer;">Jali / Mesh</button>' +
+            '<button type="button" onclick="ptV166SetMat(\'DOOR_2\')" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d; border-radius:6px; padding:4px 7px; font-size:0.62rem; font-weight:800; cursor:pointer;">Double Door (90°)</button>' +
+            '<button type="button" onclick="ptV166SetMat(\'WALL_MINUS\')" style="background:#e2e8f0; color:#334155; border:1px solid #cbd5e1; border-radius:6px; padding:4px 7px; font-size:0.62rem; font-weight:800; cursor:pointer;">Wall Minus (-)</button>' +
+          '</div>' +
+          '<div id="pt_v166_summary_bar" style="margin-top:7px; text-align:center; font-size:0.65rem; font-weight:800; color:#0f172a; background:#ffffff; border:1px solid #e2e8f0; border-radius:7px; padding:4px 6px;"></div>' +
+        '</div>' +
+      '</div>';
+    return true;
+  }
+
+  window.ptV166SplitPrompt = function() {
+    var dir = confirm('OK = বাম-ডান ভাগ করুন (Left / Right)\nCancel = উপর-নিচ ভাগ করুন (Top / Bottom)') ? 'V' : 'H';
+    var found = ptCadFind(pt_cad_tree, pt_cad_sel_id, null, null);
+    if (!found || found.node.kind !== 'LEAF') return;
+    ptCadSaveUndo();
+    var oldMat = found.node.mat || 'GLASS';
+    var idA = pt_cad_next_id++, idB = pt_cad_next_id++;
+    found.node.kind = 'SPLIT';
+    found.node.dir = dir;
+    found.node.ratio = 0.5;
+    found.node.a = { id: idA, kind: 'LEAF', mat: oldMat };
+    found.node.b = { id: idB, kind: 'LEAF', mat: oldMat };
+    delete found.node.mat;
+    pt_cad_sel_id = idA;
+    renderPtCadDesigner();
+  };
+
+  window.ptV166SetMat = function(mat) {
+    var found = ptCadFind(pt_cad_tree, pt_cad_sel_id, null, null);
+    if (!found || found.node.kind !== 'LEAF') return;
+    ptCadSaveUndo();
+    found.node.mat = mat;
+    renderPtCadDesigner();
+  };
+
+  window.ptV166ToggleSlide = function() {
+    var found = ptCadFind(pt_cad_tree, pt_cad_sel_id, null, null);
+    if (!found || found.node.kind !== 'LEAF') return;
+    ptCadSaveUndo();
+    var trk = document.getElementById('pt_int_win_track')?.value || '2-Track';
+    found.node.mat = (trk === '3-Track') ? 'SLIDE_3T' : 'SLIDE_2T';
+    renderPtCadDesigner();
+  };
+
+  window.ptV166ResizePrompt = function() {
+    var found = ptCadFind(pt_cad_tree, pt_cad_sel_id, null, null);
+    if (!found || !found.parent) { alert('আগে বক্সটি ভাগ করুন (Split), তারপর মাপ দিন।'); return; }
+    var pct = parseFloat(prompt('এই প্যানেলের শতাংশ (%) কত হবে? (যেমন 35 বা 50):', Math.round((found.branch === 'a' ? found.parent.ratio : (1 - found.parent.ratio)) * 100)));
+    if (isNaN(pct) || pct < 15 || pct > 85) return;
+    ptCadSaveUndo();
+    found.parent.ratio = (found.branch === 'a') ? (pct / 100) : (1 - pct / 100);
+    renderPtCadDesigner();
+  };
+
+  // Override buildPtCadSvg with Crisp Mockup-Style Technical 2D Blueprint
+  window.buildPtCadSvg = function(isFullScreen) {
+    var d = ptCadGetDims();
+    var aluColor = (typeof getModuleAluColor === 'function') ? getModuleAluColor('pt') : 'Silver';
+    var tlOn = !!document.getElementById('pt_tl_attach_chk')?.checked;
+    var winSys = document.getElementById('pt_int_win_sys')?.value || '18x40 Sliding (90°)';
+    var doorSys = document.getElementById('pt_int_door_type')?.value || 'Standard Single Door (90°)';
+    var leaves = [], splits = [], doorGroups = [];
+    ptCadLayout(pt_cad_tree, 0, 0, d.w, d.h, leaves, splits, doorGroups);
+    var disp = function(v) { return d.isMm ? toMmStr(v) : toFractionInch(v); };
+
+    var vbW = 360, vbH = 278;
+    var x0 = 46, y0 = 36, dw = 250, dh = 208;
+    var svg = '<svg id="' + (isFullScreen ? 'pt_cad_fs_svg' : 'pt_cad_svg_el') + '" viewBox="0 0 ' + vbW + ' ' + vbH + '" width="100%" style="max-height:' + (isFullScreen ? '100%' : '280px') + '; display:block; margin:0 auto; background:#ffffff;">';
+    svg += '<defs>';
+    svg += '<pattern id="ptGrid166" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M 12 0 L 0 0 0 12" fill="none" stroke="#e2e8f0" stroke-width="0.65"/></pattern>';
+    svg += '<marker id="ptArrE" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#334155"/></marker>';
+    svg += '<marker id="ptArrS" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto"><path d="M6,0 L0,3 L6,6 Z" fill="#334155"/></marker>';
+    svg += '</defs>';
+    svg += '<rect x="0" y="0" width="' + vbW + '" height="' + vbH + '" fill="url(#ptGrid166)"/>';
+
+    // Top Total Width Dimension
+    svg += '<line x1="' + x0 + '" y1="16" x2="' + (x0 + dw) + '" y2="16" stroke="#334155" stroke-width="0.9" marker-start="url(#ptArrS)" marker-end="url(#ptArrE)"/>';
+    svg += '<line x1="' + x0 + '" y1="10" x2="' + x0 + '" y2="' + (y0 - 3) + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<line x1="' + (x0 + dw) + '" y1="10" x2="' + (x0 + dw) + '" y2="' + (y0 - 3) + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<rect x="' + (x0 + dw/2 - 48) + '" y="8" width="96" height="13" fill="#ffffff" fill-opacity="0.9"/>';
+    svg += '<text x="' + (x0 + dw/2) + '" y="17.5" font-size="7.5" font-weight="800" fill="#0f172a" text-anchor="middle">Total Width: ' + disp(d.w) + '</text>';
+
+    // Left Height Dimension
+    svg += '<line x1="24" y1="' + y0 + '" x2="24" y2="' + (y0 + dh) + '" stroke="#334155" stroke-width="0.9" marker-start="url(#ptArrS)" marker-end="url(#ptArrE)"/>';
+    svg += '<line x1="18" y1="' + y0 + '" x2="' + (x0 - 3) + '" y2="' + y0 + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<line x1="18" y1="' + (y0 + dh) + '" x2="' + (x0 - 3) + '" y2="' + (y0 + dh) + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<text x="15" y="' + (y0 + dh/2) + '" font-size="7.3" font-weight="800" fill="#0f172a" text-anchor="middle" transform="rotate(-90 15 ' + (y0 + dh/2) + ')">Total Height: ' + disp(d.h) + '</text>';
+
+    // Outer 90-degree Partition Frame
+    svg += '<rect x="' + x0 + '" y="' + y0 + '" width="' + dw + '" height="' + dh + '" fill="#f8fafc" stroke="#1e293b" stroke-width="2.4"/>';
+
+    leaves.forEach(function(lf, idx) {
+      var px = x0 + (lf.x / d.w) * dw;
+      var py = y0 + (lf.y / d.h) * dh;
+      var pw = Math.max(18, (lf.w / d.w) * dw);
+      var ph = Math.max(18, (lf.h / d.h) * dh);
+      var isSel = (lf.id === pt_cad_sel_id);
+
+      svg += '<g onclick="ptCadTapBox(' + lf.id + ')" style="cursor:pointer;">';
+      svg += '<rect x="' + (px + 1.5) + '" y="' + (py + 1.5) + '" width="' + Math.max(8, pw - 3) + '" height="' + Math.max(8, ph - 3) + '" fill="#ffffff" stroke="' + (isSel ? '#0f766e' : '#334155') + '" stroke-width="' + (isSel ? '2.2' : '1.3') + '"/>';
+
+      if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') {
+        svg += '<rect x="' + (px + 6) + '" y="' + (py + 6) + '" width="' + Math.max(6, pw - 12) + '" height="' + Math.max(6, ph - 12) + '" fill="#f0f9ff" stroke="#475569" stroke-width="0.9"/>';
+        svg += '<line x1="' + (px + pw - 6) + '" y1="' + (py + 6) + '" x2="' + (px + 6) + '" y2="' + (py + ph/2) + '" stroke="#475569" stroke-width="0.9" stroke-dasharray="3.5,2.5"/>';
+        svg += '<line x1="' + (px + pw - 6) + '" y1="' + (py + ph - 6) + '" x2="' + (px + 6) + '" y2="' + (py + ph/2) + '" stroke="#475569" stroke-width="0.9" stroke-dasharray="3.5,2.5"/>';
+        svg += '<rect x="' + (px + pw - 8) + '" y="' + (py + ph * 0.48) + '" width="3.5" height="14" rx="1" fill="#cbd5e1" stroke="#334155" stroke-width="0.7"/>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph/2 - 2) + '" font-size="6.8" font-weight="800" fill="#0f172a" text-anchor="middle">' + (lf.mat === 'DOOR_2' ? 'Double Door (90°)' : 'Door (90°)') + '</text>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph/2 + 7) + '" font-size="6" font-weight="700" fill="#334155" text-anchor="middle">' + disp(lf.w) + ' × ' + disp(lf.h) + '</text>';
+      } else if (lf.mat === 'SLIDE_2T' || lf.mat === 'SLIDE_3T') {
+        var tr = (lf.mat === 'SLIDE_3T') ? 3 : 2;
+        var sw = (pw - 10) / tr;
+        if (tlOn) {
+          svg += '<rect x="' + (px + 3) + '" y="' + (py + 3) + '" width="' + Math.max(8, pw - 6) + '" height="' + Math.max(8, ph - 6) + '" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="4,2"/>';
+        }
+        for (var s = 0; s < tr; s++) {
+          var sx = px + 5 + s * sw;
+          svg += '<rect x="' + sx + '" y="' + (py + 5) + '" width="' + sw + '" height="' + Math.max(8, ph - 10) + '" fill="#f0f9ff" stroke="#475569" stroke-width="1"/>';
+          var ay = py + ph * 0.42;
+          svg += '<line x1="' + (sx + sw/2 - 7) + '" y1="' + ay + '" x2="' + (sx + sw/2 + 7) + '" y2="' + ay + '" stroke="#334155" stroke-width="0.9" marker-end="url(#ptArrE)"/>';
+        }
+        svg += '<rect x="' + (px + pw/2 - 44) + '" y="' + (py + ph * 0.56) + '" width="88" height="20" rx="3" fill="#ffffff" fill-opacity="0.88"/>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph * 0.56 + 8) + '" font-size="6.4" font-weight="800" fill="#0f172a" text-anchor="middle">' + (tlOn ? 'TL ' : '') + tr + 'T Sliding (90°)</text>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph * 0.56 + 16.5) + '" font-size="5.9" font-weight="700" fill="#334155" text-anchor="middle">' + disp(lf.w) + ' × ' + disp(lf.h) + '</text>';
+      } else {
+        var fillC = lf.mat === 'ACP' ? '#ffedd5' : (lf.mat === 'JALI' ? '#dcfce7' : (lf.mat === 'WALL_MINUS' ? '#e2e8f0' : '#e0f2fe'));
+        svg += '<rect x="' + (px + 5) + '" y="' + (py + 5) + '" width="' + Math.max(6, pw - 10) + '" height="' + Math.max(6, ph - 10) + '" fill="' + fillC + '" fill-opacity="0.72" stroke="#475569" stroke-width="0.9"/>';
+        if (lf.mat === 'GLASS') {
+          svg += '<line x1="' + (px + 10) + '" y1="' + (py + 22) + '" x2="' + (px + 20) + '" y2="' + (py + 10) + '" stroke="#94a3b8" stroke-width="0.8"/>';
+        }
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph/2 - 2) + '" font-size="6.8" font-weight="800" fill="#0f172a" text-anchor="middle">' + (lf.mat === 'WALL_MINUS' ? 'Wall (-)' : (lf.mat === 'GLASS' ? 'Fixed Glass' : lf.mat)) + '</text>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph/2 + 7) + '" font-size="6" font-weight="700" fill="#334155" text-anchor="middle">' + disp(lf.w) + ' × ' + disp(lf.h) + '</text>';
+      }
+      svg += '</g>';
+    });
+
+    svg += '<text x="' + (x0 + dw/2) + '" y="264" font-size="6.8" font-weight="800" fill="#334155" text-anchor="middle">90° Straight Cut • ' + (tlOn ? 'TL Press-Fit ON' : 'Direct Fit') + ' • Tap panel to select</text>';
+    svg += '</svg>';
+
+    var sumEl = document.getElementById('pt_v166_summary_bar');
+    if (sumEl) {
+      sumEl.textContent = '90° Cut • Door: ' + doorSys + ' • Slide: ' + winSys + (tlOn ? ' [TL চেপে যুক্ত]' : '');
+    }
+    return { svg: svg, leaves: leaves, aluColor: aluColor };
+  };
+
+  var origRenderPt = window.renderPtCadDesigner;
+  window.renderPtCadDesigner = function() {
+    ensurePtBlueprintHost();
+    if (typeof origRenderPt === 'function') origRenderPt.apply(this, arguments);
+  };
+
+  // Append 90-degree & TL Press-Fit Workshop Note to calculatePartition() output
+  if (typeof window.calculatePartition === 'function') {
+    var origCalcPtV166 = window.calculatePartition;
+    window.calculatePartition = function() {
+      var r = origCalcPtV166.apply(this, arguments);
+      var outEl = document.getElementById('pt_out');
+      if (outEl) {
+        var tlOn = !!document.getElementById('pt_tl_attach_chk')?.checked;
+        var winSys = document.getElementById('pt_int_win_sys')?.value || '18x40 Sliding (90°)';
+        var doorSys = document.getElementById('pt_int_door_type')?.value || 'Standard Single Door (90°)';
+        var trk = document.getElementById('pt_int_win_track')?.value || '2-Track';
+        var note = '\n========================================\n' +
+                   'PARTITION 90° CUTTING & TL ATTACHMENT RULES:\n' +
+                   '• Cutting Angle: ALL PROFILES 90° STRAIGHT CUT (Partition, Door & Sliding)\n' +
+                   '• Door System: ' + doorSys + ' (Euro Door Excluded)\n' +
+                   '• Sliding System: ' + winSys + ' (' + trk + ')\n' +
+                   '• Sliding Attachment: ' + (tlOn ? 'TL Section চেপে যুক্ত (T-L Press-Fit Joint with Partition Tube)' : 'Direct Frame Fit') + '\n' +
+                   '========================================\n';
+        if (outEl.textContent.indexOf('PARTITION 90° CUTTING') === -1) {
+          outEl.textContent += note;
+        }
+      }
+      return r;
+    };
+  }
+
+  // Ensure blueprint mounts whenever Partition screen opens
+  if (typeof window.openScreen === 'function') {
+    var origOpenV166 = window.openScreen;
+    window.openScreen = function(name) {
+      var r = origOpenV166.apply(this, arguments);
+      if (name === 'partition') {
+        setTimeout(function() {
+          ensurePtBlueprintHost();
+          if (typeof renderPtCadDesigner === 'function') renderPtCadDesigner();
+        }, 120);
+      }
+      return r;
+    };
+  }
+})();

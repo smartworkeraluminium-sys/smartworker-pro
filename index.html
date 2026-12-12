@@ -52,11 +52,11 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v165') caches.delete(k);
+            if (k !== 'smart-worker-pro-v166') caches.delete(k);
           });
         });
       }
-      navigator.serviceWorker.register('./sw.js?v=165').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=166').then(function(reg) {
         if (reg && reg.update) reg.update();
       }).catch(function(){});
     }
@@ -94,7 +94,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <!-- App Modular Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=165">
+  <link rel="stylesheet" href="style.css?v=166">
   <!-- Embedded Core & Visual Stylesheet for Instant 100% Offline Mobile & Desktop Rendering -->
   <!-- Stylesheet linked in head: style.css -->
   <style id="androidCalcInlineStyles">
@@ -3095,6 +3095,48 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <option value="12 mm">12 mm</option>
  </select>
  </div>
+ </div>
+
+ 
+ <div id="pt_v166_config_card" style="background:#182334; color:#ffffff; border-radius:12px; padding:10px; margin:10px 0 8px 0; border:1px solid #334155;">
+   <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+     <div>
+       <div style="font-size:0.82rem; font-weight:800; color:#ffffff;">PARTITION 2D CAD • 90° CUTTING STUDIO</div>
+       <div style="font-size:0.64rem; color:#94a3b8;">সব কাটিং 90° • Euro Door বাদে সব ডোর • 18×40 / 18×50 / 18×60 / 25×50 স্লাইডিং</div>
+     </div>
+     <span style="background:#0f766e; color:#ffffff; font-size:0.6rem; font-weight:800; padding:3px 7px; border-radius:6px; white-space:nowrap;">90° CUT ONLY</span>
+   </div>
+   <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:7px;">
+     <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); border-radius:8px; padding:5px 7px;">
+       <div style="font-size:0.58rem; color:#94a3b8; font-weight:700;">ডোর সিস্টেম (No Euro • 90°):</div>
+       <select id="pt_int_door_type" onchange="if(typeof renderPtCadDesigner==='function') renderPtCadDesigner();" style="width:100%; background:transparent; color:#ffffff; border:none; outline:none; font-size:0.68rem; font-weight:800; margin-top:2px;">
+         <option value="Standard Single Door (90°)" selected style="color:#0f172a;">Standard Single Door (90°)</option>
+         <option value="Standard Double Door (90°)" style="color:#0f172a;">Standard Double Door (90°)</option>
+         <option value="Floor Spring / Pivot Door (90°)" style="color:#0f172a;">Floor Spring / Pivot Door (90°)</option>
+         <option value="Heavy Commercial Door (90°)" style="color:#0f172a;">Heavy Commercial Door (90°)</option>
+         <option value="25x50 Door Sliding (90°)" style="color:#0f172a;">25×50 Door Sliding (90°)</option>
+       </select>
+     </div>
+     <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); border-radius:8px; padding:5px 7px;">
+       <div style="font-size:0.58rem; color:#94a3b8; font-weight:700;">স্লাইডিং উইন্ডো / ডোর (90°):</div>
+       <select id="pt_int_win_sys" onchange="if(typeof renderPtCadDesigner==='function') renderPtCadDesigner();" style="width:100%; background:transparent; color:#ffffff; border:none; outline:none; font-size:0.68rem; font-weight:800; margin-top:2px;">
+         <option value="18x40 Sliding (90°)" selected style="color:#0f172a;">18×40 Sliding Window (90°)</option>
+         <option value="18x50 Sliding (90°)" style="color:#0f172a;">18×50 Sliding Window (90°)</option>
+         <option value="18x60 Sliding (90°)" style="color:#0f172a;">18×60 Sliding Window (90°)</option>
+         <option value="25x50 Door Sliding (90°)" style="color:#0f172a;">25×50 Door / Heavy Sliding (90°)</option>
+       </select>
+     </div>
+   </div>
+   <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; background:rgba(255,255,255,0.07); padding:5px 8px; border-radius:8px;">
+     <label style="display:flex; align-items:center; gap:6px; font-size:0.68rem; font-weight:800; color:#f8fafc; margin:0; cursor:pointer;">
+       <input type="checkbox" id="pt_tl_attach_chk" checked onchange="if(typeof renderPtCadDesigner==='function') renderPtCadDesigner();" style="width:15px; height:15px; accent-color:#0f766e;">
+       <span>TL চেপে যুক্ত (Attach Sliding via T-L Section)</span>
+     </label>
+     <select id="pt_int_win_track" onchange="if(typeof renderPtCadDesigner==='function') renderPtCadDesigner();" style="background:#0f766e; color:#ffffff; border:none; border-radius:6px; padding:3px 7px; font-size:0.66rem; font-weight:800;">
+       <option value="2-Track" selected>2-Track</option>
+       <option value="3-Track">3-Track (+Jali)</option>
+     </select>
+   </div>
  </div>
 
  <div id="pt_cad_designer_wrapper" class="sw-ra-cad-host" style="margin:10px 0 12px 0;"></div>
@@ -6376,7 +6418,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=165"></script>
+  <script src="app.js?v=166"></script>
 
 
 <!-- Secure Password Reset & Owner Verification Request Modal -->
