@@ -52,11 +52,11 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v163') caches.delete(k);
+            if (k !== 'smart-worker-pro-v165') caches.delete(k);
           });
         });
       }
-      navigator.serviceWorker.register('./sw.js?v=163').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=165').then(function(reg) {
         if (reg && reg.update) reg.update();
       }).catch(function(){});
     }
@@ -94,7 +94,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <!-- App Modular Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=163">
+  <link rel="stylesheet" href="style.css?v=165">
   <!-- Embedded Core & Visual Stylesheet for Instant 100% Offline Mobile & Desktop Rendering -->
   <!-- Stylesheet linked in head: style.css -->
   <style id="androidCalcInlineStyles">
@@ -4758,149 +4758,182 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 
 
  <!-- ================= 7B. GLASS CUTTING & 4'x8' SHEET OPTIMIZER SCREEN ================= -->
-  <!-- ================= 13Z. 2D BLUEPRINT CAD STUDIO (v163 — TECHNICAL 2D GRID + CALLOUTS + STRICT SERIES LOCK) ================= -->
+  <!-- ================= 13Z. 2D CAD STUDIO (v165 — EXACT MOCKUP DESIGN + LIVE INTERACTIVE BLUEPRINT) ================= -->
  <div id="screen-cad_studio" class="screen">
-   <div class="form-box" style="border-top: 4px solid #0f172a; background:#ffffff; padding:12px;">
-     <!-- Header Bar -->
-     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
-       <div>
-         <div style="font-size:0.92rem; font-weight:800; color:#0f172a;"><i class="fa-solid fa-compass-drafting" style="color:#0284c7;"></i> 2D WINDOW &amp; DOOR BLUEPRINT STUDIO</div>
-         <div style="font-size:0.68rem; color:#475569;">Technical 2D CAD Layout • L-Shape/Offset • Sloped/Arch Top • Strict Series Lock</div>
+   <div style="background:#ffffff; border-radius:14px; overflow:hidden; border:1px solid #cbd5e1; box-shadow:0 2px 10px rgba(15,23,42,0.06);">
+     
+     <!-- DARK NAVY HEADER (Exact Match to Mockup) -->
+     <div style="background:#182334; color:#ffffff; padding:12px 12px 10px 12px;">
+       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:9px;">
+         <div style="flex:1; text-align:center;">
+           <div style="font-size:0.88rem; font-weight:800; letter-spacing:0.3px; color:#ffffff;">SMART WORKER PRO • 2D CAD STUDIO</div>
+           <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Aluminium &amp; Euro Series Window &amp; Door Editor</div>
+         </div>
+         <div style="display:flex; gap:4px; flex-shrink:0;">
+           <button type="button" onclick="cadUndoAction()" title="Undo" style="background:rgba(255,255,255,0.1); color:#e2e8f0; border:1px solid rgba(255,255,255,0.18); border-radius:7px; padding:4px 7px; font-size:0.68rem; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i></button>
+           <button type="button" onclick="cadResetCanvas()" title="Reset" style="background:rgba(255,255,255,0.1); color:#fca5a5; border:1px solid rgba(255,255,255,0.18); border-radius:7px; padding:4px 7px; font-size:0.68rem; cursor:pointer;"><i class="fa-solid fa-trash"></i></button>
+           <button type="button" onclick="openCadFullScreenCustomerView()" title="Full Screen 2D" style="background:#0f766e; color:#ffffff; border:none; border-radius:7px; padding:4px 7px; font-size:0.68rem; font-weight:700; cursor:pointer;"><i class="fa-solid fa-expand"></i></button>
+         </div>
        </div>
-       <div style="display:flex; gap:5px;">
-         <button type="button" onclick="cadUndoAction()" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; border-radius:7px; padding:5px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
-         <button type="button" onclick="cadResetCanvas()" style="background:#f1f5f9; color:#dc2626; border:1px solid #fecaca; border-radius:7px; padding:5px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;" title="Reset"><i class="fa-solid fa-trash"></i></button>
-         <button type="button" onclick="openCadFullScreenCustomerView()" style="background:#0f172a; color:#fbbf24; border:none; padding:5px 9px; border-radius:7px; font-size:0.68rem; font-weight:800; cursor:pointer;">
-           <i class="fa-solid fa-expand"></i> Full 2D
+
+       <!-- 3 META CARDS ROW (Customer | Selected Series | Glass) -->
+       <div style="display:grid; grid-template-columns: 0.9fr 1.45fr 0.9fr; gap:6px;">
+         <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:5px 7px;">
+           <div style="font-size:0.58rem; color:#94a3b8; font-weight:600;">Customer:</div>
+           <div id="cad_customer_label" style="font-size:0.68rem; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;">Nisha Creations</div>
+         </div>
+         <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:4px 6px;">
+           <div style="font-size:0.58rem; color:#94a3b8; font-weight:600;">Selected:</div>
+           <select id="cad_alu_series" onchange="onAluCadSeriesChange()" style="width:100%; background:transparent; color:#ffffff; border:none; outline:none; font-size:0.66rem; font-weight:700; padding:0; margin-top:1px; cursor:pointer;">
+             <option value="EURO" selected style="color:#0f172a;">Series Euro 40/45/50 (Strict Euro Lock)</option>
+             <option value="PART_25" style="color:#0f172a;">Partition 2.5"x1.5" + Win &amp; Door</option>
+             <option value="PART_20" style="color:#0f172a;">Partition 2"x1" (Light Only)</option>
+             <option value="PART_HEAVY" style="color:#0f172a;">Partition Heavy 3"x1.5" / 4"x1.75"</option>
+             <option value="CAS_40" style="color:#0f172a;">40 Series Casement ONLY</option>
+             <option value="CAS_34" style="color:#0f172a;">34 Series Casement ONLY</option>
+             <option value="SLIDE" style="color:#0f172a;">Sliding / Domal ONLY (Direct Track)</option>
+           </select>
+         </div>
+         <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:4px 6px;">
+           <div style="font-size:0.58rem; color:#94a3b8; font-weight:600;">Glass:</div>
+           <select id="cad_g_type" onchange="renderCadStudio()" style="width:100%; background:transparent; color:#ffffff; border:none; outline:none; font-size:0.66rem; font-weight:700; padding:0; margin-top:1px; cursor:pointer;">
+             <option value="5 mm Clear" selected style="color:#0f172a;">5 mm Clear</option>
+             <option value="5 mm Tinted Black" style="color:#0f172a;">5 mm Tinted</option>
+             <option value="5 mm Frosted" style="color:#0f172a;">5 mm Frosted</option>
+             <option value="8 mm Toughened Clear" style="color:#0f172a;">8 mm Tough</option>
+           </select>
+         </div>
+       </div>
+
+       <!-- Compact Collapsible Extra Options (Shape / Top / Color / Unit / Top Clip) -->
+       <details style="margin-top:7px;">
+         <summary style="font-size:0.63rem; color:#cbd5e1; font-weight:700; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); padding:4px 8px; border-radius:6px;">
+           <span><i class="fa-solid fa-sliders"></i> Shape, Top Arch/Slope, Color &amp; Top Clip</span>
+           <span id="cad_series_lock_hint" style="color:#38bdf8; font-size:0.6rem;">STRICT EURO LOCK</span>
+         </summary>
+         <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px; margin-top:6px;">
+           <select id="cad_layout_shape" onchange="onAluCadShapeChange()" style="padding:4px 5px; font-size:0.68rem; font-weight:700; border-radius:6px; border:none; color:#0f172a;">
+             <option value="L_LEFT" selected>L-Shape Left</option>
+             <option value="L_RIGHT">L-Shape Right</option>
+             <option value="RECT">Rectangle</option>
+           </select>
+           <select id="cad_top_shape" onchange="renderCadStudio()" style="padding:4px 5px; font-size:0.68rem; font-weight:700; border-radius:6px; border:none; color:#0f172a;">
+             <option value="ARCH" selected>Arch Top (15°)</option>
+             <option value="SLOPE">Slope Top (15°)</option>
+             <option value="FLAT">Flat Top</option>
+             <option value="GABLE">Gable Top</option>
+           </select>
+           <select id="cad_alu_color" onchange="renderCadStudio()" style="padding:4px 5px; font-size:0.68rem; font-weight:700; border-radius:6px; border:none; color:#0f172a;">
+             <option value="Anodized Silver Glossy" selected>Silver</option>
+             <option value="Powder Coated Black">Black</option>
+             <option value="Powder Coated White">White</option>
+             <option value="Powder Coated Brown">Brown</option>
+             <option value="Wooden Finish Teak">Wooden Teak</option>
+           </select>
+         </div>
+         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; background:rgba(255,255,255,0.08); padding:5px 7px; border-radius:6px;">
+           <label style="display:flex; align-items:center; gap:5px; font-size:0.65rem; font-weight:700; color:#f8fafc; margin:0; cursor:pointer;">
+             <input type="checkbox" id="cad_top_attach_chk" checked onchange="renderCadStudio()" style="width:14px; height:14px; accent-color:#0f766e;">
+             <span>Top Fixed Glass / Clip</span>
+           </label>
+           <div style="display:flex; gap:4px; align-items:center;">
+             <input type="number" id="cad_top_attach_h" value="450" min="100" max="1200" oninput="renderCadStudio()" style="width:52px; padding:2px 4px; font-size:0.66rem; font-weight:800; text-align:center; border-radius:5px; border:none; color:#0f172a;" title="Top Fixed Height">
+             <select id="cad_top_attach_divs" onchange="renderCadStudio()" style="padding:2px 4px; font-size:0.66rem; font-weight:700; border-radius:5px; border:none; color:#0f172a;">
+               <option value="1" selected>1 Fix</option>
+               <option value="2">2 Fix</option>
+               <option value="3">3 Fix/Exh</option>
+             </select>
+             <select id="cad_unit_mode" onchange="onCadUnitModeChange()" style="padding:2px 4px; font-size:0.66rem; font-weight:800; border-radius:5px; border:none; background:#0f766e; color:#ffffff;">
+               <option value="mm" selected>mm</option>
+               <option value="in">Inch</option>
+             </select>
+           </div>
+         </div>
+       </details>
+     </div>
+
+     <!-- LIVE TECHNICAL 2D BLUEPRINT CANVAS (White Grid + Crisp Callouts) -->
+     <div id="cad_svg_stage" style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:6px 4px 8px 4px; overflow:hidden;"></div>
+
+     <!-- UNCLUTTERED ACTION PANEL (Exact Match to Mockup) -->
+     <div style="background:#f8fafc; padding:10px 10px 12px 10px;">
+       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+         <span style="font-size:0.72rem; font-weight:800; color:#18181b;">সহজ অ্যাকশন প্যানেল (Action Panel):</span>
+         <span id="cad_sel_info" style="font-size:0.65rem; font-weight:700; color:#0f766e;">Selected: Sliding Pane</span>
+       </div>
+
+       <!-- 5 CLEAN ICON CARDS IN ONE ROW (Split | Door | Sliding | Fixed Glass | Resize) -->
+       <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:5px; margin-bottom:9px;">
+         <button type="button" onclick="cadSplitPromptOrToggle()" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+           <i class="fa-solid fa-table-columns" style="font-size:0.95rem; color:#1e293b;"></i>
+           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">ভাগ করুন</span>
+           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Split Panel)</span>
+         </button>
+         <button type="button" onclick="cadSetSelectedType('DOOR_1')" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+           <i class="fa-solid fa-door-open" style="font-size:0.95rem; color:#1e293b;"></i>
+           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">দরজা</span>
+           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Door)</span>
+         </button>
+         <button type="button" onclick="cadToggleSlidingType()" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+           <i class="fa-solid fa-right-left" style="font-size:0.95rem; color:#1e293b;"></i>
+           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">স্লাইডিং</span>
+           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Sliding)</span>
+         </button>
+         <button type="button" onclick="cadSetSelectedType('GLASS')" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+           <i class="fa-regular fa-square" style="font-size:0.95rem; color:#1e293b;"></i>
+           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">ফিক্সড গ্লাস</span>
+           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Fixed Glass)</span>
+         </button>
+         <button type="button" onclick="cadResizeSelectedPrompt()" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+           <i class="fa-solid fa-up-right-and-down-left-from-center" style="font-size:0.95rem; color:#1e293b;"></i>
+           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">মাপ দিন</span>
+           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Resize)</span>
+         </button>
+       </div>
+
+       <!-- Series-locked Extra Panel Types (compact pill strip, auto-populated) -->
+       <div id="cad_allowed_btns_grid" style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px;"></div>
+
+       <!-- DIMENSION INPUT BAR (Width | Height | Offset H) -->
+       <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:7px 8px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-bottom:9px;">
+         <div style="display:flex; align-items:center; gap:4px;">
+           <label style="font-size:0.64rem; font-weight:700; color:#475569; margin:0; white-space:nowrap;">Width:</label>
+           <input type="number" id="cad_total_w" value="2400" step="10" oninput="renderCadStudio()" style="width:100%; padding:4px 4px; font-size:0.72rem; font-weight:800; text-align:center; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a;">
+         </div>
+         <div style="display:flex; align-items:center; gap:4px;">
+           <label style="font-size:0.64rem; font-weight:700; color:#475569; margin:0; white-space:nowrap;">Height:</label>
+           <input type="number" id="cad_total_h" value="2100" step="10" oninput="renderCadStudio()" style="width:100%; padding:4px 4px; font-size:0.72rem; font-weight:800; text-align:center; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a;">
+         </div>
+         <div id="cad_offset_h_wrap" style="display:flex; align-items:center; gap:4px;">
+           <label style="font-size:0.64rem; font-weight:700; color:#475569; margin:0; white-space:nowrap;">Offset H:</label>
+           <input type="number" id="cad_offset_h" value="900" step="10" oninput="renderCadStudio()" style="width:100%; padding:4px 4px; font-size:0.72rem; font-weight:800; text-align:center; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a;">
+         </div>
+       </div>
+
+       <!-- LIVE SUMMARY STRIP (Exact Match to Mockup) -->
+       <div id="cad_live_summary_bar" style="text-align:center; font-size:0.68rem; font-weight:800; color:#18181b; margin-bottom:9px; padding:4px 6px; background:#ffffff; border-radius:7px; border:1px solid #e2e8f0;">
+         Euro Series: W 2400 × H 2100 mm • Total Glass: 3 Pcs • 2-Track Sliding
+       </div>
+
+       <!-- 3 MAIN ACTION BUTTONS (Cut Sheet | Export PDF | + Add to Bill) -->
+       <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:7px;">
+         <button type="button" onclick="calculateCadStudioDesign()" style="background:#1d74b8; color:#ffffff; border:none; border-radius:10px; padding:10px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 2px 4px rgba(29,116,184,0.22);">
+           <span style="font-size:0.71rem; font-weight:800;"><i class="fa-solid fa-list-check"></i> কাটিং লিস্ট</span>
+           <span style="font-size:0.57rem; opacity:0.9;">(Cut Sheet)</span>
+         </button>
+         <button type="button" onclick="exportGlassPdf('2D_CAD_Blueprint_Glass', '2D Window Blueprint', cad_glass_dict, 'cad_out')" style="background:#1c3d72; color:#ffffff; border:none; border-radius:10px; padding:10px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 2px 4px rgba(28,61,114,0.22);">
+           <span style="font-size:0.71rem; font-weight:800;"><i class="fa-solid fa-file-pdf"></i> 2D PDF ড্রয়িং</span>
+           <span style="font-size:0.57rem; opacity:0.9;">(Export PDF)</span>
+         </button>
+         <button type="button" onclick="sendAluCadToBill()" style="background:#c99628; color:#ffffff; border:none; border-radius:10px; padding:10px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 2px 4px rgba(201,150,40,0.22);">
+           <span style="font-size:0.71rem; font-weight:800;"><i class="fa-solid fa-sack-dollar"></i> বিলে যোগ করুন</span>
+           <span style="font-size:0.57rem; opacity:0.9;">(+ Add to Bill)</span>
          </button>
        </div>
      </div>
-
-     <!-- Compact Meta & Series / Shape Pills -->
-     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px;">
-       <select id="cad_alu_series" onchange="onAluCadSeriesChange()" style="flex:1; min-width:170px; padding:6px 8px; font-size:0.73rem; font-weight:800; border:1.5px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#0f172a;">
-         <option value="PART_25" selected>Series: Partition 2.5"x1.5" + Window &amp; Door</option>
-         <option value="PART_20">Series: Partition 2"x1" (Light Only)</option>
-         <option value="PART_HEAVY">Series: Partition Heavy 3"x1.5" / 4"x1.75"</option>
-         <option value="EURO">Series: Euro 40/42/45/50 ONLY (No Mix)</option>
-         <option value="CAS_40">Series: 40 Series Casement ONLY</option>
-         <option value="CAS_34">Series: 34 Series Casement ONLY</option>
-         <option value="SLIDE">Series: Sliding / Domal ONLY (Direct Track)</option>
-       </select>
-       <select id="cad_alu_color" onchange="renderCadStudio()" style="padding:6px 8px; font-size:0.72rem; font-weight:700; border:1.5px solid #cbd5e1; border-radius:8px; background:#fff; color:#0f172a;">
-         <option value="Anodized Silver Glossy" selected>Silver (In)</option>
-         <option value="Powder Coated Black">Black (In)</option>
-         <option value="Powder Coated White">White (In)</option>
-         <option value="Powder Coated Brown">Brown (In)</option>
-         <option value="Anodized Golden Glossy">Golden (In)</option>
-         <option value="Wooden Finish Teak">Wooden Teak</option>
-       </select>
-     </div>
-
-     <!-- Shape & Top Shape Row -->
-     <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-bottom:7px;">
-       <div>
-         <label style="font-size:0.62rem; font-weight:800; color:#334155;">Shape:</label>
-         <select id="cad_layout_shape" onchange="onAluCadShapeChange()" style="padding:5px 6px; font-size:0.72rem; font-weight:800;">
-           <option value="RECT">Rectangle</option>
-           <option value="L_LEFT" selected>L-Shape Left</option>
-           <option value="L_RIGHT">L-Shape Right</option>
-         </select>
-       </div>
-       <div>
-         <label style="font-size:0.62rem; font-weight:800; color:#334155;">Top Style:</label>
-         <select id="cad_top_shape" onchange="renderCadStudio()" style="padding:5px 6px; font-size:0.72rem; font-weight:800;">
-           <option value="FLAT">Flat Top</option>
-           <option value="SLOPE" selected>Slope Top</option>
-           <option value="ARCH">Arch Top</option>
-           <option value="GABLE">Gable Top</option>
-         </select>
-       </div>
-       <div>
-         <label style="font-size:0.62rem; font-weight:800; color:#334155;">Glass Spec:</label>
-         <select id="cad_g_type" onchange="renderCadStudio()" style="padding:5px 6px; font-size:0.72rem; font-weight:700;">
-           <option value="5 mm Clear" selected>5 mm Clear</option>
-           <option value="5 mm Tinted Black">5 mm Tinted</option>
-           <option value="5 mm Frosted">5 mm Frosted</option>
-           <option value="8 mm Toughened Clear">8 mm Tough</option>
-         </select>
-       </div>
-     </div>
-
-     <!-- Top Fixed / Exhaust Clip Compact Strip -->
-     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 8px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-       <label style="display:flex; align-items:center; gap:5px; font-size:0.7rem; font-weight:800; color:#0f172a; cursor:pointer; margin:0;">
-         <input type="checkbox" id="cad_top_attach_chk" onchange="renderCadStudio()" style="width:15px; height:15px; accent-color:#0f172a;">
-         <span>Top Fixed / Exhaust Clip</span>
-       </label>
-       <div style="display:flex; gap:4px; align-items:center;">
-         <input type="number" id="cad_top_attach_h" value="15" min="6" max="36" oninput="renderCadStudio()" style="width:48px; padding:3px 4px; font-size:0.7rem; font-weight:800; text-align:center;" title="Top Fixed Height">
-         <select id="cad_top_attach_divs" onchange="renderCadStudio()" style="padding:3px 5px; font-size:0.7rem; font-weight:800;">
-           <option value="2">2 Fix</option>
-           <option value="3" selected>3 Fix/Exh</option>
-         </select>
-       </div>
-     </div>
-
-     <!-- 2D Blueprint Canvas + Left Tool Rail -->
-     <div style="display:flex; gap:6px; align-items:stretch; margin-bottom:8px;">
-       <!-- Left Vertical CAD Tool Rail -->
-       <div style="width:38px; flex-shrink:0; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:5px 3px; display:flex; flex-direction:column; align-items:center; gap:5px;">
-         <button type="button" onclick="cadSplitSelected('V')" title="Split Left / Right" style="width:28px; height:28px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#0f172a; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-table-columns"></i></button>
-         <button type="button" onclick="cadSplitSelected('H')" title="Split Top / Bottom" style="width:28px; height:28px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#0f172a; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-bars"></i></button>
-         <button type="button" onclick="cadResizeSelectedPrompt()" title="Set Exact Size" style="width:28px; height:28px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#0284c7; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-ruler"></i></button>
-         <button type="button" onclick="cadSetSelectedType('DOOR_1')" title="Door Swing" style="width:28px; height:28px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#0f172a; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-door-open"></i></button>
-         <button type="button" onclick="cadSetSelectedType('SLIDE_2T')" title="2-Track Sliding" style="width:28px; height:28px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#0f172a; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-arrows-left-right"></i></button>
-         <button type="button" onclick="cadSetSelectedType('GLASS')" title="Fixed Glass" style="width:28px; height:28px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#0f172a; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-border-all"></i></button>
-         <button type="button" onclick="cadUndoAction()" title="Undo" style="width:28px; height:28px; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#475569; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i></button>
-         <button type="button" onclick="cadResetCanvas()" title="Reset" style="width:28px; height:28px; border-radius:6px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-size:0.72rem; font-weight:800; cursor:pointer;"><i class="fa-solid fa-trash"></i></button>
-       </div>
-
-       <!-- Main Technical 2D Blueprint Stage -->
-       <div id="cad_svg_stage" style="flex:1; min-width:0; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; padding:6px; overflow:hidden;"></div>
-     </div>
-
-     <!-- Selected Panel Quick Action Bar + Allowed Series Buttons -->
-     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:7px 8px; margin-bottom:8px;">
-       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
-         <span id="cad_sel_info" style="font-size:0.7rem; font-weight:800; color:#0f172a;">Panel: Tap any box</span>
-         <span id="cad_series_lock_hint" style="font-size:0.64rem; font-weight:800; color:#0284c7;">SERIES LOCK</span>
-       </div>
-       <div id="cad_allowed_btns_grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:4px;"></div>
-     </div>
-
-     <!-- Dimension Inputs Strip (W, H, Offset, + Split Panel) -->
-     <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:5px; align-items:end; margin-bottom:9px;">
-       <div>
-         <label style="font-size:0.6rem; font-weight:800; color:#475569;">W (In):</label>
-         <input type="number" id="cad_total_w" value="120" step="0.5" oninput="renderCadStudio()" style="padding:6px 4px; font-size:0.74rem; font-weight:800; text-align:center;">
-       </div>
-       <div>
-         <label style="font-size:0.6rem; font-weight:800; color:#475569;">H (In):</label>
-         <input type="number" id="cad_total_h" value="96" step="0.5" oninput="renderCadStudio()" style="padding:6px 4px; font-size:0.74rem; font-weight:800; text-align:center;">
-       </div>
-       <div id="cad_offset_h_wrap">
-         <label style="font-size:0.6rem; font-weight:800; color:#475569;">Offset (In):</label>
-         <input type="number" id="cad_offset_h" value="60" step="0.5" oninput="renderCadStudio()" style="padding:6px 4px; font-size:0.74rem; font-weight:800; text-align:center;">
-       </div>
-       <button type="button" onclick="cadSplitSelected('V')" style="background:#ffffff; color:#0284c7; border:1.5px solid #0284c7; border-radius:8px; padding:6px 8px; font-size:0.7rem; font-weight:800; cursor:pointer; white-space:nowrap;">+ Split</button>
-     </div>
-
-     <!-- 3 Main Action Buttons (Cut Sheet | Export PDF | + Add to Bill) -->
-     <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
-       <button type="button" onclick="calculateCadStudioDesign()" style="background:#0284c7; color:#fff; border:none; border-radius:9px; padding:9px 4px; font-size:0.71rem; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;">
-         <i class="fa-solid fa-list-check"></i> <span>Cut Sheet</span>
-       </button>
-       <button type="button" onclick="exportGlassPdf('2D_CAD_Blueprint_Glass', '2D Window Blueprint', cad_glass_dict, 'cad_out')" style="background:#1e3a8a; color:#fff; border:none; border-radius:9px; padding:9px 4px; font-size:0.71rem; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;">
-         <i class="fa-solid fa-file-pdf"></i> <span>2D PDF</span>
-       </button>
-       <button type="button" onclick="sendAluCadToBill()" style="background:#d97706; color:#fff; border:none; border-radius:9px; padding:9px 4px; font-size:0.71rem; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px;">
-         <i class="fa-solid fa-file-invoice-dollar"></i> <span>+ Add to Bill</span>
-       </button>
-     </div>
    </div>
 
-   <div class="output-label" style="color:#0f172a;">2D BLUEPRINT CUTTING LIST &amp; WORKSHOP RULES:</div>
+   <div class="output-label" style="color:#0f172a; margin-top:10px;">2D BLUEPRINT CUTTING LIST &amp; WORKSHOP RULES:</div>
    <div class="output-area" id="cad_out"></div>
  </div>
 
@@ -6343,7 +6376,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=163"></script>
+  <script src="app.js?v=165"></script>
 
 
 <!-- Secure Password Reset & Owner Verification Request Modal -->

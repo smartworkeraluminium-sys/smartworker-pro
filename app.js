@@ -15026,83 +15026,133 @@ function openCadFullScreenCustomerView() {
 }
 
 function calculateCadStudioDesign() {
-  var totalH = Math.max(12, parseFloat(document.getElementById('cad_total_h')?.value) || 96);
-  var totalW = Math.max(12, parseFloat(document.getElementById('cad_total_w')?.value) || 120);
+  var unitMode = document.getElementById('cad_unit_mode')?.value || 'mm';
+  var rawH = Math.max(12, parseFloat(document.getElementById('cad_total_h')?.value) || (unitMode === 'mm' ? 2100 : 84));
+  var rawW = Math.max(12, parseFloat(document.getElementById('cad_total_w')?.value) || (unitMode === 'mm' ? 2400 : 96));
+  var totalH = (unitMode === 'mm') ? (rawH / 25.4) : rawH;
+  var totalW = (unitMode === 'mm') ? (rawW / 25.4) : rawW;
   var gSpec = document.getElementById('cad_g_type')?.value || '5 mm Clear';
-  var leaves = [], splits = [];
-  cadComputeLayout(cad_tree, 0, 0, totalW, totalH, leaves, splits);
+  var ser = document.getElementById('cad_alu_series')?.value || 'EURO';
+  var rule = (typeof ALU_SERIES_RULES !== 'undefined' && ALU_SERIES_RULES[ser]) ? ALU_SERIES_RULES[ser] : { label: 'Series Euro 40/45/50', tubeFace: 1.5 };
+  var shape = document.getElementById('cad_layout_shape')?.value || 'L_LEFT';
+  var topShape = document.getElementById('cad_top_shape')?.value || 'ARCH';
+  var rawOffH = parseFloat(document.getElementById('cad_offset_h')?.value) || (unitMode === 'mm' ? 900 : 36);
+  var topAttach = !!document.getElementById('cad_top_attach_chk')?.checked;
+  var rawTopH = parseFloat(document.getElementById('cad_top_attach_h')?.value) || (unitMode === 'mm' ? 450 : 18);
+  var topH = (unitMode === 'mm') ? (rawTopH / 25.4) : rawTopH;
+  var topDivs = parseInt(document.getElementById('cad_top_attach_divs')?.value) || 1;
+  var disp = function(vIn) {
+    if (unitMode === 'mm') return Math.round(vIn * 25.4) + ' mm (' + toFractionInch(vIn) + ')';
+    return (typeof toFractionInch === 'function') ? toFractionInch(vIn) : (Number(vIn).toFixed(2) + '"');
+  };
+
+  var leaves = [], splits = [], doorGroups = [];
+  if (typeof cadComputeLayout === 'function') {
+    cadComputeLayout(cad_tree, 0, 0, totalW, totalH, leaves, splits);
+  }
+  leaves.forEach(function(lf) {
+    if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') doorGroups.push(lf);
+  });
 
   cad_glass_dict = {};
   cad_acp_list = [];
 
   var out = "========================================\n";
-  out += "FREE DESIGN STUDIO — EXACT CUTTING LIST\n";
-  out += "Total Elevation: " + toFractionInch(totalH) + " H × " + toFractionInch(totalW) + " W\n";
+  out += "SMART WORKER PRO — 2D CAD CUTTING LIST\n";
+  out += "Series: " + rule.label + " | Shape: " + shape + " / Top: " + topShape + "\n";
+  out += "Total Size: " + disp(totalH) + " H × " + disp(totalW) + " W\n";
   out += "========================================\n";
-  out += "1. FRAME & DIVIDER TUBES:\n";
-  out += "> Outer Verticals: " + toFractionInch(totalH) + " (2 pc)\n";
-  out += "> Outer Horizontals: " + toFractionInch(totalW - 3.0) + " (2 pc)\n";
+  out += "1. FRAME & DIVIDER PROFILES:\n";
+  if (ser.indexOf('PART_') === 0) {
+    out += "> Outer Verticals: " + disp(totalH) + " (2 pc)\n";
+    out += "> Outer Horizontals: " + disp(Math.max(6, totalW - (rule.tubeFace * 2))) + " (2 pc)\n";
+  } else if (ser === 'SLIDE') {
+    out += "> Direct Track Top/Bot: " + disp(totalW) + " (2 pc) | Sides: " + disp(totalH) + " (2 pc) [No Extra Partition Outer]\n";
+  } else {
+    out += "> " + rule.label + " Outer Frame (Strict Series Lock): H " + disp(totalH) + " (2 pc) × W " + disp(totalW) + " (2 pc)\n";
+  }
+
   doorGroups.forEach(function(dg, idx) {
-    const dv = Math.max(24, dg.h - 1.75), drw = Math.max(8, dg.w - 3.5);
-    out += `> Custom Multi-Part Door #${idx + 1} (${disp(dg.h)} × ${disp(dg.w)}): Vertical Stiles ${disp(dv)} (2 pc) | Top/Bot Rails ${disp(drw)} (2 pc) | Hinges 3 pc + Lock 1 Set\n`;
-    pt_buckets["Door Sash"].push(dv, dv, drw, drw);
-  });
-  splits.forEach(function(sp, idx) {
-    out += "> Divider #" + (idx + 1) + " (" + (sp.dir === 'V' ? 'Vertical Post' : 'Horizontal Transom') + "): " + toFractionInch(Math.max(4, sp.len - 1.5)) + " (1 pc)\n";
+    var dv = Math.max(24, dg.h - 1.75), drw = Math.max(8, dg.w - 3.5);
+    var note = ser.indexOf('PART_') === 0 ? 'Partition Tube Outer — No Extra Door Outer' : rule.label + ' Door Profile';
+    out += "> Door #" + (idx + 1) + " [" + note + "]: Vertical Stiles " + disp(dv) + " (2 pc) | Top/Bot Rails " + disp(drw) + " (2 pc) | Hinges 3 pc + Lock 1 Set\n";
   });
 
-  out += "\n2. SECTION-BY-SECTION PANELS & DOORS/WINDOWS:\n";
+  splits.forEach(function(sp, idx) {
+    out += "> Mullion/Divider #" + (idx + 1) + " (" + (sp.dir === 'V' ? 'Vertical Post' : 'Horizontal Transom') + "): " + disp(Math.max(4, sp.len - rule.tubeFace)) + " (1 pc)\n";
+  });
+
   var totG = 0, totGSqFt = 0, totAcp = 0, totJali = 0;
+  if (topAttach) {
+    var eachTopW = Math.max(4, (totalW - ((topDivs + 1) * rule.tubeFace)) / topDivs);
+    var topG_H = Math.max(4, topH - 1.75);
+    var topG_W = Math.max(4, eachTopW - 1.75);
+    var topSq = (topG_H * topG_W * topDivs) / 144;
+    out += "> Top Fixed Glass / Clip (" + topDivs + " pc @ " + disp(topH) + " H): Glass " + disp(topG_H) + " × " + disp(topG_W) + " (" + topDivs + " pc)\n";
+    var gKeyT = toFractionInch(topG_H) + " x " + toFractionInch(topG_W) + " (Top Fixed) || " + gSpec;
+    cad_glass_dict[gKeyT] = (cad_glass_dict[gKeyT] || 0) + topDivs;
+    totG += topDivs; totGSqFt += topSq;
+  }
+
+  out += "\n2. SECTION-BY-SECTION PANELS & GLASS:\n";
   leaves.forEach(function(lf, idx) {
     var tag = "Box #" + (idx + 1);
-    var cw = Math.max(3, lf.w - 1.75), ch = Math.max(3, lf.h - 1.75);
+    var effH = lf.h;
+    if (shape === 'L_LEFT' && lf.x > totalW * 0.3) effH = Math.max(12, totalH - ((unitMode === 'mm') ? (rawOffH / 25.4) : rawOffH));
+    if (shape === 'L_RIGHT' && (lf.x + lf.w) < totalW * 0.7) effH = Math.max(12, totalH - ((unitMode === 'mm') ? (rawOffH / 25.4) : rawOffH));
+    var cw = Math.max(3, lf.w - 1.75), ch = Math.max(3, effH - 1.75);
     if (lf.mat === 'HALF_WALL') {
-      out += "• " + tag + " [HALF WALL (Brick/Civil)]: " + toFractionInch(lf.h) + " H × " + toFractionInch(lf.w) + " W (No Alu/Glass)\n";
+      out += "• " + tag + " [HALF WALL]: " + disp(effH) + " H × " + disp(lf.w) + " W (Brick/Civil)\n";
     } else if (lf.mat === 'ACP') {
-      out += "• " + tag + " [ACP BOARD]: " + toFractionInch(ch) + " × " + toFractionInch(cw) + " (1 pc)\n";
+      out += "• " + tag + " [ACP BOARD]: " + disp(ch) + " × " + disp(cw) + " (1 pc)\n";
       totAcp++;
       cad_acp_list.push({ rowTag: tag, cutStr: toFractionInch(ch) + ' x ' + toFractionInch(cw), h_in: ch, w_in: cw, qty: 1, buyLabel: '', areaSqFt: (ch * cw) / 144 });
     } else if (lf.mat === 'JALI') {
-      out += "• " + tag + " [JALI / MESH]: " + toFractionInch(ch) + " × " + toFractionInch(cw) + " (1 pc)\n";
+      out += "• " + tag + " [JALI / MESH]: " + disp(ch) + " × " + disp(cw) + " (1 pc)\n";
       totJali++;
     } else if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') {
       var nL = (lf.mat === 'DOOR_2') ? 2 : 1;
-      var lw = (lf.w - 1.5) / nL;
-      var dgH = Math.max(6, (lf.h - 8) * 0.62), dgW = Math.max(4, lw - 3.25);
-      out += "• " + tag + " [" + (nL === 2 ? 'DOUBLE DOOR' : 'SINGLE DOOR') + "]: Frame " + toFractionInch(lf.h) + " × " + toFractionInch(lf.w) + " | Top Glass: " + toFractionInch(dgH) + " × " + toFractionInch(dgW) + " (" + nL + " pc)\n";
-      cad_glass_dict[toFractionInch(dgH) + " x " + toFractionInch(dgW) + " (" + tag + " Door) || " + gSpec] = (cad_glass_dict[toFractionInch(dgH) + " x " + toFractionInch(dgW) + " (" + tag + " Door) || " + gSpec] || 0) + nL;
+      var lw = Math.max(6, (lf.w - 1.5) / nL);
+      var dgH = Math.max(6, (effH - 8) * 0.65), dgW = Math.max(4, lw - 3.25);
+      out += "• " + tag + " [" + (nL === 2 ? 'DOUBLE DOOR' : 'SINGLE DOOR') + "]: Shutter " + disp(effH - 0.5) + " H × " + disp(lw) + " W | Glass: " + disp(dgH) + " × " + disp(dgW) + " (" + nL + " pc)\n";
+      var gKeyD = toFractionInch(dgH) + " x " + toFractionInch(dgW) + " (" + tag + " Door) || " + gSpec;
+      cad_glass_dict[gKeyD] = (cad_glass_dict[gKeyD] || 0) + nL;
       totG += nL; totGSqFt += (dgH * dgW * nL) / 144;
     } else if (lf.mat === 'SLIDE_2T' || lf.mat === 'SLIDE_3T') {
       var tr = (lf.mat === 'SLIDE_3T') ? 3 : 2;
-      var wgH = Math.max(4, lf.h - 5.5), wgW = Math.max(4, (lf.w - 3.0) / tr);
-      out += "• " + tag + " [" + tr + "-TRACK SLIDING]: Glass " + toFractionInch(wgH) + " × " + toFractionInch(wgW) + " (2 pc)" + (tr === 3 ? " + 1 Jali" : "") + "\n";
-      cad_glass_dict[toFractionInch(wgH) + " x " + toFractionInch(wgW) + " (" + tag + " Slide) || " + gSpec] = (cad_glass_dict[toFractionInch(wgH) + " x " + toFractionInch(wgW) + " (" + tag + " Slide) || " + gSpec] || 0) + 2;
+      var wgH = Math.max(4, effH - 5.5), wgW = Math.max(4, (lf.w - 3.0) / tr);
+      out += "• " + tag + " [" + tr + "-TRACK SLIDING]: Glass " + disp(wgH) + " × " + disp(wgW) + " (2 pc)" + (tr === 3 ? " + 1 Jali" : "") + "\n";
+      var gKeyS = toFractionInch(wgH) + " x " + toFractionInch(wgW) + " (" + tag + " Slide) || " + gSpec;
+      cad_glass_dict[gKeyS] = (cad_glass_dict[gKeyS] || 0) + 2;
       totG += 2; totGSqFt += (wgH * wgW * 2) / 144;
       if (tr === 3) totJali++;
     } else if (lf.mat === 'H_OPEN') {
-      var oh = Math.max(4, lf.h - 3.0), ow = Math.max(4, lf.w - 3.0);
-      out += "• " + tag + " [OPENABLE WINDOW]: Glass " + toFractionInch(oh) + " × " + toFractionInch(ow) + " (1 pc)\n";
-      cad_glass_dict[toFractionInch(oh) + " x " + toFractionInch(ow) + " (" + tag + " OpenWin) || " + gSpec] = (cad_glass_dict[toFractionInch(oh) + " x " + toFractionInch(ow) + " (" + tag + " OpenWin) || " + gSpec] || 0) + 1;
+      var oh = Math.max(4, effH - 3.0), ow = Math.max(4, lf.w - 3.0);
+      out += "• " + tag + " [OPENABLE SASH]: Glass " + disp(oh) + " × " + disp(ow) + " (1 pc)\n";
+      var gKeyO = toFractionInch(oh) + " x " + toFractionInch(ow) + " (" + tag + " Open) || " + gSpec;
+      cad_glass_dict[gKeyO] = (cad_glass_dict[gKeyO] || 0) + 1;
       totG += 1; totGSqFt += (oh * ow) / 144;
     } else {
-      out += "• " + tag + " [FIXED GLASS]: " + toFractionInch(ch) + " × " + toFractionInch(cw) + " (1 pc)\n";
-      cad_glass_dict[toFractionInch(ch) + " x " + toFractionInch(cw) + " (" + tag + " Glass) || " + gSpec] = (cad_glass_dict[toFractionInch(ch) + " x " + toFractionInch(cw) + " (" + tag + " Glass) || " + gSpec] || 0) + 1;
-      totG += 1; totGSqFt += (ch * cw) / 144;
+      var sq = (ch * cw) / 144;
+      out += "• " + tag + " [FIXED GLASS]: " + disp(ch) + " × " + disp(cw) + " (1 pc | " + sq.toFixed(2) + " Sq.Ft)\n";
+      var gKeyG = toFractionInch(ch) + " x " + toFractionInch(cw) + " (" + tag + " Glass) || " + gSpec;
+      cad_glass_dict[gKeyG] = (cad_glass_dict[gKeyG] || 0) + 1;
+      totG += 1; totGSqFt += sq;
     }
   });
 
   out += "\n----------------------------------------\n";
-  out += "• TOTAL GLASS: " + totG + " Pcs (" + totGSqFt.toFixed(2) + " Sq.Ft) -> Tap 'GLASS PDF'\n";
+  out += "• TOTAL GLASS: " + totG + " Pcs (" + totGSqFt.toFixed(2) + " Sq.Ft) -> Tap '2D PDF ড্রয়িং'\n";
   if (totAcp > 0) out += "• TOTAL ACP PANELS: " + totAcp + " Pcs\n";
-  if (totJali > 0) out += "• TOTAL JALI / MESH PANELS: " + totJali + " Pcs\n";
+  if (totJali > 0) out += "• TOTAL JALI / MESH: " + totJali + " Pcs\n";
 
   var outEl = document.getElementById('cad_out');
   if (outEl) {
     outEl.textContent = out;
-    outEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    outEl.style.display = 'block';
+    outEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
-
 
 // =========================================================================
 // PARTITION MASTER — INTEGRATED TOUCH-DRAG CAD DESIGNER (v84)
@@ -26592,123 +26642,343 @@ function sendUpvcCadToBill() {
 })();
 
 
+
+
 // =========================================================================
-// v163: TECHNICAL 2D BLUEPRINT SVG + DIMENSION CALLOUTS RENDERER
+// v165: EXACT MOCKUP 2D CAD STUDIO RENDERER + INTERACTIVE SPLIT + BILL SETTINGS LINK
 // =========================================================================
 (function() {
-  if (typeof window.renderCadStudio === 'function') {
-    var origRenderCad = window.renderCadStudio;
-    window.renderCadStudio = function() {
-      origRenderCad.apply(this, arguments);
-      var stage = document.getElementById('cad_svg_stage');
-      if (!stage) return;
+  // Default tree matches mockup: Left Door (900mm / 37.5%) + Right 2-Track Sliding (1500mm / 62.5%)
+  cad_tree = {
+    id: 100, kind: 'SPLIT', dir: 'V', ratio: 0.375,
+    a: { id: 1, kind: 'LEAF', mat: 'DOOR_1' },
+    b: { id: 2, kind: 'LEAF', mat: 'SLIDE_2T' }
+  };
+  cad_next_id = 3;
+  cad_selected_id = 2;
 
-      var H = parseFloat(document.getElementById('cad_total_h')?.value) || 96;
-      var W = parseFloat(document.getElementById('cad_total_w')?.value) || 120;
-      var shape = document.getElementById('cad_layout_shape')?.value || 'L_LEFT';
-      var topShape = document.getElementById('cad_top_shape')?.value || 'SLOPE';
-      var offH = parseFloat(document.getElementById('cad_offset_h')?.value) || 60;
-      var gType = document.getElementById('cad_g_type')?.value || '5 mm Clear';
-      var ser = document.getElementById('cad_alu_series')?.value || 'PART_25';
-      var topAttach = document.getElementById('cad_top_attach_chk')?.checked;
-      var topH = parseFloat(document.getElementById('cad_top_attach_h')?.value) || 15;
-      var topDivs = parseInt(document.getElementById('cad_top_attach_divs')?.value) || 3;
+  window.cadSplitPromptOrToggle = function() {
+    var dir = confirm('OK = বাম-ডান ভাগ করুন (Left/Right)\nCancel = উপর-নিচ ভাগ করুন (Top/Bottom)') ? 'V' : 'H';
+    if (typeof cadSplitSelected === 'function') cadSplitSelected(dir);
+  };
 
-      var svg = '<svg viewBox="0 0 360 270" width="100%" style="max-height:265px; display:block; margin:0 auto; background:#ffffff;">';
-      // Fine architectural blueprint grid
-      svg += '<defs><pattern id="bpGrid163" width="12" height="12" patternUnits="userSpaceOnUse">';
-      svg += '<path d="M 12 0 L 0 0 0 12" fill="none" stroke="#e2e8f0" stroke-width="0.6"/>';
-      svg += '</pattern></defs>';
-      svg += '<rect x="0" y="0" width="360" height="270" fill="url(#bpGrid163)"/>';
+  window.cadToggleSlidingType = function() {
+    var found = (typeof cadFindNodeAndParent === 'function') ? cadFindNodeAndParent(cad_tree, cad_selected_id, null, null) : null;
+    if (found && found.node && found.node.mat === 'SLIDE_2T') {
+      cadSetSelectedType('SLIDE_3T');
+    } else {
+      cadSetSelectedType('SLIDE_2T');
+    }
+  };
 
-      var x0 = 56, y0 = 42, dw = 236, dh = 172;
-      var topExtra = (topShape !== 'FLAT') ? 16 : 0;
-      var baseTopY = y0 + topExtra;
-      var baseBotY = y0 + dh;
+  window.onCadUnitModeChange = function() {
+    var u = document.getElementById('cad_unit_mode')?.value || 'mm';
+    var wEl = document.getElementById('cad_total_w');
+    var hEl = document.getElementById('cad_total_h');
+    var oEl = document.getElementById('cad_offset_h');
+    var tEl = document.getElementById('cad_top_attach_h');
+    if (u === 'in') {
+      if (wEl) wEl.value = Math.round((parseFloat(wEl.value) || 2400) / 25.4);
+      if (hEl) hEl.value = Math.round((parseFloat(hEl.value) || 2100) / 25.4);
+      if (oEl) oEl.value = Math.round((parseFloat(oEl.value) || 900) / 25.4);
+      if (tEl) tEl.value = Math.round((parseFloat(tEl.value) || 450) / 25.4);
+    } else {
+      if (wEl) wEl.value = Math.round((parseFloat(wEl.value) || 96) * 25.4);
+      if (hEl) hEl.value = Math.round((parseFloat(hEl.value) || 84) * 25.4);
+      if (oEl) oEl.value = Math.round((parseFloat(oEl.value) || 36) * 25.4);
+      if (tEl) tEl.value = Math.round((parseFloat(tEl.value) || 18) * 25.4);
+    }
+    renderCadStudio();
+  };
 
-      // Top dimension line (Total Width)
-      svg += '<line x1="' + x0 + '" y1="16" x2="' + (x0 + dw) + '" y2="16" stroke="#1e293b" stroke-width="0.9"/>';
-      svg += '<line x1="' + x0 + '" y1="11" x2="' + x0 + '" y2="21" stroke="#1e293b" stroke-width="0.9"/>';
-      svg += '<line x1="' + (x0 + dw) + '" y1="11" x2="' + (x0 + dw) + '" y2="21" stroke="#1e293b" stroke-width="0.9"/>';
-      svg += '<rect x="' + (x0 + dw/2 - 38) + '" y="8" width="76" height="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.6"/>';
-      svg += '<text x="' + (x0 + dw/2) + '" y="18" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle">Total W: ' + W + '"</text>';
+  // Dynamic Bill Settings Rate Integration for CAD -> Add to Bill
+  window.sendAluCadToBill = function() {
+    var unitMode = document.getElementById('cad_unit_mode')?.value || 'mm';
+    var rawH = parseFloat(document.getElementById('cad_total_h')?.value) || 0;
+    var rawW = parseFloat(document.getElementById('cad_total_w')?.value) || 0;
+    if (rawH <= 0 || rawW <= 0) { alert('আগে Width এবং Height দিন।'); return; }
+    var hIn = (unitMode === 'mm') ? (rawH / 25.4) : rawH;
+    var wIn = (unitMode === 'mm') ? (rawW / 25.4) : rawW;
+    var ser = document.getElementById('cad_alu_series')?.value || 'EURO';
+    var rule = (typeof ALU_SERIES_RULES !== 'undefined' && ALU_SERIES_RULES[ser]) ? ALU_SERIES_RULES[ser] : { label: 'Series Euro 40/45/50' };
+    var area = (hIn * wIn) / 144.0;
+    var color = document.getElementById('cad_alu_color')?.value || 'Anodized Silver Glossy';
+    var gType = document.getElementById('cad_g_type')?.value || '5 mm Clear';
 
-      // Left dimension line (Total Height)
-      svg += '<line x1="20" y1="' + y0 + '" x2="20" y2="' + baseBotY + '" stroke="#1e293b" stroke-width="0.9"/>';
-      svg += '<line x1="15" y1="' + y0 + '" x2="25" y2="' + y0 + '" stroke="#1e293b" stroke-width="0.9"/>';
-      svg += '<line x1="15" y1="' + baseBotY + '" x2="25" y2="' + baseBotY + '" stroke="#1e293b" stroke-width="0.9"/>';
-      svg += '<text x="12" y="' + (y0 + dh/2) + '" font-size="8" font-weight="800" fill="#0f172a" text-anchor="middle" transform="rotate(-90 12 ' + (y0 + dh/2) + ')">Total H: ' + H + '"</text>';
+    // Pull rate dynamically from user's Bill Settings (calculateSuggestedRate / sw_bill_settings)
+    var rate = 0;
+    var mappedType = ser === 'EURO' ? 'Euro Series Window' : (ser === 'SLIDE' ? '2-Track Sliding Window' : 'Aluminium Partition');
+    if (typeof calculateSuggestedRate === 'function') {
+      try {
+        rate = Number(calculateSuggestedRate(mappedType, '1.5 mm', color, '5 mm', gType, gType.indexOf('Toughened') !== -1)) || 0;
+      } catch(e) { rate = 0; }
+    }
+    if (!rate || rate <= 0) {
+      try {
+        var bs = JSON.parse(localStorage.getItem('sw_bill_settings') || '{}');
+        rate = Number(bs[mappedType] || bs['Default Rate'] || 0);
+      } catch(e) {}
+    }
+    if (!rate || rate <= 0) {
+      rate = ser === 'EURO' ? 520 : (ser === 'SLIDE' ? 380 : 320);
+    }
 
-      // Outer frame with Top Shape
-      if (topShape === 'ARCH') {
-        svg += '<path d="M ' + x0 + ' ' + baseTopY + ' Q ' + (x0 + dw/2) + ' ' + (y0 - 2) + ' ' + (x0 + dw) + ' ' + baseTopY + ' L ' + (x0 + dw) + ' ' + baseBotY + ' L ' + x0 + ' ' + baseBotY + ' Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3.2"/>';
-      } else if (topShape === 'GABLE') {
-        svg += '<polygon points="' + x0 + ',' + baseTopY + ' ' + (x0 + dw/2) + ',' + y0 + ' ' + (x0 + dw) + ',' + baseTopY + ' ' + (x0 + dw) + ',' + baseBotY + ' ' + x0 + ',' + baseBotY + '" fill="#f8fafc" stroke="#0f172a" stroke-width="3.2"/>';
-      } else if (topShape === 'SLOPE') {
-        svg += '<polygon points="' + x0 + ',' + baseTopY + ' ' + (x0 + dw) + ',' + y0 + ' ' + (x0 + dw) + ',' + baseBotY + ' ' + x0 + ',' + baseBotY + '" fill="#f8fafc" stroke="#0f172a" stroke-width="3.2"/>';
-        svg += '<text x="' + (x0 + dw*0.62) + '" y="' + (y0 + 10) + '" font-size="7.5" font-weight="800" fill="#0284c7">Slope</text>';
-      } else {
-        svg += '<rect x="' + x0 + '" y="' + baseTopY + '" width="' + dw + '" height="' + (baseBotY - baseTopY) + '" fill="#f8fafc" stroke="#0f172a" stroke-width="3.2"/>';
-      }
+    if (typeof billItems !== 'undefined') {
+      billItems.push({
+        type: '2D CAD (' + rule.label + ')',
+        location: '2D CAD Studio',
+        color: color,
+        thickness: '1.5 mm',
+        glass_thick: gType.indexOf('8 mm') !== -1 ? '8 mm' : '5 mm',
+        glass_type: gType,
+        toughened: gType.indexOf('Toughened') !== -1,
+        h: Number((hIn / 12).toFixed(2)),
+        w: Number((wIn / 12).toFixed(2)),
+        unit: 'ft',
+        qty: 1,
+        rate: rate,
+        area: area,
+        price: area * rate
+      });
+      if (typeof refreshQueueText === 'function') refreshQueueText();
+      if (typeof autoCalcAdvance === 'function') autoCalcAdvance();
+      if (typeof openScreen === 'function') openScreen('quotation', 'PRO QUOTATION');
+    }
+  };
 
-      // Left Door / Tall bay + Right Offset / Sliding bay (2D CAD Blueprint style)
-      var leftW = Math.round(dw * 0.42);
-      var rightW = dw - leftW - 14;
-      var rx = x0 + leftW + 10;
-      var ratioOff = Math.max(0.35, Math.min(0.85, offH / Math.max(1, H)));
-      var rightH = (shape === 'RECT') ? (baseBotY - baseTopY - 12) : Math.round((baseBotY - baseTopY - 12) * ratioOff);
-      var ry = (shape === 'RECT') ? (baseTopY + 6) : (baseBotY - 6 - rightH);
+  // EXACT MOCKUP 2D CAD SVG RENDERER (Interactive + Dynamic Dimensions)
+  window.renderCadStudio = function() {
+    var stage = document.getElementById('cad_svg_stage');
+    if (!stage) return;
 
-      // Left Door Frame & Dashed Swing Lines
-      var lx = x0 + 6, ly = baseTopY + 6, lh = baseBotY - baseTopY - 12, lw = leftW - 8;
-      svg += '<rect x="' + lx + '" y="' + ly + '" width="' + lw + '" height="' + lh + '" fill="#eff6ff" stroke="#1e293b" stroke-width="1.8"/>';
-      svg += '<line x1="' + lx + '" y1="' + ly + '" x2="' + (lx + lw) + '" y2="' + (ly + lh/2) + '" stroke="#475569" stroke-width="0.8" stroke-dasharray="3,2"/>';
-      svg += '<line x1="' + lx + '" y1="' + (ly + lh) + '" x2="' + (lx + lw) + '" y2="' + (ly + lh/2) + '" stroke="#475569" stroke-width="0.8" stroke-dasharray="3,2"/>';
-      // Handle dot
-      svg += '<circle cx="' + (lx + lw - 6) + '" cy="' + (ly + lh*0.52) + '" r="2.2" fill="#0f172a"/>';
-      // W1 dimension at bottom
-      svg += '<text x="' + (lx + lw/2) + '" y="' + (baseBotY + 13) + '" font-size="7.5" font-weight="800" fill="#0f172a" text-anchor="middle">W1: ' + Math.round(W * 0.42) + '"</text>';
+    var unitMode = document.getElementById('cad_unit_mode')?.value || 'mm';
+    var uSuffix = (unitMode === 'mm') ? ' mm' : '"';
+    var W = Math.max(12, parseFloat(document.getElementById('cad_total_w')?.value) || (unitMode === 'mm' ? 2400 : 96));
+    var H = Math.max(12, parseFloat(document.getElementById('cad_total_h')?.value) || (unitMode === 'mm' ? 2100 : 84));
+    var offH = Math.max(0, Math.min(H * 0.75, parseFloat(document.getElementById('cad_offset_h')?.value) || (unitMode === 'mm' ? 900 : 36)));
+    var shape = document.getElementById('cad_layout_shape')?.value || 'L_LEFT';
+    var topShape = document.getElementById('cad_top_shape')?.value || 'ARCH';
+    var topAttach = !!document.getElementById('cad_top_attach_chk')?.checked;
+    var topH = Math.max(0, parseFloat(document.getElementById('cad_top_attach_h')?.value) || (unitMode === 'mm' ? 450 : 18));
+    var topDivs = parseInt(document.getElementById('cad_top_attach_divs')?.value) || 1;
+    var ser = document.getElementById('cad_alu_series')?.value || 'EURO';
+    var rule = (typeof ALU_SERIES_RULES !== 'undefined' && ALU_SERIES_RULES[ser]) ? ALU_SERIES_RULES[ser] : { label: 'Euro Series' };
 
-      // Right Offset / Sliding 2-Track Bay
-      svg += '<rect x="' + rx + '" y="' + ry + '" width="' + rightW + '" height="' + rightH + '" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.8"/>';
-      var sw = (rightW - 8) / 2;
-      for (var s = 0; s < 2; s++) {
-        var sx = rx + 4 + s * sw;
-        svg += '<rect x="' + sx + '" y="' + (ry + 4) + '" width="' + sw + '" height="' + (rightH - 8) + '" fill="#ffffff" fill-opacity="0.7" stroke="#0284c7" stroke-width="1.2"/>';
-        // Diagonal glass reflection lines
-        svg += '<line x1="' + (sx + 6) + '" y1="' + (ry + rightH - 12) + '" x2="' + (sx + 16) + '" y2="' + (ry + 12) + '" stroke="#64748b" stroke-width="0.8"/>';
-        // Sliding arrows
-        var ay = ry + rightH * 0.45;
-        svg += '<line x1="' + (sx + 8) + '" y1="' + ay + '" x2="' + (sx + sw - 8) + '" y2="' + ay + '" stroke="#0f172a" stroke-width="0.9"/>';
-        svg += '<polyline points="' + (sx + sw - 12) + ',' + (ay - 2.5) + ' ' + (sx + sw - 8) + ',' + ay + ' ' + (sx + sw - 12) + ',' + (ay + 2.5) + '" fill="none" stroke="#0f172a" stroke-width="0.9"/>';
-      }
-      // Sill ledge line & W2 label
-      svg += '<line x1="' + (rx - 4) + '" y1="' + (ry + rightH + 2) + '" x2="' + (rx + rightW + 4) + '" y2="' + (ry + rightH + 2) + '" stroke="#0f172a" stroke-width="2.2"/>';
-      svg += '<text x="' + (rx + rightW/2) + '" y="' + (baseBotY + 13) + '" font-size="7.5" font-weight="800" fill="#0f172a" text-anchor="middle">W2: ' + Math.round(W * 0.58) + '"</text>';
-
-      // Top Fixed / Exhaust Clip boxes if enabled
-      if (topAttach) {
-        var fw = (rightW - 6) / topDivs;
-        for (var f = 0; f < topDivs; f++) {
-          var fx = rx + 3 + f * fw;
-          svg += '<rect x="' + fx + '" y="' + (baseTopY + 5) + '" width="' + (fw - 2) + '" height="16" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>';
-          svg += '<text x="' + (fx + fw/2 - 1) + '" y="' + (baseTopY + 15.5) + '" font-size="6.2" font-weight="800" fill="#92400e" text-anchor="middle">FIX ' + (f+1) + '</text>';
-        }
-      }
-
-      // Technical Leader Callouts (like reference 2D blueprint)
-      svg += '<line x1="' + (rx + rightW*0.35) + '" y1="' + (ry + rightH*0.72) + '" x2="296" y2="236" stroke="#0f172a" stroke-width="0.8"/>';
-      svg += '<circle cx="' + (rx + rightW*0.35) + '" cy="' + (ry + rightH*0.72) + '" r="1.8" fill="#0f172a"/>';
-      svg += '<text x="298" y="234" font-size="6.8" font-weight="800" fill="#0f172a">Glass: ' + gType.slice(0,12) + '</text>';
-      svg += '<text x="298" y="243" font-size="6.5" font-weight="700" fill="#334155">Sliding: 2-Track</text>';
-
-      // Right side height callout
-      if (shape !== 'RECT') {
-        svg += '<text x="' + (x0 + dw + 14) + '" y="' + (ry + rightH/2) + '" font-size="7.2" font-weight="800" fill="#b45309" text-anchor="middle" transform="rotate(90 ' + (x0 + dw + 14) + ',' + (ry + rightH/2) + ')">Off H: ' + offH + '"</text>';
-      }
-
-      svg += '</svg>';
-      stage.innerHTML = svg;
+    var fmt = function(v) { return (unitMode === 'mm') ? (Math.round(v) + ' mm') : (Number(v).toFixed(1).replace(/\.0$/,'') + '"'); };
+    var matLabel = function(m) {
+      if (m === 'DOOR_1') return 'Door Pane';
+      if (m === 'DOOR_2') return 'Double Door';
+      if (m === 'SLIDE_2T') return 'Sliding Pane';
+      if (m === 'SLIDE_3T') return '3-Track Sliding';
+      if (m === 'GLASS') return 'Fixed Glass';
+      if (m === 'H_OPEN') return 'Openable Sash';
+      if (m === 'ACP') return 'ACP Panel';
+      if (m === 'JALI') return 'Jali / Mesh';
+      if (m === 'HALF_WALL') return 'Half Wall';
+      return m || 'Panel';
     };
-  }
+
+    var leaves = [], splits = [];
+    if (typeof cadComputeLayout === 'function') {
+      cadComputeLayout(cad_tree, 0, 0, W, H, leaves, splits);
+    }
+
+    var curIdx = leaves.findIndex(function(l) { return l.id === cad_selected_id; });
+    if (curIdx === -1 && leaves.length > 0) { curIdx = 0; cad_selected_id = leaves[0].id; }
+    var cur = leaves[curIdx];
+
+    var infoEl = document.getElementById('cad_sel_info');
+    if (infoEl && cur) {
+      infoEl.innerHTML = 'Selected: <b>' + matLabel(cur.mat) + ' (Box #' + (curIdx + 1) + ')</b>';
+    }
+
+    // Update customer name from active workshop/customer if present
+    var custEl = document.getElementById('cad_customer_label');
+    var qCust = document.getElementById('q_cust')?.value?.trim();
+    if (custEl && qCust) custEl.textContent = qCust;
+
+    // SVG Canvas Geometry (360 x 305 for crisp mobile readability matching mockup)
+    var svg = '<svg viewBox="0 0 360 305" width="100%" style="display:block; margin:0 auto; background:#ffffff;">';
+    svg += '<defs>';
+    svg += '<pattern id="cadGrid165" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M 12 0 L 0 0 0 12" fill="none" stroke="#e2e8f0" stroke-width="0.65"/></pattern>';
+    svg += '<marker id="arrEnd" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#334155"/></marker>';
+    svg += '<marker id="arrStart" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto"><path d="M6,0 L0,3 L6,6 Z" fill="#334155"/></marker>';
+    svg += '</defs>';
+    svg += '<rect x="0" y="0" width="360" height="305" fill="url(#cadGrid165)"/>';
+
+    var x0 = 46, dw = 240;
+    var topDimY = 18;
+    var subDimY = 34;
+    var frameTopY = 56;
+    var topTransomH = topAttach ? 38 : 0;
+    var bodyTopY = frameTopY + topTransomH;
+    var bodyBotY = 282;
+    var bodyH = bodyBotY - bodyTopY;
+
+    // Top Total Width Dimension Line
+    svg += '<line x1="' + x0 + '" y1="' + topDimY + '" x2="' + (x0 + dw) + '" y2="' + topDimY + '" stroke="#334155" stroke-width="0.9" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>';
+    svg += '<line x1="' + x0 + '" y1="12" x2="' + x0 + '" y2="' + (frameTopY - 4) + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<line x1="' + (x0 + dw) + '" y1="12" x2="' + (x0 + dw) + '" y2="' + (frameTopY - 4) + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<rect x="' + (x0 + dw/2 - 44) + '" y="9" width="88" height="13" fill="#ffffff" fill-opacity="0.9"/>';
+    svg += '<text x="' + (x0 + dw/2) + '" y="18.5" font-size="7.6" font-weight="800" fill="#0f172a" text-anchor="middle">Total Width: ' + fmt(W) + '</text>';
+
+    // Top Sub-bay Width Dimensions (top-level columns)
+    var topCols = leaves.filter(function(lf) { return lf.y === 0; }).sort(function(a,b){ return a.x - b.x; });
+    topCols.forEach(function(col) {
+      var cx1 = x0 + (col.x / W) * dw;
+      var cx2 = x0 + ((col.x + col.w) / W) * dw;
+      svg += '<line x1="' + cx1 + '" y1="' + subDimY + '" x2="' + cx2 + '" y2="' + subDimY + '" stroke="#475569" stroke-width="0.8" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>';
+      svg += '<line x1="' + cx2 + '" y1="' + (subDimY - 5) + '" x2="' + cx2 + '" y2="' + (frameTopY - 4) + '" stroke="#94a3b8" stroke-width="0.6"/>';
+      svg += '<rect x="' + ((cx1 + cx2)/2 - 22) + '" y="' + (subDimY - 9) + '" width="44" height="10" fill="#ffffff" fill-opacity="0.85"/>';
+      svg += '<text x="' + ((cx1 + cx2)/2) + '" y="' + (subDimY - 1.5) + '" font-size="7" font-weight="700" fill="#1e293b" text-anchor="middle">' + fmt(col.w) + '</text>';
+    });
+
+    // Left Height Dimension (H1)
+    svg += '<line x1="28" y1="' + bodyTopY + '" x2="28" y2="' + bodyBotY + '" stroke="#334155" stroke-width="0.9" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>';
+    svg += '<line x1="22" y1="' + bodyTopY + '" x2="' + (x0 - 3) + '" y2="' + bodyTopY + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<line x1="22" y1="' + bodyBotY + '" x2="' + (x0 - 3) + '" y2="' + bodyBotY + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<text x="20" y="' + ((bodyTopY + bodyBotY)/2) + '" font-size="7.3" font-weight="700" fill="#0f172a" text-anchor="middle" transform="rotate(-90 20 ' + ((bodyTopY + bodyBotY)/2) + ')">H1: ' + fmt(H) + '</text>';
+
+    // Right Total Height Dimension
+    var rDimX = x0 + dw + 34;
+    svg += '<line x1="' + rDimX + '" y1="' + frameTopY + '" x2="' + rDimX + '" y2="' + bodyBotY + '" stroke="#334155" stroke-width="0.9" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>';
+    svg += '<line x1="' + (x0 + dw + 3) + '" y1="' + frameTopY + '" x2="' + (rDimX + 5) + '" y2="' + frameTopY + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<line x1="' + (x0 + dw + 3) + '" y1="' + bodyBotY + '" x2="' + (rDimX + 5) + '" y2="' + bodyBotY + '" stroke="#64748b" stroke-width="0.6"/>';
+    svg += '<text x="' + (rDimX + 9) + '" y="' + ((frameTopY + bodyBotY)/2) + '" font-size="7.3" font-weight="800" fill="#0f172a" text-anchor="middle" transform="rotate(-90 ' + (rDimX + 9) + ' ' + ((frameTopY + bodyBotY)/2) + ')">Total Height: ' + fmt(H) + '</text>';
+
+    // TOP FIXED GLASS ARCH / SLOPE / FLAT TRANSOM (Matches Mockup Top Section)
+    if (topAttach) {
+      var archPeakY = frameTopY - 12;
+      if (topShape === 'ARCH') {
+        svg += '<path d="M ' + x0 + ' ' + (frameTopY + 12) + ' Q ' + (x0 + dw/2) + ' ' + archPeakY + ' ' + (x0 + dw) + ' ' + (frameTopY + 12) + ' L ' + (x0 + dw) + ' ' + bodyTopY + ' L ' + x0 + ' ' + bodyTopY + ' Z" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>';
+        svg += '<path d="M ' + (x0 + 5) + ' ' + (frameTopY + 15) + ' Q ' + (x0 + dw/2) + ' ' + (archPeakY + 5) + ' ' + (x0 + dw - 5) + ' ' + (frameTopY + 15) + ' L ' + (x0 + dw - 5) + ' ' + (bodyTopY - 4) + ' L ' + (x0 + 5) + ' ' + (bodyTopY - 4) + ' Z" fill="#e0f2fe" fill-opacity="0.55" stroke="#475569" stroke-width="1"/>';
+      } else if (topShape === 'SLOPE') {
+        svg += '<polygon points="' + x0 + ',' + (frameTopY + 12) + ' ' + (x0 + dw) + ',' + frameTopY + ' ' + (x0 + dw) + ',' + bodyTopY + ' ' + x0 + ',' + bodyTopY + '" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>';
+        svg += '<polygon points="' + (x0 + 5) + ',' + (frameTopY + 15) + ' ' + (x0 + dw - 5) + ',' + (frameTopY + 5) + ' ' + (x0 + dw - 5) + ',' + (bodyTopY - 4) + ' ' + (x0 + 5) + ',' + (bodyTopY - 4) + '" fill="#e0f2fe" fill-opacity="0.55" stroke="#475569" stroke-width="1"/>';
+      } else if (topShape === 'GABLE') {
+        svg += '<polygon points="' + x0 + ',' + (frameTopY + 12) + ' ' + (x0 + dw/2) + ',' + archPeakY + ' ' + (x0 + dw) + ',' + (frameTopY + 12) + ' ' + (x0 + dw) + ',' + bodyTopY + ' ' + x0 + ',' + bodyTopY + '" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>';
+      } else {
+        svg += '<rect x="' + x0 + '" y="' + frameTopY + '" width="' + dw + '" height="' + topTransomH + '" fill="#f1f5f9" stroke="#334155" stroke-width="1.8"/>';
+        svg += '<rect x="' + (x0 + 5) + '" y="' + (frameTopY + 5) + '" width="' + (dw - 10) + '" height="' + (topTransomH - 9) + '" fill="#e0f2fe" fill-opacity="0.55" stroke="#475569" stroke-width="1"/>';
+      }
+      // Glass shine slashes
+      svg += '<line x1="' + (x0 + 22) + '" y1="' + (bodyTopY - 8) + '" x2="' + (x0 + 34) + '" y2="' + (frameTopY + 16) + '" stroke="#94a3b8" stroke-width="0.9"/>';
+      svg += '<line x1="' + (x0 + 28) + '" y1="' + (bodyTopY - 8) + '" x2="' + (x0 + 38) + '" y2="' + (frameTopY + 18) + '" stroke="#94a3b8" stroke-width="0.7"/>';
+      svg += '<line x1="' + (x0 + dw - 34) + '" y1="' + (bodyTopY - 8) + '" x2="' + (x0 + dw - 22) + '" y2="' + (frameTopY + 16) + '" stroke="#94a3b8" stroke-width="0.9"/>';
+      // Transom text
+      svg += '<text x="' + (x0 + dw/2) + '" y="' + (frameTopY + 17) + '" font-size="6.8" font-weight="800" fill="#0f172a" text-anchor="middle">Fixed Glass:</text>';
+      svg += '<text x="' + (x0 + dw/2) + '" y="' + (frameTopY + 25.5) + '" font-size="6.4" font-weight="700" fill="#1e293b" text-anchor="middle">W ' + fmt(W) + ' × H ' + fmt(topH) + '</text>';
+      if (topShape === 'ARCH' || topShape === 'SLOPE') {
+        svg += '<text x="' + (x0 + dw/2) + '" y="' + (frameTopY + 33) + '" font-size="6.2" font-weight="700" fill="#475569" text-anchor="middle">Slope: 15°</text>';
+      }
+      // Right sub-dimension for Top Fixed H
+      var rSubX = x0 + dw + 16;
+      svg += '<line x1="' + rSubX + '" y1="' + frameTopY + '" x2="' + rSubX + '" y2="' + bodyTopY + '" stroke="#475569" stroke-width="0.8" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>';
+      svg += '<text x="' + (rSubX - 4) + '" y="' + ((frameTopY + bodyTopY)/2) + '" font-size="6.6" font-weight="700" fill="#1e293b" text-anchor="middle" transform="rotate(-90 ' + (rSubX - 4) + ' ' + ((frameTopY + bodyTopY)/2) + ')">' + fmt(topH) + '</text>';
+    }
+
+    // MAIN BODY PANELS (Clickable Interactive Boxes in Blueprint Style)
+    var sillPx = (shape === 'RECT') ? 0 : Math.round(bodyH * Math.max(0.18, Math.min(0.55, offH / Math.max(1, H))));
+    var slideCountStr = '2-Track Sliding';
+    var totGlassPcs = topAttach ? topDivs : 0;
+
+    leaves.forEach(function(lf, idx) {
+      var px = x0 + (lf.x / W) * dw;
+      var pw = Math.max(24, (lf.w / W) * dw);
+      var pyFull = bodyTopY + (lf.y / H) * bodyH;
+      var phFull = (lf.h / H) * bodyH;
+
+      var isOffsetBay = (shape === 'L_LEFT' && lf.x > W * 0.25) || (shape === 'L_RIGHT' && (lf.x + lf.w) < W * 0.75);
+      var py = pyFull;
+      var ph = isOffsetBay ? Math.max(40, phFull - sillPx) : phFull;
+      var effRealH = isOffsetBay ? Math.max(10, H - offH) : lf.h;
+      var isSel = (lf.id === cad_selected_id);
+
+      svg += '<g onclick="cadSelectBox(' + lf.id + ')" style="cursor:pointer;">';
+      // Outer Profile Frame
+      svg += '<rect x="' + px + '" y="' + py + '" width="' + pw + '" height="' + ph + '" fill="#f8fafc" stroke="' + (isSel ? '#0f766e' : '#334155') + '" stroke-width="' + (isSel ? '2.2' : '1.6') + '"/>';
+      // Inner Profile Groove
+      svg += '<rect x="' + (px + 4) + '" y="' + (py + 4) + '" width="' + Math.max(8, pw - 8) + '" height="' + Math.max(8, ph - 8) + '" fill="#ffffff" stroke="#64748b" stroke-width="0.9"/>';
+
+      if (lf.mat === 'DOOR_1' || lf.mat === 'DOOR_2') {
+        totGlassPcs += (lf.mat === 'DOOR_2' ? 2 : 1);
+        svg += '<rect x="' + (px + 9) + '" y="' + (py + 9) + '" width="' + Math.max(6, pw - 18) + '" height="' + Math.max(6, ph - 18) + '" fill="#f0f9ff" fill-opacity="0.7" stroke="#475569" stroke-width="1"/>';
+        // Dashed swing opening lines (matching mockup)
+        svg += '<line x1="' + (px + pw - 9) + '" y1="' + (py + 9) + '" x2="' + (px + 9) + '" y2="' + (py + ph/2) + '" stroke="#475569" stroke-width="0.9" stroke-dasharray="3.5,2.5"/>';
+        svg += '<line x1="' + (px + pw - 9) + '" y1="' + (py + ph - 9) + '" x2="' + (px + 9) + '" y2="' + (py + ph/2) + '" stroke="#475569" stroke-width="0.9" stroke-dasharray="3.5,2.5"/>';
+        // Hinges on left stile
+        svg += '<rect x="' + (px + 2) + '" y="' + (py + 20) + '" width="3.5" height="12" fill="#e2e8f0" stroke="#334155" stroke-width="0.7"/>';
+        svg += '<rect x="' + (px + 2) + '" y="' + (py + ph - 34) + '" width="3.5" height="12" fill="#e2e8f0" stroke="#334155" stroke-width="0.7"/>';
+        // Door handle on right stile
+        svg += '<rect x="' + (px + pw - 8) + '" y="' + (py + ph * 0.48) + '" width="4" height="16" rx="1.5" fill="#e2e8f0" stroke="#334155" stroke-width="0.8"/>';
+        svg += '<line x1="' + (px + pw - 6) + '" y1="' + (py + ph * 0.51) + '" x2="' + (px + pw - 13) + '" y2="' + (py + ph * 0.51) + '" stroke="#334155" stroke-width="1.6" stroke-linecap="round"/>';
+        // Center label
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph * 0.46) + '" font-size="6.8" font-weight="800" fill="#0f172a" text-anchor="middle">' + matLabel(lf.mat) + ':</text>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph * 0.52) + '" font-size="6.2" font-weight="700" fill="#1e293b" text-anchor="middle">W ' + fmt(lf.w) + ' ×</text>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph * 0.58) + '" font-size="6.2" font-weight="700" fill="#1e293b" text-anchor="middle">H ' + fmt(effRealH) + '</text>';
+      } else if (lf.mat === 'SLIDE_2T' || lf.mat === 'SLIDE_3T') {
+        var tr = (lf.mat === 'SLIDE_3T') ? 3 : 2;
+        slideCountStr = tr + '-Track Sliding';
+        totGlassPcs += 2;
+        var sashW = (pw - 12) / tr;
+        for (var s = 0; s < tr; s++) {
+          var sx = px + 6 + s * sashW;
+          svg += '<rect x="' + sx + '" y="' + (py + 6) + '" width="' + sashW + '" height="' + (ph - 12) + '" fill="#f0f9ff" fill-opacity="0.72" stroke="#475569" stroke-width="1.1"/>';
+          svg += '<rect x="' + (sx + 3.5) + '" y="' + (py + 9.5) + '" width="' + Math.max(4, sashW - 7) + '" height="' + Math.max(6, ph - 19) + '" fill="#ffffff" fill-opacity="0.55" stroke="#94a3b8" stroke-width="0.7"/>';
+          // Double sliding arrows
+          var ay = py + ph * 0.42;
+          var acx = sx + sashW / 2;
+          svg += '<line x1="' + (acx - 8) + '" y1="' + (ay - 3) + '" x2="' + (acx + 8) + '" y2="' + (ay - 3) + '" stroke="#334155" stroke-width="0.9" marker-end="url(#arrEnd)"/>';
+          svg += '<line x1="' + (acx + 8) + '" y1="' + (ay + 3) + '" x2="' + (acx - 8) + '" y2="' + (ay + 3) + '" stroke="#334155" stroke-width="0.9" marker-end="url(#arrEnd)"/>';
+          // Glass reflection marks
+          if (s === 0) {
+            svg += '<line x1="' + (sx + 9) + '" y1="' + (py + 28) + '" x2="' + (sx + 20) + '" y2="' + (py + 15) + '" stroke="#94a3b8" stroke-width="0.8"/>';
+          } else {
+            svg += '<line x1="' + (sx + sashW - 22) + '" y1="' + (py + ph - 16) + '" x2="' + (sx + sashW - 10) + '" y2="' + (py + ph - 29) + '" stroke="#94a3b8" stroke-width="0.8"/>';
+          }
+        }
+        // Sill ledge below offset sliding bay (exact match to mockup)
+        if (isOffsetBay) {
+          svg += '<rect x="' + (px - 2) + '" y="' + (py + ph) + '" width="' + (pw + 7) + '" height="5.5" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>';
+        }
+        // Center Sliding label
+        svg += '<rect x="' + (px + pw/2 - 46) + '" y="' + (py + ph * 0.56) + '" width="92" height="22" rx="3" fill="#ffffff" fill-opacity="0.82"/>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph * 0.56 + 9) + '" font-size="6.8" font-weight="800" fill="#0f172a" text-anchor="middle">' + matLabel(lf.mat) + ':</text>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph * 0.56 + 18) + '" font-size="6.2" font-weight="700" fill="#1e293b" text-anchor="middle">W ' + fmt(lf.w) + ' × H ' + fmt(effRealH) + '</text>';
+      } else {
+        totGlassPcs += (lf.mat === 'HALF_WALL' || lf.mat === 'ACP' || lf.mat === 'JALI') ? 0 : 1;
+        var tint = lf.mat === 'ACP' ? '#ffedd5' : (lf.mat === 'JALI' ? '#dcfce7' : (lf.mat === 'HALF_WALL' ? '#e2e8f0' : '#e0f2fe'));
+        svg += '<rect x="' + (px + 7) + '" y="' + (py + 7) + '" width="' + Math.max(6, pw - 14) + '" height="' + Math.max(6, ph - 14) + '" fill="' + tint + '" fill-opacity="0.7" stroke="#475569" stroke-width="0.9"/>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph/2 - 2) + '" font-size="6.8" font-weight="800" fill="#0f172a" text-anchor="middle">' + matLabel(lf.mat) + '</text>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph/2 + 8) + '" font-size="6.2" font-weight="700" fill="#334155" text-anchor="middle">' + fmt(lf.w) + ' × ' + fmt(effRealH) + '</text>';
+      }
+
+      // Floating Selected Badge right under the selected offset panel (matches mockup!)
+      if (isSel && isOffsetBay && sillPx >= 26) {
+        svg += '<rect x="' + (px + pw/2 - 58) + '" y="' + (py + ph + 16) + '" width="116" height="17" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="0.9"/>';
+        svg += '<text x="' + (px + pw/2) + '" y="' + (py + ph + 27) + '" font-size="6.6" font-weight="800" fill="#0f172a" text-anchor="middle">Selected: ' + matLabel(lf.mat) + ' (Box #' + (idx + 1) + ')</text>';
+      }
+      svg += '</g>';
+    });
+
+    // Right Inner Sub-Dimensions for Offset Height & Sill Height (matches mockup!)
+    if (shape !== 'RECT' && sillPx > 12) {
+      var rSubX2 = x0 + dw + 16;
+      var winBotY = bodyBotY - sillPx;
+      svg += '<line x1="' + rSubX2 + '" y1="' + bodyTopY + '" x2="' + rSubX2 + '" y2="' + winBotY + '" stroke="#475569" stroke-width="0.8" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>';
+      svg += '<text x="' + (rSubX2 - 4) + '" y="' + ((bodyTopY + winBotY)/2) + '" font-size="6.6" font-weight="700" fill="#1e293b" text-anchor="middle" transform="rotate(-90 ' + (rSubX2 - 4) + ' ' + ((bodyTopY + winBotY)/2) + ')">' + fmt(Math.max(10, H - offH)) + '</text>';
+
+      svg += '<line x1="' + rSubX2 + '" y1="' + winBotY + '" x2="' + rSubX2 + '" y2="' + bodyBotY + '" stroke="#475569" stroke-width="0.8" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>';
+      svg += '<text x="' + (rSubX2 - 4) + '" y="' + ((winBotY + bodyBotY)/2) + '" font-size="6.5" font-weight="700" fill="#1e293b" text-anchor="middle" transform="rotate(-90 ' + (rSubX2 - 4) + ' ' + ((winBotY + bodyBotY)/2) + ')">Sill: ' + fmt(offH) + '</text>';
+    }
+
+    svg += '</svg>';
+    stage.innerHTML = svg;
+
+    // Update Live Summary Bar (Exact Match to Mockup)
+    var sumBar = document.getElementById('cad_live_summary_bar');
+    if (sumBar) {
+      sumBar.textContent = rule.label + ': W ' + fmt(W) + ' × H ' + fmt(H) + ' • Total Glass: ' + totGlassPcs + ' Pcs • ' + slideCountStr;
+    }
+  };
 })();
