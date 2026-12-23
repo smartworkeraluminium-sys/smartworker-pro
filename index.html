@@ -94,7 +94,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <!-- App Modular Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=172">
+  <link rel="stylesheet" href="style.css?v=173">
   <!-- Embedded Core & Visual Stylesheet for Instant 100% Offline Mobile & Desktop Rendering -->
   <!-- Stylesheet linked in head: style.css -->
 
@@ -316,16 +316,22 @@
  </div>
  <div class="top-bar-right">
  <div id="topBarRightActions" style="display:flex; align-items:center; gap:6px;">
-
- <!-- Gemini Style Account / Settings Avatar Icon -->
- <button onclick="openScreen('calculator', 'CALCULATOR')" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#38bdf8; font-size:1.05rem;" title="General & Money Calculator">
+ <button type="button" onclick="var p=document.getElementById('swLangPopover'); if(p) p.classList.toggle('open');" class="top-bar-btn-lang" title="Change Language">
+ <i class="fa-solid fa-language" style="color:#3b5978;"></i> <span id="swTopLangLabel">EN</span>
+ </button>
+ <button type="button" onclick="openScreen('calculator', 'CALCULATOR')" class="top-bar-icon-btn top-bar-btn-calc" title="General & Money Calculator">
  <i class="fa-solid fa-calculator"></i>
  </button>
- <button onclick="openScreen('settings', 'SETTINGS')" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.22); width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#fbbf24; font-size:1.15rem;" title="Settings & Account">
+ <button type="button" onclick="openScreen('settings', 'SETTINGS')" class="top-bar-icon-btn top-bar-btn-settings" title="Settings & Account">
  <i class="fa-solid fa-gear"></i>
  </button>
  </div>
  </div>
+ </div>
+ <div id="swLangPopover" class="sw-lang-popover">
+   <button type="button" id="homeLangEn" onclick="changeLanguage('en'); document.getElementById('swTopLangLabel').textContent='EN'; document.getElementById('swLangPopover').classList.remove('open');" style="border:none; border-radius:99px; padding:5px 11px; font-size:0.72rem; font-weight:800; cursor:pointer; background:#3b5978; color:#fff;">EN</button>
+   <button type="button" id="homeLangBn" onclick="changeLanguage('bn'); document.getElementById('swTopLangLabel').textContent='বাংলা'; document.getElementById('swLangPopover').classList.remove('open');" style="border:none; border-radius:99px; padding:5px 11px; font-size:0.72rem; font-weight:800; cursor:pointer; background:transparent; color:#334155;">বাংলা</button>
+   <button type="button" id="homeLangHi" onclick="changeLanguage('hi'); document.getElementById('swTopLangLabel').textContent='हिन्दी'; document.getElementById('swLangPopover').classList.remove('open');" style="border:none; border-radius:99px; padding:5px 11px; font-size:0.72rem; font-weight:800; cursor:pointer; background:transparent; color:#334155;">हिन्दी</button>
  </div>
 
  <div class="screen-container">
@@ -415,64 +421,27 @@
 
  <!-- ================= 1. HOME SCREEN ================= -->
  <div id="screen-home" class="screen">
- <!-- Workshop Digital Identity Card (User's Factory) -->
- <div class="home-header" style="background:linear-gradient(135deg, #0b132b, #1e3a8a); padding:16px; border-radius:0 0 20px 20px; box-shadow:0 4px 14px rgba(11,19,43,0.25); display:flex; align-items:center; justify-content:space-between;">
+ <!-- Workshop Digital Identity Card (Light Matte v173) -->
+ <div class="home-header sw-matte-header" style="display:flex; align-items:center; justify-content:space-between;">
  <div style="display:flex; align-items:center; gap:12px;">
- <img src="logo.png?v=34" alt="Logo" onerror="this.style.display='none';" style="height:48px; width:auto; border-radius:10px; background:#fff; padding:2px; box-shadow:0 2px 8px rgba(0,0,0,0.3);">
+ <img src="logo.png?v=34" alt="Logo" onerror="this.style.display='none';" style="height:46px; width:auto; border-radius:10px; background:#fff; padding:2px; box-shadow:0 2px 6px rgba(15,23,42,0.12);">
  <div>
- <div class="welcome" id="homeGreeting" style="font-size:0.75rem; color:#93c5fd; font-weight:600;">Welcome, Fabricator!</div>
- <div class="shop-name" id="homeShop" style="font-size:1.05rem; font-weight:800; color:#fff; letter-spacing:0.3px;">FABRICATION WORKSHOP</div>
- <div style="font-size:0.68rem; color:#cbd5e1; margin-top:2px; display:flex; align-items:center; gap:4px;">
- <i class="fa-solid fa-location-dot" style="color:#38bdf8;"></i> <span id="homeAddress">Fabrication Workshop</span>
- </div>
-
+ <div class="welcome" id="homeGreeting">Welcome, Fabricator!</div>
+ <div class="shop-name" id="homeShop">FABRICATION WORKSHOP</div>
+ <div class="shop-addr" style="margin-top:2px; display:flex; align-items:center; gap:4px;">
+ <i class="fa-solid fa-location-dot" style="color:#4b7399;"></i> <span id="homeAddress">Fabrication Workshop</span>
  </div>
  </div>
- <button onclick="openScreen('profile', 'WORKSHOP PROFILE')" style="background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25); color:#fff; padding:6px 10px; border-radius:16px; font-size:0.72rem; font-weight:700; display:flex; align-items:center; gap:5px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.15);" title="Edit Workshop Profile">
+ </div>
+ <button onclick="openScreen('profile', 'WORKSHOP PROFILE')" class="sw-edit-profile-btn" title="Edit Workshop Profile">
  <i class="fa-solid fa-pen-to-square"></i> <span data-i18n="btn_edit">Edit</span>
  </button>
- </div>
-
- <!-- 1-Tap Quick Language Switch Pill (EN | বাংলা | हिन्दी) -->
- <div style="padding: 10px 16px 0 16px; display:flex; justify-content:space-between; align-items:center;">
-   <span style="font-size:0.72rem; font-weight:800; color:#475569;"><i class="fa-solid fa-language" style="color:#0284c7;"></i> <span data-i18n="lbl_quick_lang">Language:</span></span>
-   <div style="display:inline-flex; background:#e2e8f0; border-radius:99px; padding:2px; gap:2px;">
-     <button type="button" id="homeLangEn" onclick="changeLanguage('en')" style="border:none; border-radius:99px; padding:4px 10px; font-size:0.7rem; font-weight:800; cursor:pointer; background:#0284c7; color:#fff;">EN</button>
-     <button type="button" id="homeLangBn" onclick="changeLanguage('bn')" style="border:none; border-radius:99px; padding:4px 10px; font-size:0.7rem; font-weight:800; cursor:pointer; background:transparent; color:#334155;">বাংলা</button>
-     <button type="button" id="homeLangHi" onclick="changeLanguage('hi')" style="border:none; border-radius:99px; padding:4px 10px; font-size:0.7rem; font-weight:800; cursor:pointer; background:transparent; color:#334155;">हिन्दी</button>
-   </div>
- </div>
-
- <!-- Active Project & New Project Bar (v149) -->
- <div style="padding: 10px 16px 0 16px;">
-   <div style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:13px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 2px 6px rgba(15,23,42,0.05);">
-     <div style="min-width:0; flex:1;">
-       <div style="font-size:0.62rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.3px;" data-np-i18n="active_proj_lbl">ACTIVE PROJECT</div>
-       <div id="sw_active_proj_name" style="font-size:0.84rem; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Current Project</div>
-       <div id="sw_active_proj_site" style="font-size:0.66rem; font-weight:600; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none;"></div>
-     </div>
-     <div style="display:flex; gap:5px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
-       <button type="button" onclick="openActiveProjectBill()" style="background:#7c3aed; color:#fff; border:none; border-radius:9px; padding:7px 8px; font-size:0.69rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px;">
-         <i class="fa-solid fa-file-invoice-dollar"></i>
-         <span data-np-i18n="btn_bill">Bill</span>
-       </button>
-       <button type="button" onclick="openSavedProjectsModal()" style="background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; border-radius:9px; padding:7px 8px; font-size:0.69rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px;">
-         <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i>
-         <span data-np-i18n="btn_projects">Projects</span>
-         <span id="sw_saved_proj_count" style="background:#0284c7; color:#fff; border-radius:99px; padding:1px 5px; font-size:0.6rem; font-weight:800;">0</span>
-       </button>
-       <button type="button" onclick="openNewProjectModal()" style="background:linear-gradient(135deg,#0f766e,#0d9488); color:#fff; border:none; border-radius:9px; padding:7px 9px; font-size:0.69rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px; box-shadow:0 2px 6px rgba(15,118,110,0.28);">
-         <i class="fa-solid fa-plus"></i>
-         <span data-np-i18n="btn_new_proj">New</span>
-       </button>
-     </div>
-   </div>
  </div>
 
  <!-- 3-Tab Mode Switcher: ALUMINIUM | uPVC | SS RAILING -->
  <div style="padding: 12px 16px 2px 16px;">
    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; background:#e2e8f0; padding:4px; border-radius:14px;">
-     <button type="button" id="btnHomeModeAlu" onclick="switchHomeMode('alu')" style="border:none; border-radius:10px; padding:10px 4px; font-size:0.76rem; font-weight:800; cursor:pointer; background:#1e3a8a; color:#fff; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;">
+     <button type="button" id="btnHomeModeAlu" onclick="switchHomeMode('alu')" style="border:none; border-radius:10px; padding:10px 4px; font-size:0.76rem; font-weight:800; cursor:pointer; background:#4b7399; color:#fff; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;">
        <i class="fa-solid fa-layer-group"></i> <span data-i18n="tab_aluminium">ALUMINIUM</span>
      </button>
      <button type="button" id="btnHomeModeUpvc" onclick="switchHomeMode('upvc')" style="border:none; border-radius:10px; padding:10px 4px; font-size:0.76rem; font-weight:800; cursor:pointer; background:transparent; color:#334155; display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;">
@@ -484,45 +453,23 @@
    </div>
  </div>
 
- <div id="home_alu_section">
- <!-- Unified 2D Design Studio Card (v170) -->
- <div style="padding: 12px 16px 2px 16px;">
- <div class="menu-card" style="background: #0f172a; padding: 13px; border: 1.5px solid #38bdf8; border-radius: 16px; cursor:pointer;" onclick="openStudio2D('partition')">
- <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:10px; margin-bottom:9px;">
- <div style="display:flex; align-items:center; gap:11px; text-align:left;">
- <div style="width:42px; height:42px; border-radius:12px; background:#1e3a8a; display:flex; align-items:center; justify-content:center; font-size:1.25rem; color:#38bdf8; flex-shrink:0;"><i class="fa-solid fa-pen-ruler"></i></div>
- <div>
- <div style="font-size:0.95rem; font-weight:800; color:#ffffff;">2D Design Studio</div>
- <div style="font-size:0.7rem; color:#bae6fd; margin-top:2px;">Multi-Unit Drawing • Material List • Brand-Free PDF</div>
- </div>
- </div>
- <div style="background:#0284c7; color:#ffffff; font-weight:800; font-size:0.7rem; padding:6px 10px; border-radius:99px; white-space:nowrap;">Open &rarr;</div>
- </div>
- <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; width:100%;" onclick="event.stopPropagation()">
- <button type="button" onclick="openStudio2D('partition')" style="background:#1e293b; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:7px 4px; font-size:0.68rem; font-weight:800; cursor:pointer;">Partition</button>
- <button type="button" onclick="openStudio2D('euro')" style="background:#1e293b; color:#fbbf24; border:1px solid #475569; border-radius:8px; padding:7px 4px; font-size:0.68rem; font-weight:800; cursor:pointer;">Euro Series</button>
- <button type="button" onclick="openStudio2D('upvc')" style="background:#1e293b; color:#5eead4; border:1px solid #475569; border-radius:8px; padding:7px 4px; font-size:0.68rem; font-weight:800; cursor:pointer;">uPVC Series</button>
- </div>
- </div>
- </div>
- <!-- Smart Site Measurement Khata Card (Hero Feature) -->
- <div style="padding: 14px 16px 4px 16px;">
- <div class="menu-card" style="background: linear-gradient(135deg, #0284c7, #4f46e5); padding: 15px 14px; border: none; border-radius: 18px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24);" onclick="openScreen('site_khata', 'SITE MEASUREMENT KHATA')">
+ <!-- Common Site Measurement Khata Banner (Shared across Aluminium, uPVC & SS Railing) -->
+ <div style="padding: 12px 16px 4px 16px;">
+ <div class="menu-card sw-khata-hero" onclick="openScreen('site_khata', 'SITE MEASUREMENT KHATA')">
  <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:10px;">
  <div style="display:flex; align-items:center; gap:12px; text-align:left;">
- <div style="width:44px; height:44px; border-radius:13px; background:rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-size: 1.35rem; color: #fef08a; flex-shrink:0;"><i class="fa-solid fa-book-bookmark"></i></div>
+ <div style="width:44px; height:44px; border-radius:13px; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size: 1.35rem; color: #fef08a; flex-shrink:0;"><i class="fa-solid fa-book-bookmark"></i></div>
  <div>
  <div data-i18n="mod_khata_title" style="font-size: 0.98rem; font-weight: 800; color: #fff;">Site Measurement Khata</div>
- <div data-i18n="mod_khata_sub" style="font-size: 0.72rem; color: #e0f2fe; margin-top:2px;">Digital Khata Book: Room Tracking, Auto Labour &amp; Billing</div>
+ <div data-i18n="mod_khata_sub" style="font-size: 0.72rem; color: #e2eef7; margin-top:2px;">Room Tracking &amp; Auto Billing (Alu • uPVC • Railing)</div>
  </div>
  </div>
- <div style="background:rgba(255,255,255,0.22); color:#fff; font-weight:800; font-size:0.72rem; padding:6px 10px; border-radius:99px; white-space:nowrap;">
- <span data-i18n="btn_open">OPEN</span> &rarr;
- </div>
+ <div style="background:rgba(255,255,255,0.24); color:#fff; font-weight:800; font-size:0.72rem; padding:6px 11px; border-radius:99px; white-space:nowrap;">OPEN &rarr;</div>
  </div>
  </div>
  </div>
 
+ <div id="home_alu_section">
  <!-- Section 1: Window & Door Fabrication (Balanced 2x3 Grid) -->
  <div class="menu-section-title" style="margin-top:16px;"><span data-i18n="sec_fab_systems">WINDOW & DOOR SYSTEMS</span></div>
  <div class="pro-card-grid">
@@ -625,6 +572,32 @@
 
  </div>
 
+ <!-- Active Project Bar (Moved to Business & Billing for clean top home) -->
+ <div style="padding: 8px 16px 4px 16px;">
+   <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; box-shadow:0 2px 6px rgba(15,23,42,0.04);">
+     <div style="min-width:0; flex:1;">
+       <div style="font-size:0.62rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.3px;" data-np-i18n="active_proj_lbl">ACTIVE PROJECT</div>
+       <div id="sw_active_proj_name" style="font-size:0.84rem; font-weight:800; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Current Project</div>
+       <div id="sw_active_proj_site" style="font-size:0.66rem; font-weight:600; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:none;"></div>
+     </div>
+     <div style="display:flex; gap:5px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
+       <button type="button" onclick="openActiveProjectBill()" style="background:#7c3aed; color:#fff; border:none; border-radius:9px; padding:7px 8px; font-size:0.69rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px;">
+         <i class="fa-solid fa-file-invoice-dollar"></i>
+         <span data-np-i18n="btn_bill">Bill</span>
+       </button>
+       <button type="button" onclick="openSavedProjectsModal()" style="background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; border-radius:9px; padding:7px 8px; font-size:0.69rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px;">
+         <i class="fa-solid fa-folder-open" style="color:#0284c7;"></i>
+         <span data-np-i18n="btn_projects">Projects</span>
+         <span id="sw_saved_proj_count" style="background:#0284c7; color:#fff; border-radius:99px; padding:1px 5px; font-size:0.6rem; font-weight:800;">0</span>
+       </button>
+       <button type="button" onclick="openNewProjectModal()" style="background:linear-gradient(135deg,#3b5978,#2b4560); color:#fff; border:none; border-radius:9px; padding:7px 9px; font-size:0.69rem; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:4px;">
+         <i class="fa-solid fa-plus"></i>
+         <span data-np-i18n="btn_new_proj">New</span>
+       </button>
+     </div>
+   </div>
+ </div>
+
  <!-- Section 2: Business & Billing (Balanced 2-Card Grid) -->
  <div class="menu-section-title"><span data-i18n="sec_business_billing">BUSINESS & BILLING</span></div>
  <div class="pro-card-grid">
@@ -664,16 +637,16 @@
  <div class="pro-card-sub">Worker Hazira &amp; Net Profit</div>
  </div>
 
-  <!-- 3. Smart Calculator (Matching Exact Same White Card Style) -->
- <div class="pro-card" onclick="openScreen('calculator', 'SMART CALCULATOR')">
+  <!-- 3. 2D Design Studio (Clean White Card) -->
+ <div class="pro-card" onclick="openStudio2D('partition')">
  <div class="pro-card-header">
- <div class="pro-card-icon" style="background:#eff6ff; color:#0284c7;">
- <i class="fa-solid fa-calculator"></i>
+ <div class="pro-card-icon" style="background:#f0f9ff; color:#0284c7;">
+ <i class="fa-solid fa-pen-ruler"></i>
  </div>
  <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
  </div>
- <div class="pro-card-title" data-i18n="mod_calculator">Smart Calculator</div>
- <div class="pro-card-sub" data-i18n="sub_calculator">Standard, Scientific & Converter</div>
+ <div class="pro-card-title">2D Design Studio</div>
+ <div class="pro-card-sub">Partition, Euro &amp; uPVC Drawing</div>
  </div>
 
  <!-- 4. Wastage QR Stock & Scanner -->
@@ -923,6 +896,11 @@
      </div>
    </div>
  </div>
+
+ <!-- Floating + Button for Quick New Project (v173) -->
+ <button type="button" class="sw-fab-new-project" onclick="openNewProjectModal()" title="New Project" aria-label="New Project">
+   <i class="fa-solid fa-plus"></i>
+ </button>
 </div>
 
  <!-- ================= 2. DOMAL WINDOW SCREEN ================= -->
@@ -4062,6 +4040,16 @@
  <option value="Domal Door">27mm/40mm Series System Heavy Door</option>
  <option value="Gypsum Ceiling">Gypsum Board False Ceiling</option>
  <option value="PVC Ceiling">PVC Panel False Ceiling</option>
+ <optgroup label="uPVC Windows &amp; Doors">
+   <option value="uPVC Sliding (2-Track)">uPVC Sliding Window (2-Track)</option>
+   <option value="uPVC Sliding (3-Track)">uPVC Sliding Window (3-Track with Mesh)</option>
+   <option value="uPVC Casement Window">uPVC Casement Window (Openable/Fixed)</option>
+   <option value="uPVC Door">uPVC Door (Single / Flush / Glass)</option>
+ </optgroup>
+ <optgroup label="SS &amp; Glass Railing">
+   <option value="SS Glass Railing">SS &amp; Glass Railing (Balcony / Stair)</option>
+   <option value="SS Pipe Railing">SS Pipe Railing (3/4/5 Line)</option>
+ </optgroup>
  </optgroup>
  </select>
  </div>
@@ -5743,7 +5731,7 @@
   <script src="ss_railing.js?v=172"></script>
   <script src="studio2d.js?v=172"></script>
   <script src="optimizers.js?v=172"></script>
-  <script src="billing.js?v=172"></script>
+  <script src="billing.js?v=173"></script>
 
 
 <!-- Secure Password Reset & Owner Verification Request Modal -->

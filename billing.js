@@ -388,9 +388,47 @@ function saveMeasurementData(projectType, outId, matId) {
  const itm = siteKhataItems[idx];
  if (!itm) return;
 
- const cat = itm.category;
+ const cat = itm.category || "";
 
- if (cat.includes("Casement")) {
+ if (cat.includes("uPVC Sliding")) {
+ // Route to uPVC Sliding Screen
+ openScreen('upvc_sliding', 'uPVC SLIDING WINDOW');
+ if (document.getElementById('us_unit')) document.getElementById('us_unit').value = "Inch";
+ if (document.getElementById('us_track')) document.getElementById('us_track').value = cat.includes("3-Track") ? "3-Track" : "2-Track";
+ if (document.getElementById('us_h')) document.getElementById('us_h').value = itm.h;
+ if (document.getElementById('us_w')) document.getElementById('us_w').value = itm.w;
+ if (document.getElementById('us_qty')) document.getElementById('us_qty').value = itm.qty || 1;
+ if (typeof calculateUpvcSliding === 'function') calculateUpvcSliding();
+ alert(`Loaded ${itm.room} (${cat}) into uPVC Sliding Calculator!`);
+ } else if (cat.includes("uPVC Casement")) {
+ // Route to uPVC Casement Screen
+ openScreen('upvc_casement', 'uPVC CASEMENT WINDOW');
+ if (document.getElementById('uc_unit')) document.getElementById('uc_unit').value = "Inch";
+ if (document.getElementById('uc_h')) document.getElementById('uc_h').value = itm.h;
+ if (document.getElementById('uc_w')) document.getElementById('uc_w').value = itm.w;
+ if (typeof calculateUpvcCasement === 'function') calculateUpvcCasement();
+ alert(`Loaded ${itm.room} (${cat}) into uPVC Casement Calculator!`);
+ } else if (cat.includes("uPVC Door")) {
+ // Route to uPVC Door Screen
+ openScreen('upvc_door', 'uPVC DOOR');
+ if (document.getElementById('ud_unit')) document.getElementById('ud_unit').value = "Inch";
+ if (document.getElementById('ud_h')) document.getElementById('ud_h').value = itm.h;
+ if (document.getElementById('ud_w')) document.getElementById('ud_w').value = itm.w;
+ if (document.getElementById('ud_loc')) document.getElementById('ud_loc').value = `${itm.room} [${itm.tag}]`;
+ if (document.getElementById('ud_qty')) document.getElementById('ud_qty').value = itm.qty || 1;
+ if (typeof calculateUpvcDoor === 'function') calculateUpvcDoor();
+ alert(`Loaded ${itm.room} (${cat}) into uPVC Door Calculator!`);
+ } else if (cat.includes("SS Glass Railing") || cat.includes("SS Pipe Railing") || cat.includes("Railing")) {
+ // Route to SS & Glass Railing Screen
+ openScreen('ss_railing', 'SS & GLASS RAILING');
+ if (document.getElementById('ss_unit')) document.getElementById('ss_unit').value = "Inch";
+ if (document.getElementById('ss_style')) document.getElementById('ss_style').value = cat.includes("Glass") ? "Glass" : "Pipe";
+ if (document.getElementById('ss_h')) document.getElementById('ss_h').value = itm.h;
+ if (document.getElementById('ss_len')) document.getElementById('ss_len').value = itm.w;
+ if (typeof ssRefreshUI === 'function') ssRefreshUI();
+ if (typeof calculateSsRailing === 'function') calculateSsRailing();
+ alert(`Loaded ${itm.room} (${cat}) into SS & Glass Railing Studio!`);
+ } else if (cat.includes("Casement")) {
  // Route to Casement 34mm / 40mm Screen
  openScreen('casement', 'CUSTOM CASEMENT');
  document.getElementById('cc_unit').value = "Inch";
@@ -472,7 +510,7 @@ function saveMeasurementData(projectType, outId, matId) {
  return;
  }
 
- let casementCount = 0, partitionCount = 0, domalCount = 0, slidingCount = 0, doorCount = 0;
+ let casementCount = 0, partitionCount = 0, domalCount = 0, slidingCount = 0, doorCount = 0, upvcCount = 0, railingCount = 0;
 
  // Clear existing modules to receive fresh site data
  clearCasement();
@@ -482,9 +520,38 @@ function saveMeasurementData(projectType, outId, matId) {
  clearDoor();
 
  siteKhataItems.forEach(itm => {
- const cat = itm.category;
+ const cat = itm.category || "";
 
- if (cat.includes("Casement")) {
+ if (cat.includes("uPVC Sliding")) {
+ upvcCount += (itm.qty || 1);
+ if (document.getElementById('us_unit')) document.getElementById('us_unit').value = "Inch";
+ if (document.getElementById('us_track')) document.getElementById('us_track').value = cat.includes("3-Track") ? "3-Track" : "2-Track";
+ if (document.getElementById('us_h')) document.getElementById('us_h').value = itm.h;
+ if (document.getElementById('us_w')) document.getElementById('us_w').value = itm.w;
+ if (document.getElementById('us_qty')) document.getElementById('us_qty').value = itm.qty || 1;
+ if (typeof calculateUpvcSliding === 'function') calculateUpvcSliding();
+ } else if (cat.includes("uPVC Casement")) {
+ upvcCount += (itm.qty || 1);
+ if (document.getElementById('uc_unit')) document.getElementById('uc_unit').value = "Inch";
+ if (document.getElementById('uc_h')) document.getElementById('uc_h').value = itm.h;
+ if (document.getElementById('uc_w')) document.getElementById('uc_w').value = itm.w;
+ if (typeof calculateUpvcCasement === 'function') calculateUpvcCasement();
+ } else if (cat.includes("uPVC Door")) {
+ upvcCount += (itm.qty || 1);
+ if (document.getElementById('ud_unit')) document.getElementById('ud_unit').value = "Inch";
+ if (document.getElementById('ud_h')) document.getElementById('ud_h').value = itm.h;
+ if (document.getElementById('ud_w')) document.getElementById('ud_w').value = itm.w;
+ if (document.getElementById('ud_loc')) document.getElementById('ud_loc').value = `${itm.room} [${itm.tag}]`;
+ if (document.getElementById('ud_qty')) document.getElementById('ud_qty').value = itm.qty || 1;
+ if (typeof calculateUpvcDoor === 'function') calculateUpvcDoor();
+ } else if (cat.includes("SS Glass Railing") || cat.includes("SS Pipe Railing") || cat.includes("Railing")) {
+ railingCount += (itm.qty || 1);
+ if (document.getElementById('ss_unit')) document.getElementById('ss_unit').value = "Inch";
+ if (document.getElementById('ss_style')) document.getElementById('ss_style').value = cat.includes("Glass") ? "Glass" : "Pipe";
+ if (document.getElementById('ss_h')) document.getElementById('ss_h').value = itm.h;
+ if (document.getElementById('ss_len')) document.getElementById('ss_len').value = itm.w;
+ if (typeof calculateSsRailing === 'function') calculateSsRailing();
+ } else if (cat.includes("Casement")) {
  casementCount += itm.qty;
  document.getElementById('cc_unit').value = "Inch";
  document.getElementById('cc_series').value = cat.includes("34") ? "34 Series" : "40 Series";
@@ -546,7 +613,7 @@ function saveMeasurementData(projectType, outId, matId) {
  // Transfer into Quotation
  convertKhataToQuotation();
 
- const summary = `SUCCESSFULLY PROCESSED ALL SITE PRODUCTS!\n----------------------------------------\n• Casement 40mm/34mm: ${casementCount} Windows\n• Partitions (Fixed/Door): ${partitionCount} Grids\n• Domal Windows: ${domalCount} Windows\n• Sliding Windows: ${slidingCount} Windows\n• Doors: ${doorCount} Doors\n\nAll cutting sizes, profile purchase sticks, glass lists, and client billing have been generated!`;
+ const summary = `SUCCESSFULLY PROCESSED ALL SITE PRODUCTS!\n----------------------------------------\n• Casement 40mm/34mm: ${casementCount} Windows\n• Partitions (Fixed/Door): ${partitionCount} Grids\n• Domal Windows: ${domalCount} Windows\n• Sliding Windows: ${slidingCount} Windows\n• Doors: ${doorCount} Doors\n• uPVC Windows/Doors: ${upvcCount} Units\n• SS & Glass Railings: ${railingCount} Units\n\nAll cutting sizes, profile purchase sticks, glass lists, and client billing have been generated!`;
  alert(summary);
  }
 
