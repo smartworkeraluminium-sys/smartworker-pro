@@ -1,3 +1,4 @@
+ ```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -56,7 +57,7 @@
           });
         });
       }
-      navigator.serviceWorker.register('./sw.js?v=174').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=173').then(function(reg) {
         if (reg && reg.update) reg.update();
       }).catch(function(){});
     }
@@ -94,7 +95,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <!-- App Modular Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=174">
+  <link rel="stylesheet" href="style.css?v=173">
   <!-- Embedded Core & Visual Stylesheet for Instant 100% Offline Mobile & Desktop Rendering -->
   <!-- Stylesheet linked in head: style.css -->
 
@@ -4229,215 +4230,155 @@
  <!-- ================= 7B. GLASS CUTTING & 4'x8' SHEET OPTIMIZER SCREEN ================= -->
   <!-- ================= UNIFIED 2D DESIGN STUDIO (v170 — 3 LOCKED SERIES, + ADD DESIGN DRAWER, MATERIAL LIST & PDF) ================= -->
  <div id="screen-cad_studio" class="screen">
-  <div class="sw2d-v2-wrap">
-    <!-- Top Compact Controls Bar -->
-    <div class="sw2d-v2-topbar">
-      <div style="display:flex; gap:5px; align-items:center;">
-        <button type="button" id="sw2d_rail_toggle" class="sw2d-v2-btn primary" onclick="sw2dToggleRail()">
-          <i class="fa-solid fa-chevron-left"></i> Tools
-        </button>
-        <button type="button" id="sw2d_unit_toggle_btn" class="sw2d-v2-btn" onclick="sw2dToggleUnit()">Unit: Inch</button>
-      </div>
-      <div style="display:flex; gap:5px; align-items:center;">
-        <button type="button" class="sw2d-v2-btn" onclick="sw2dUndo()" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
-        <button type="button" class="sw2d-v2-btn" onclick="sw2dLoadPreset('combo_arch')" title="Arch Combo">Arch</button>
-        <button type="button" class="sw2d-v2-btn" onclick="sw2dResetStudio()" title="Reset">Clear</button>
-      </div>
-    </div>
+   <div class="sw2d-wrap">
+     <!-- Studio Header & Controls -->
+     <div class="sw2d-header">
+       <div class="sw2d-hdr-top">
+         <div class="sw2d-title-grp">
+           <div class="sw2d-title">2D Design Studio</div>
+           <div class="sw2d-sub" id="sw2d_header_sub">Multi-Unit Combined Layout • Live Formulas</div>
+         </div>
+         <div class="sw2d-hdr-actions">
+           <button type="button" id="sw2d_unit_toggle_btn" class="sw2d-hdr-btn active" onclick="sw2dToggleUnit()">Unit: mm</button>
+           <button type="button" class="sw2d-hdr-btn" onclick="sw2dUndo()">Undo</button>
+           <button type="button" class="sw2d-hdr-btn" onclick="sw2dResetStudio()">Reset</button>
+         </div>
+       </div>
 
-    <!-- Total Dimensions & Profile Strip -->
-    <div class="sw2d-v2-dims">
-      <div class="sw2d-v2-field">
-        <label>Height (H)</label>
-        <input type="number" id="sw2d_total_h" value="96" step="any" oninput="sw2dUpdateDims()">
-      </div>
-      <div class="sw2d-v2-field">
-        <label>Width (W)</label>
-        <input type="number" id="sw2d_total_w" value="120" step="any" oninput="sw2dUpdateDims()">
-      </div>
-      <div class="sw2d-v2-field">
-        <label>Tube / Frame</label>
-        <select id="sw2d_tube_profile" onchange="sw2dUpdateDims()">
-          <option value='2.5" x 1.5" Tube'>2.5"×1.5" Tube</option>
-          <option value='2" x 1" Tube'>2"×1" Tube</option>
-          <option value='1.75" x 1.75" Tube'>1.75"×1.75"</option>
-          <option value='3" x 1.5" Heavy Tube'>3"×1.5" Heavy</option>
-          <option value='4" x 1.75" Jumbo Tube'>4"×1.75" Jumbo</option>
-        </select>
-      </div>
-    </div>
+       <!-- Strict 3-Category Locked Tabs -->
+       <div class="sw2d-cat-tabs" role="tablist" aria-label="Series Category Lock">
+         <button type="button" id="sw2d_tab_partition" class="sw2d-cat-tab active" onclick="sw2dSwitchCategory('partition')">Partition</button>
+         <button type="button" id="sw2d_tab_euro" class="sw2d-cat-tab" onclick="sw2dSwitchCategory('euro')">Euro Series</button>
+         <button type="button" id="sw2d_tab_upvc" class="sw2d-cat-tab" onclick="sw2dSwitchCategory('upvc')">uPVC Series</button>
+       </div>
+     </div>
 
-    <!-- Main Workspace: Collapsible Left Icon Rail + Interactive CAD Canvas -->
-    <div class="sw2d-v2-workspace">
-      <!-- Collapsible Left Compact Icon Rail -->
-      <div id="sw2d_left_rail" class="sw2d-v2-rail">
-        <div class="sw2d-rail-grp">Shapes</div>
-        <div class="sw2d-rail-grid">
-          <button type="button" id="sw2d_sh_rect" class="sw2d-tool-ic active" onclick="sw2dSetShape('rect')" title="Rectangle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/></svg>
-            <span>Rect</span>
-          </button>
-          <button type="button" id="sw2d_sh_arch" class="sw2d-tool-ic" onclick="sw2dSetShape('arch')" title="Half-Round Arch">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V12a8 8 0 0 1 16 0v7H4z"/></svg>
-            <span>Arch</span>
-          </button>
-          <button type="button" id="sw2d_sh_segment" class="sw2d-tool-ic" onclick="sw2dSetShape('segment')" title="Segmented Arch">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3,19 6,9 12,5 18,9 21,19"/></svg>
-            <span>Seg</span>
-          </button>
-          <button type="button" id="sw2d_sh_gable" class="sw2d-tool-ic" onclick="sw2dSetShape('gable')" title="Gable / Triangle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3,19 12,5 21,19"/></svg>
-            <span>Peak</span>
-          </button>
-          <button type="button" id="sw2d_sh_slant" class="sw2d-tool-ic" onclick="sw2dSetShape('slant')" title="Slant / Trapezoid">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3,19 21,7 21,19"/></svg>
-            <span>Slant</span>
-          </button>
-        </div>
+     <!-- Active Series Lock Banner -->
+     <div class="sw2d-lock-bar">
+       <span class="sw2d-lock-pill" id="sw2d_lock_badge">Locked: Partition Studio (No Euro Doors)</span>
+       <span style="font-size:0.65rem; font-weight:700; color:#475569;" id="sw2d_cut_rule_badge">90° Straight Cut</span>
+     </div>
 
-        <div class="sw2d-rail-grp">Split Bar</div>
-        <div class="sw2d-rail-grid">
-          <button type="button" class="sw2d-tool-ic" onclick="sw2dSplitSelected('h')" title="Add Horizontal Bar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
-            <span>Horiz</span>
-          </button>
-          <button type="button" class="sw2d-tool-ic" onclick="sw2dSplitSelected('v')" title="Add Vertical Bar">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-            <span>Vert</span>
-          </button>
-          <button type="button" class="sw2d-tool-ic" onclick="sw2dSplitGrid2x2()" title="2x2 Grid">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
-            <span>2×2</span>
-          </button>
-          <button type="button" class="sw2d-tool-ic" onclick="sw2dDeleteBar()" title="Delete Bar / Merge" style="color:#dc2626;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
-            <span>Del</span>
-          </button>
-        </div>
+     <!-- Profile / Color / Glass Compact Selectors (All Labeled) -->
+     <div class="sw2d-profile-row">
+       <div class="sw2d-field">
+         <label for="sw2d_profile_select">Series / Section Profile:</label>
+         <select id="sw2d_profile_select" onchange="sw2dOnProfileChange()"></select>
+       </div>
+       <div class="sw2d-field">
+         <label for="sw2d_glass_select">Glass / Panel Spec:</label>
+         <select id="sw2d_glass_select" onchange="sw2dRenderAll()">
+           <option value="5 mm Clear" selected>5 mm Clear</option>
+           <option value="5 mm Tinted Black">5 mm Tinted Black</option>
+           <option value="5 mm Tinted Blue">5 mm Tinted Blue</option>
+           <option value="5 mm One Way Reflective">5 mm One Way</option>
+           <option value="5 mm Frosted">5 mm Frosted</option>
+           <option value="6 mm Clear">6 mm Clear</option>
+           <option value="8 mm Toughened Clear">8 mm Toughened</option>
+           <option value="24 mm DGU Clear">24 mm DGU Clear</option>
+         </select>
+       </div>
+     </div>
+     <div class="sw2d-profile-row" style="padding-top:0;">
+       <div class="sw2d-field">
+         <label for="sw2d_color_select">Frame Color / Finish:</label>
+         <select id="sw2d_color_select" onchange="sw2dRenderAll()">
+           <option value="Anodized Silver">Anodized Silver</option>
+           <option value="Powder Coated Black" selected>Powder Coated Black</option>
+           <option value="Powder Coated White">Powder Coated White</option>
+           <option value="Powder Coated Brown">Powder Coated Brown</option>
+           <option value="Powder Coated Grey">Powder Coated Grey</option>
+           <option value="Champagne Anodized">Champagne Anodized</option>
+           <option value="Wooden Finish Teak">Wooden Finish Teak</option>
+           <option value="uPVC Classic White">uPVC Classic White</option>
+           <option value="uPVC Golden Oak">uPVC Golden Oak</option>
+           <option value="uPVC Anthracite Grey">uPVC Anthracite Grey</option>
+         </select>
+       </div>
+       <div class="sw2d-field">
+         <label for="sw2d_party_input">Customer / Room Tag:</label>
+         <input type="text" id="sw2d_party_input" placeholder="e.g. Hall / Front Wall" oninput="sw2dSyncHeaderLabel()">
+       </div>
+     </div>
 
-        <div class="sw2d-rail-grp">Unit / Fill</div>
-        <div class="sw2d-rail-grid">
-          <button type="button" id="sw2d_ct_glass" class="sw2d-tool-ic" onclick="sw2dSetCellType('glass')" title="Fixed Glass">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16"/><line x1="8" y1="12" x2="13" y2="7"/></svg>
-            <span>Glass</span>
-          </button>
-          <button type="button" id="sw2d_ct_acp" class="sw2d-tool-ic" onclick="sw2dSetCellType('acp')" title="ACP Board">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" fill="currentColor" fill-opacity="0.18"/></svg>
-            <span>ACP</span>
-          </button>
-          <button type="button" id="sw2d_ct_jali" class="sw2d-tool-ic" onclick="sw2dSetCellType('jali')" title="Mosquito Jali">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16"/><path d="M9 4v16M15 4v16M4 9h16M4 15h16"/></svg>
-            <span>Jali</span>
-          </button>
-          <button type="button" id="sw2d_ct_sliding" class="sw2d-tool-ic" onclick="sw2dSetCellType('sliding')" title="Sliding Window/Door">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14"/><line x1="12" y1="5" x2="12" y2="19"/><path d="M6 12h4M18 12h-4"/></svg>
-            <span>Slide</span>
-          </button>
-          <button type="button" id="sw2d_ct_door" class="sw2d-tool-ic" onclick="sw2dSetCellType('door')" title="Aluminium Door">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18"/><circle cx="15.5" cy="12" r="1" fill="currentColor"/></svg>
-            <span>Door</span>
-          </button>
-          <button type="button" id="sw2d_ct_casement" class="sw2d-tool-ic" onclick="sw2dSetCellType('casement')" title="Openable Casement">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16"/><polyline points="4,4 20,12 4,20" stroke-dasharray="2,2"/></svg>
-            <span>Open</span>
-          </button>
-        </div>
-      </div>
+     <!-- Wide, Clean 2D Blueprint Canvas -->
+     <div class="sw2d-canvas-stage">
+       <div class="sw2d-canvas-hint">Tap any box to select • Tap any blue dimension label to edit size</div>
+       <div id="sw2d_svg_stage" class="sw2d-canvas-svg-box"></div>
+     </div>
 
-      <!-- Interactive Live 2D CAD Drawing Canvas -->
-      <div class="sw2d-v2-canvas-card">
-        <div id="sw2d_svg_host" class="sw2d-v2-svg-host"></div>
-      </div>
-    </div>
+     <!-- Selected Box Info Strip -->
+     <div class="sw2d-sel-strip">
+       <span id="sw2d_selected_info">Selected: Unit 1 • Box 1</span>
+       <span id="sw2d_selected_size" style="color:#0284c7;">1200 × 2100 mm</span>
+     </div>
 
-    <!-- Selected Cell & Arch Properties Panel -->
-    <div class="sw2d-v2-props">
-      <!-- Arch / Segment controls (auto-shown when top shape != rect) -->
-      <div id="sw2d_arch_controls" class="sw2d-v2-row" style="display:none; background:#eff6ff; padding:6px 8px; border-radius:8px;">
-        <div style="display:flex; align-items:center; gap:5px; flex:1;">
-          <span style="font-size:0.7rem; font-weight:800; color:#1e3a8a;">Top Rise:</span>
-          <input type="number" id="sw2d_arch_rise" value="24" step="any" oninput="sw2dUpdateDims()" style="width:60px; padding:4px; border:1px solid #93c5fd; border-radius:6px; font-size:0.74rem; font-weight:700;">
-        </div>
-        <div id="sw2d_seg_wrap" style="display:none; align-items:center; gap:5px;">
-          <span style="font-size:0.7rem; font-weight:800; color:#1e3a8a;">Segments (N):</span>
-          <select id="sw2d_arch_segs" onchange="sw2dUpdateDims()" style="padding:4px 6px; border:1px solid #93c5fd; border-radius:6px; font-size:0.74rem; font-weight:700;">
-            <option value="3">3</option>
-            <option value="4" selected>4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-            <option value="8">8</option>
-          </select>
-        </div>
-      </div>
+     <!-- Main Mobile-First Controls (Every Button Clearly Labeled) -->
+     <div class="sw2d-controls-bar">
+       <button type="button" class="sw2d-btn-primary" onclick="sw2dOpenAddDrawer()">+ Add Design</button>
+       <button type="button" class="sw2d-btn-sec" onclick="sw2dOpenAlignModal()">Align</button>
+       <button type="button" class="sw2d-btn-sec" onclick="sw2dOpenResizeSelected()">Resize</button>
+       <button type="button" class="sw2d-btn-danger" onclick="sw2dDeleteSelected()">Remove</button>
+     </div>
 
-      <!-- Selected Cell Width/Height Ratio Slider -->
-      <div id="sw2d_ratio_wrap" class="sw2d-v2-row" style="display:none;">
-        <span id="sw2d_ratio_lbl" style="font-size:0.7rem; font-weight:800; color:#334155; min-width:78px;">Width: 50%</span>
-        <input type="range" id="sw2d_split_ratio" min="15" max="85" value="50" oninput="sw2dUpdateSplitRatio(this.value)" style="flex:1; accent-color:#1e3a8a;">
-      </div>
+     <!-- Compact Live Summary Strip -->
+     <div class="sw2d-summary-strip">
+       <div class="sw2d-kpi">
+         <div class="sw2d-kpi-lbl">Overall W × H</div>
+         <div class="sw2d-kpi-val" id="sw2d_kpi_overall">2400 × 2100 mm</div>
+       </div>
+       <div class="sw2d-kpi">
+         <div class="sw2d-kpi-lbl">Units / Glass</div>
+         <div class="sw2d-kpi-val" id="sw2d_kpi_counts">2 Units • 3 Glass</div>
+       </div>
+       <div class="sw2d-kpi">
+         <div class="sw2d-kpi-lbl">Total Area</div>
+         <div class="sw2d-kpi-val" id="sw2d_kpi_area">54.2 Sq.Ft</div>
+       </div>
+     </div>
 
-      <!-- Sliding System Options (matches Screenshot 2) -->
-      <div id="sw2d_slide_opts" class="sw2d-v2-row" style="display:none;">
-        <select id="sw2d_slide_sys" onchange="sw2dUpdateCellProp('slideSys', this.value)" style="flex:1.4; padding:5px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.74rem; font-weight:700;">
-          <option value="18x40 System">18x40 System</option>
-          <option value="18x50 System">18x50 System</option>
-          <option value="18x60 System">18x60 System</option>
-          <option value="25x50 System">25x50 System</option>
-          <option value="25x65 System">25x65 System</option>
-          <option value="Door Sliding Master">Door Sliding Master</option>
-        </select>
-        <select id="sw2d_slide_track" onchange="sw2dUpdateCellProp('slideTrack', this.value)" style="flex:1; padding:5px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.74rem; font-weight:700;">
-          <option value="2-Track">2-Track</option>
-          <option value="3-Track">3-Track</option>
-          <option value="4-Track">4-Track</option>
-        </select>
-      </div>
+     <!-- Bottom Primary Outputs: Material List | Export PDF | Add to Bill -->
+     <div class="sw2d-footer-actions">
+       <button type="button" id="sw2d_mat_toggle_btn" class="sw2d-act-btn sw2d-act-mat" onclick="sw2dToggleMaterialList()">Material List</button>
+       <button type="button" class="sw2d-act-btn sw2d-act-pdf" onclick="sw2dExportPdf()">Export PDF</button>
+       <button type="button" class="sw2d-act-btn sw2d-act-bill" onclick="sw2dAddToBill()">+ Add to Bill</button>
+     </div>
 
-      <!-- Door Options (matches Screenshot 3) -->
-      <div id="sw2d_door_opts" class="sw2d-v2-row" style="display:none;">
-        <select id="sw2d_door_type" onchange="sw2dUpdateCellProp('doorType', this.value)" style="flex:1.4; padding:5px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.73rem; font-weight:700;">
-          <option value="Standard Door">Standard Door</option>
-          <option value="Floor Spring Door">Floor Spring Door</option>
-          <option value="Top Hung Door">Top Hung Door</option>
-          <option value="27mm/40mm Series System Door">27mm/40mm System Door</option>
-        </select>
-        <select id="sw2d_door_leaf" onchange="sw2dUpdateCellProp('doorLeaf', this.value)" style="flex:0.8; padding:5px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.73rem; font-weight:700;">
-          <option value="Single">Single</option>
-          <option value="Double">Double</option>
-        </select>
-        <select id="sw2d_door_design" onchange="sw2dUpdateCellProp('doorDesign', this.value)" style="flex:1; padding:5px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.73rem; font-weight:700;">
-          <option value="2part">Glass + ACP</option>
-          <option value="full_glass">Full Glass</option>
-          <option value="full_acp">Full ACP</option>
-        </select>
-      </div>
+     <!-- Collapsible Auto Material & Cutting List Panel -->
+     <div id="sw2d_mat_panel" class="sw2d-mat-panel">
+       <div class="sw2d-mat-hdr">
+         <span style="font-size:0.78rem; font-weight:800; color:#0f172a;">Auto Material &amp; Cutting List</span>
+         <button type="button" class="sw2d-btn-sec" style="padding:4px 9px; font-size:0.68rem;" onclick="sw2dToggleMaterialList(false)">Hide List</button>
+       </div>
+       <div id="sw2d_mat_table_wrap" style="overflow-x:auto;"></div>
+     </div>
+   </div>
+ </div>
 
-      <!-- Action Buttons -->
-      <div class="sw2d-v2-actions">
-        <button type="button" onclick="sw2dToggleMaterialList(true)" style="background:#0f172a;">
-          <i class="fa-solid fa-scissors"></i> Cut List
-        </button>
-        <button type="button" onclick="sw2dAddToBill()" style="background:#7c3aed;">
-          <i class="fa-solid fa-file-invoice-dollar"></i> Add Bill
-        </button>
-        <button type="button" onclick="sw2dExportPdf()" style="background:#16a34a;">
-          <i class="fa-solid fa-file-pdf"></i> PDF
-        </button>
-      </div>
-    </div>
-  </div>
+ <!-- Slide-Up Bottom-Sheet Drawer: "+ Add Design" (Auto-Closes After Selection) -->
+ <div id="sw2d_add_drawer" class="sw2d-drawer-backdrop" onclick="if(event.target===this) sw2dCloseAddDrawer()">
+   <div class="sw2d-drawer-sheet">
+     <div class="sw2d-drawer-hdr">
+       <div>
+         <div style="font-size:0.86rem; font-weight:800;" id="sw2d_drawer_title">Add Design — Partition Studio</div>
+         <div style="font-size:0.65rem; color:#94a3b8;">Tap any block below to apply immediately</div>
+       </div>
+       <button type="button" onclick="sw2dCloseAddDrawer()" style="background:#334155; color:#ffffff; border:none; border-radius:8px; padding:6px 10px; font-size:0.72rem; font-weight:800; cursor:pointer;">Close</button>
+     </div>
+     <div id="sw2d_drawer_body" class="sw2d-drawer-body"></div>
+   </div>
+ </div>
 
-  <!-- Material & Cutting List Modal -->
-  <div id="sw2d_mat_modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:350; align-items:flex-end; justify-content:center;">
-    <div style="background:#ffffff; width:100%; max-width:520px; max-height:82vh; border-radius:20px 20px 0 0; padding:14px; display:flex; flex-direction:column;">
-      <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
-        <div style="font-size:0.95rem; font-weight:800; color:#0f172a;">2D Fabrication Cut List</div>
-        <button type="button" onclick="sw2dToggleMaterialList(false)" style="border:none; background:#f1f5f9; color:#0f172a; width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">✕</button>
-      </div>
-      <div id="sw2d_mat_body" style="overflow-y:auto; flex:1;"></div>
-    </div>
-  </div>
-</div>
+ <!-- Clean Labeled Modal for Direct Dimension Edit & Mullion/Unit Alignment -->
+ <div id="sw2d_edit_modal" class="sw2d-modal-backdrop" onclick="if(event.target===this) sw2dCloseModal()">
+   <div class="sw2d-modal-card">
+     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+       <div id="sw2d_modal_title" style="font-size:0.86rem; font-weight:800; color:#0f172a;">Edit Dimension</div>
+       <button type="button" onclick="sw2dCloseModal()" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:7px; padding:4px 9px; font-size:0.7rem; font-weight:800; cursor:pointer;">Close</button>
+     </div>
+     <div id="sw2d_modal_content"></div>
+   </div>
+ </div>
 
 <div id="screen-glass_cutting" class="screen">
    <div class="form-box" style="border-top: 4px solid #0284c7;">
@@ -5789,7 +5730,7 @@
   <script src="aluminium.js?v=173"></script>
   <script src="upvc.js?v=172"></script>
   <script src="ss_railing.js?v=172"></script>
-  <script src="studio2d.js?v=174"></script>
+  <script src="studio2d.js?v=172"></script>
   <script src="optimizers.js?v=173"></script>
   <script src="billing.js?v=173"></script>
 
@@ -6056,3 +5997,4 @@
 
 </body>
 </html>
+```
