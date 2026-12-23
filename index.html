@@ -52,7 +52,7 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v174') caches.delete(k);
+            if (k !== 'smart-worker-pro-v175') caches.delete(k);
           });
         });
       }
@@ -94,7 +94,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <!-- App Modular Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=174">
+  <link rel="stylesheet" href="style.css?v=175">
   <!-- Embedded Core & Visual Stylesheet for Instant 100% Offline Mobile & Desktop Rendering -->
   <!-- Stylesheet linked in head: style.css -->
 
@@ -637,17 +637,7 @@
  <div class="pro-card-sub">Worker Hazira &amp; Net Profit</div>
  </div>
 
-  <!-- 3. 2D Design Studio (Clean White Card) -->
- <div class="pro-card" onclick="openStudio2D('partition')">
- <div class="pro-card-header">
- <div class="pro-card-icon" style="background:#f0f9ff; color:#0284c7;">
- <i class="fa-solid fa-pen-ruler"></i>
- </div>
- <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
- </div>
- <div class="pro-card-title">2D Design Studio</div>
- <div class="pro-card-sub">Partition, Euro &amp; uPVC Drawing</div>
- </div>
+  <!-- Partition Designer integrated directly inside Partition & Door (v175) -->
 
  <!-- 4. Wastage QR Stock & Scanner -->
  <div class="pro-card" onclick="openScreen('wastage_qr', 'GLASS &amp; OFFCUT CODE')">
@@ -2546,17 +2536,12 @@
  </div>
 
  
- <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:11px; padding:10px; margin:8px 0 10px 0; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-   <div style="min-width:0;">
-     <div style="font-size:0.78rem; font-weight:800; color:#0f172a;">Need Multi-Unit 2D Partition Design?</div>
-     <div style="font-size:0.66rem; color:#475569; margin-top:2px;">Combine Partition + Sliding Window + Standard Doors (No Euro Doors)</div>
-   </div>
-   <button type="button" onclick="openStudio2D('partition')" style="background:#0f172a; color:#fbbf24; border:none; border-radius:9px; padding:8px 11px; font-size:0.72rem; font-weight:800; cursor:pointer; white-space:nowrap;">Open 2D Studio</button>
-   <input type="hidden" id="pt_int_door_type" value="Standard Single Door (90°)">
-   <input type="hidden" id="pt_int_win_sys" value="18x40 Sliding (90°)">
-   <input type="hidden" id="pt_int_win_track" value="2-Track">
-   <input type="checkbox" id="pt_tl_attach_chk" checked style="display:none;">
- </div>
+ <!-- Integrated Partition Designer (v175, Brand-Free, Synced with Alu Color & Glass) -->
+ <div id="ptDesignerMount" style="margin:8px 0 10px 0;"></div>
+ <input type="hidden" id="pt_int_door_type" value="Standard Single Door (90°)">
+ <input type="hidden" id="pt_int_win_sys" value="18x40 Sliding (90°)">
+ <input type="hidden" id="pt_int_win_track" value="2-Track">
+ <input type="checkbox" id="pt_tl_attach_chk" checked style="display:none;">
  <div id="pt_color_preview_box" style="display:none;"></div>
  <div class="btn-row">
  <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearPartition()">CLEAR</button>
@@ -5789,7 +5774,7 @@
   <script src="aluminium.js?v=173"></script>
   <script src="upvc.js?v=172"></script>
   <script src="ss_railing.js?v=172"></script>
-  <script src="studio2d.js?v=174"></script>
+  <script src="studio2d.js?v=175"></script>
   <script src="optimizers.js?v=173"></script>
   <script src="billing.js?v=173"></script>
 
