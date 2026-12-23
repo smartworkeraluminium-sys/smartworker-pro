@@ -1017,15 +1017,6 @@ function calcInputParen() {
   updateCalcDisplay();
 }
 
-function calcToggleSign() {
-  if (calcCurNum === '0' || calcCurNum === 'Error') return;
-  if (calcCurNum.startsWith('-')) {
-    calcCurNum = calcCurNum.substring(1);
-  } else {
-    calcCurNum = '-' + calcCurNum;
-  }
-  updateCalcDisplay();
-}
 
 function calcBackspace() {
   if (calcJustEvaled) {
@@ -1043,10 +1034,6 @@ function calcBackspace() {
   updateCalcDisplay();
 }
 
-function calcClearEntry() {
-  calcCurNum = '0';
-  updateCalcDisplay();
-}
 
 function calcAllClear() {
   calcCurNum = '0';
@@ -1258,18 +1245,6 @@ function calcMemoryOp(op) {
   updateCalcDisplay();
 }
 
-function calcQuickGst(pct) {
-  var curVal = parseFloat(calcCurNum) || 0;
-  if (curVal === 0) return;
-  var factor = 1 + (pct / 100);
-  var result = Math.round(curVal * factor * 100) / 100;
-  var exprLabel = curVal + (pct >= 0 ? '+' + pct + '%' : pct + '%');
-  calcExpr = exprLabel;
-  calcCurNum = String(result);
-  calcJustEvaled = true;
-  addCalcHistory(exprLabel, String(result));
-  updateCalcDisplay();
-}
 
 // =========================================================================
 // HISTORY SCREEN (Screenshot 5)
@@ -1599,9 +1574,6 @@ function setCalcTabMode(mode) {
   }
 }
 
-function switchCalcSubTab(mode) {
-  setCalcTabMode(mode);
-}
 
 function setDiscountPreset(pct) {
   var pInput = document.getElementById('disc_pct');
@@ -1660,11 +1632,6 @@ function calcDiscountFromFlatLive() {
   calcDiscountLive();
 }
 
-function setTrigAngleMode(mode) {
-  trigAngleMode = mode;
-  calcAngleUnit = mode;
-  evalTrigInstant();
-}
 
 function evalTrigInstant() {
   var inp = document.getElementById('trig_input_val');
@@ -1679,13 +1646,7 @@ function evalTrigInstant() {
   pill.innerHTML = 'sin(' + val + unitStr + ') = <b>' + s + '</b> | cos(' + val + unitStr + ') = <b>' + c + '</b>';
 }
 
-function applyTrig(fn) {
-  calcSciFunc(fn);
-}
 
-function applySci(op) {
-  calcSciFunc(op);
-}
 
 function calcMitreLive() {
   var bEl = document.getElementById('mitre_base');

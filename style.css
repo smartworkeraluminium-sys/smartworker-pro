@@ -1647,3 +1647,213 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 .sw-fab-new-project:active {
   transform: scale(0.93);
 }
+
+/* === SMART WORKER PRO v174 CAD STUDIO & UI FIXES === */
+/* Fix 1: Visible dark Back button & dark navy title on light-matte top bar */
+.top-bar .back-btn,
+#topBackBtn {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+.top-bar .title,
+.top-bar #screenTitle,
+.top-bar #titleText {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+/* Fix 2: Prevent truncation in Door Design rows on 360px screens */
+#screen-door select,
+#screen-door input {
+  font-size: 0.78rem;
+  min-width: 0;
+}
+
+/* Brand-Free 2D Aluminium CAD Studio (Mobile-First 360px) */
+.sw2d-v2-wrap {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 84px 10px;
+  gap: 8px;
+  background: #f1f5f9;
+  min-height: calc(100vh - 116px);
+}
+.sw2d-v2-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 6px 8px;
+}
+.sw2d-v2-btn {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.sw2d-v2-btn.primary {
+  background: #1e3a8a;
+  color: #ffffff;
+  border-color: #1e3a8a;
+}
+.sw2d-v2-dims {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 7px 8px;
+}
+.sw2d-v2-field label {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #475569;
+  margin-bottom: 2px;
+}
+.sw2d-v2-field input,
+.sw2d-v2-field select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 5px 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #0f172a;
+  background: #f8fafc;
+}
+.sw2d-v2-workspace {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  position: relative;
+}
+.sw2d-v2-rail {
+  width: 66px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 365px;
+  overflow-y: auto;
+  transition: width 0.18s ease, padding 0.18s ease, opacity 0.18s ease;
+}
+.sw2d-v2-rail.collapsed {
+  width: 0;
+  padding: 0;
+  border: none;
+  overflow: hidden;
+  opacity: 0;
+}
+.sw2d-rail-grp {
+  font-size: 0.56rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #64748b;
+  text-align: center;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 2px;
+}
+.sw2d-rail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.sw2d-tool-ic {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #1e293b;
+  border-radius: 7px;
+  padding: 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-size: 0.55rem;
+  font-weight: 700;
+}
+.sw2d-tool-ic svg {
+  width: 16px;
+  height: 16px;
+}
+.sw2d-tool-ic.active {
+  background: #1e3a8a;
+  color: #ffffff;
+  border-color: #1e3a8a;
+}
+.sw2d-v2-canvas-card {
+  flex: 1;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.sw2d-v2-svg-host {
+  width: 100%;
+  height: 320px;
+  background: #f8fafc;
+}
+.sw2d-v2-props {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.sw2d-v2-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sw2d-v2-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+.sw2d-v2-actions button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}

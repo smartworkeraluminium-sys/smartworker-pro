@@ -721,51 +721,7 @@ function ensurePtRowConfigsCount(numRows) {
   }
 }
 
-function applyQuickPartitionPattern(mode) {
-  pt_cell_overrides = {};
-  var rowsEl = document.getElementById('pt_rows');
-  var numRows = rowsEl ? Math.max(1, parseInt(rowsEl.value) || 3) : 3;
-  if (mode === 'CUSTOM_ROWS') {
-    renderPartitionRowBuilder();
-    return;
-  }
-  pt_row_configs = [];
-  for (var r = 0; r < numRows; r++) {
-    if (mode === 'EQUAL_DIVIDE') {
-      pt_row_configs.push({ mat: 'GLASS', h_val: 0 });
-    } else if (mode === 'ALL_ACP') {
-      pt_row_configs.push({ mat: 'ACP', h_val: 0 });
-    } else if (mode === 'ALL_JALI') {
-      pt_row_configs.push({ mat: 'JALI', h_val: 0 });
-    } else if (mode === 'TOP_JALI_MID_GLASS_BOT_ACP') {
-      if (r === 0) pt_row_configs.push({ mat: 'ACP', h_val: 30.0 });
-      else if (r === numRows - 1) pt_row_configs.push({ mat: 'JALI', h_val: numRows >= 3 ? 15.0 : 0 });
-      else pt_row_configs.push({ mat: 'GLASS', h_val: 0 });
-    } else if (mode === 'TOP_MID_JALI_BOT_ACP') {
-      if (r === 0) pt_row_configs.push({ mat: 'ACP', h_val: 30.0 });
-      else pt_row_configs.push({ mat: 'JALI', h_val: (r === numRows - 1 && numRows >= 3) ? 15.0 : 0 });
-    } else if (mode === 'BOT_TOP_ACP') {
-      if (r === 0) pt_row_configs.push({ mat: 'ACP', h_val: 30.0 });
-      else if (r === numRows - 1 && numRows >= 3) pt_row_configs.push({ mat: 'ACP', h_val: 15.0 });
-      else pt_row_configs.push({ mat: 'GLASS', h_val: 0 });
-    } else {
-      // OPTIMIZED_4X8: Bottom ACP, rest Glass
-      if (r === 0) pt_row_configs.push({ mat: 'ACP', h_val: 30.0 });
-      else if (r === numRows - 1 && numRows >= 3) pt_row_configs.push({ mat: 'GLASS', h_val: 15.0 });
-      else pt_row_configs.push({ mat: 'GLASS', h_val: 0 });
-    }
-  }
-  renderPartitionRowBuilder();
-}
 
-function togglePtRowMaterial(rIdx) {
-  if (!pt_row_configs[rIdx]) return;
-  pt_row_configs[rIdx].mat = nextPanelMaterial(pt_row_configs[rIdx].mat);
-  var pm = document.getElementById('pt_panel_mode');
-  if (pm) pm.value = 'CUSTOM_ROWS';
-  renderPartitionRowBuilder();
-  if (typeof renderLiveColorGlassPreview === 'function') renderLiveColorGlassPreview('pt');
-}
 
 function updatePtRowHeightInput(rIdx, valStr) {
   if (!pt_row_configs[rIdx]) return;
@@ -780,13 +736,6 @@ function updatePtRowHeightInput(rIdx, valStr) {
   if (typeof renderLiveColorGlassPreview === 'function') renderLiveColorGlassPreview('pt');
 }
 
-function getRowPositionName(rIdx, totalRows) {
-  if (totalRows === 1) return 'Full Row 1';
-  if (rIdx === 0) return 'Row 1 (Bottom / নিচ)';
-  if (rIdx === totalRows - 1) return 'Row ' + totalRows + ' (Top / ওপর)';
-  if (totalRows === 3 && rIdx === 1) return 'Row 2 (Middle / মধ্যিখান)';
-  return 'Row ' + (rIdx + 1) + ' (Middle)';
-}
 
 function getRowShortEnglishName(rIdx, totalRows) {
   if (totalRows === 1) return 'Full Panel';
@@ -2137,14 +2086,6 @@ function onDoorTypeChanged() {
   }
 }
 
-function toggleDoorMiddleRailInput() {
-  var sel = document.getElementById('dr_has_mid');
-  var hasMid = sel ? (sel.value === 'yes') : true;
-  var col1 = document.getElementById('dr_mid_h_col');
-  var col2 = document.getElementById('dr_mid_lvl_col');
-  if (col1) col1.style.opacity = hasMid ? '1' : '0.35';
-  if (col2) col2.style.opacity = hasMid ? '1' : '0.35';
-}
 
 function applyDoorSectionPreset(preset) {
   var vInp = document.getElementById('dr_vert_w');
@@ -2950,7 +2891,6 @@ function ptCadComputeDoorPartHeights(parts, availH) {
   return parts.map(function(p) { var hv = parseFloat(p.h) || 0; return hv > 2 ? Math.min(availH - 2, hv) : (rem / Math.max(1, autoCount)); });
 }
 function renderPtCadDesigner() {}
-function renderPartitionStudioUI() {}
 function renderCasementCadToolbar() {}
 
 

@@ -28,48 +28,6 @@ function updateThermalPrinterBadge(isConnected, nameStr) {
   }
 }
 
-async function connectBluetoothThermalPrinter() {
-  if (!navigator.bluetooth) {
-    alert("Direct Bluetooth works in Chrome on Android. Using Instant 58mm Thermal Roll Print mode!");
-    return false;
-  }
-  try {
-    var device = await navigator.bluetooth.requestDevice({
-      acceptAllDevices: true,
-      optionalServices: [
-        '000018f0-0000-1000-8000-00805f9b34fb',
-        'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
-        '49535343-fe7d-4ae5-8fa9-9fafd205e455',
-        0x18f0,
-        0xff00,
-        0xffe0
-      ]
-    });
-    btThermalDevice = device;
-    var server = await device.gatt.connect();
-    var services = await server.getPrimaryServices();
-    for (var s = 0; s < services.length; s++) {
-      var chars = await services[s].getCharacteristics();
-      for (var c = 0; c < chars.length; c++) {
-        if (chars[c].properties.write || chars[c].properties.writeWithoutResponse) {
-          btThermalChar = chars[c];
-          break;
-        }
-      }
-      if (btThermalChar) break;
-    }
-    if (btThermalChar) {
-      updateThermalPrinterBadge(true, device.name || 'BT Printer');
-      alert("Thermal Printer Connected: " + (device.name || 'Bluetooth Printer') + "! Now tap 1-Click Thermal QR Print anytime.");
-      return true;
-    } else {
-      alert("Printer found, using Instant 58mm Thermal Roll Print mode.");
-      return false;
-    }
-  } catch (err) {
-    return false;
-  }
-}
 
 // Encodes ESC/POS commands for a 58mm Thermal QR Sticker (Native ESC/POS QR + Bold Size/ID Text)
 function buildEscPosQrStickerBytes(item) {
@@ -233,20 +191,7 @@ async function oneClickThermalPrintItems(itemsList) {
   print58mmThermalRollDirect(itemsList);
 }
 
-function oneClickThermalPrintSingle(code) {
-  var stock = getWastageQrStock();
-  var found = stock.filter(function(item) { return item.code === code; });
-  oneClickThermalPrintItems(found);
-}
 
-function oneClickThermalPrintStock() {
-  var stock = getWastageQrStock().filter(function(item) { return item.status !== 'USED'; });
-  if (stock.length === 0) {
-    alert("No available offcuts in stock to print!");
-    return;
-  }
-  oneClickThermalPrintItems(stock);
-}
 
 // 1-CLICK INSTANT OFFCUT QR PRINT RIGHT FROM GLASS CUTTING, PARTITION OR DOOR CHART!
 function instantPrintChartOffcutQr(modPrefix) {
@@ -1214,16 +1159,6 @@ function saveSheetOffcutsToQrStock(modPrefix) {
 }
 
 
-function toggleWastageItemStatus(code) {
-  var stock = getWastageQrStock();
-  stock.forEach(function(item) {
-    if (item.code === code) {
-      item.status = (item.status === 'USED') ? 'AVAILABLE' : 'USED';
-    }
-  });
-  saveWastageQrStock(stock);
-  renderWastageQrStockList();
-}
 
 
 function clearUsedWastageStock() {
@@ -1234,107 +1169,6 @@ function clearUsedWastageStock() {
 
 
 // Printable A4 QR Code Stickers PDF (Draws Vector QR Matrix + Piece Size & Spec)
-function exportWastageQrStickersPdf(singleCodeFilter) {
-  if (!isAppActivated()) {
-    alert("PRO activation is required to generate PDF documents.");
-    openScreen('activation', 'PRO UPGRADE & PLANS');
-    return;
-  }
-
-  var stock = getWastageQrStock().filter(function(item) {
-    if (singleCodeFilter) return item.code === singleCodeFilter;
-    return item.status !== 'USED';
-  });
-
-  if (stock.length === 0) {
-    alert("No available offcut pieces in stock to print QR stickers!");
-    return;
-  }
-
-  var jsPDF = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : (window.jsPDF || null);
-  if (!jsPDF) {
-    alert("PDF library is loading, please try again in a moment.");
-    return;
-  }
-
-  var doc = new jsPDF('p', 'mm', 'a4');
-  drawDocHeaderWithLogo(doc, "WORKSHOP WASTAGE / OFFCUT QR STICKERS", "Cut & Stick on Leftover Boards / Pipes", [217, 119, 6]);
-
-  // 2 columns x 4 rows = 8 stickers per A4 page
-  var colW = 88, rowH = 52;
-  var startX = 14, startY = 38;
-  var gapX = 6, gapY = 6;
-
-  stock.forEach(function(item, idx) {
-    var posOnPage = idx % 8;
-    if (idx > 0 && posOnPage === 0) {
-      doc.addPage('a4', 'p');
-      drawDocHeaderWithLogo(doc, "WORKSHOP WASTAGE / OFFCUT QR STICKERS", "Cut & Stick on Leftover Boards / Pipes", [217, 119, 6]);
-    }
-
-    var col = posOnPage % 2;
-    var row = Math.floor(posOnPage / 2);
-    var x = startX + col * (colW + gapX);
-    var y = startY + row * (rowH + gapY);
-
-    // Sticker dashed border
-    doc.setFillColor(255, 251, 235);
-    doc.setDrawColor(217, 119, 6);
-    doc.setLineWidth(0.4);
-    doc.roundedRect(x, y, colW, rowH, 2, 2, 'FD');
-
-    // Draw Vector QR Matrix inside sticker (34mm x 34mm)
-    var payload = buildQrPayloadForItem(item);
-    var mat = generateQrMatrix(payload);
-    var n = mat.length;
-    var qrBoxSize = 34.0;
-    var cellMm = qrBoxSize / (n + 2);
-    var qx = x + 4;
-    var qy = y + 9;
-
-    doc.setFillColor(255, 255, 255);
-    doc.rect(qx, qy, qrBoxSize, qrBoxSize, 'F');
-    doc.setFillColor(15, 23, 42);
-    for (var r = 0; r < n; r++) {
-      for (var c = 0; c < n; c++) {
-        if (mat[r][c]) {
-          doc.rect(qx + (c + 1) * cellMm, qy + (r + 1) * cellMm, cellMm + 0.04, cellMm + 0.04, 'F');
-        }
-      }
-    }
-
-    // Top Header Banner on Sticker
-    doc.setFillColor(217, 119, 6);
-    doc.rect(x, y, colW, 6.5, 'F');
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.5);
-    doc.setTextColor(255, 255, 255);
-    doc.text("SMART WORKER OFFCUT TAG  •  #" + item.code, x + 4, y + 4.5);
-
-    // Right side text details
-    var tx = x + 41;
-    doc.setTextColor(15, 23, 42);
-    doc.setFontSize(12);
-    doc.text("ID: #" + item.code, tx, y + 15);
-
-    doc.setFontSize(9.5);
-    doc.setTextColor(190, 18, 60);
-    doc.text("SIZE: " + item.sizeStr, tx, y + 22);
-
-    doc.setFontSize(8.5);
-    doc.setTextColor(15, 118, 110);
-    doc.text("AREA: " + item.sqft + " Sq.Ft (" + item.mat + ")", tx, y + 28);
-
-    doc.setFontSize(7.5);
-    doc.setTextColor(51, 65, 85);
-    var shortSpec = String(item.spec || '').substring(0, 26);
-    doc.text("Spec: " + shortSpec, tx, y + 34);
-    doc.text("From: " + item.source, tx, y + 39);
-    doc.text("Date: " + item.date, tx, y + 44);
-  });
-
-  doc.save((singleCodeFilter ? ("QR_Sticker_" + singleCodeFilter) : "Workshop_Wastage_QR_Stickers") + ".pdf");
-}
 
 
 
@@ -1369,67 +1203,6 @@ function scoreAcpCutWaste(pH, pW) {
 }
 
 // Finds the best Bottom ACP clear opening height (bottom_h) so Top Glass >= 12.25" (1 ft) AND ACP waste is within 2"-8"
-function findBestPartitionHeights(total_open_h, cut_w, panel_mode) {
-  var MIN_TOP_OPEN = 12.25; // Guarantees Top Glass cut >= 12.0" (1 Foot)
-  var bottom_h = 30.0, mid_h = 36.0, top_h = 14.0;
-
-  if (panel_mode === "CUSTOM_BOTTOM_3FT") {
-    bottom_h = 36.0;
-  } else if (panel_mode === "CUSTOM_BOTTOM_2.5FT") {
-    // 31.0" clear -> 30.75" cut -> 3 pcs = 92.25" out of 96" -> only 3.75" waste (within 2"-8"!)
-    bottom_h = 31.0;
-  } else if (panel_mode === "CUSTOM_BOTTOM_2FT") {
-    // 23.75" clear -> 23.5" cut -> 2 pcs = 47" out of 48" (1" waste) or 4 pcs = 94" out of 96" (2" waste!)
-    bottom_h = 23.75;
-  } else {
-    // OPTIMIZED_4X8: Search candidate bottom_h values (in 0.5" steps) that leave >= 12.25" Top Glass and minimize 1-ft waste
-    var candidates = [23.5, 24.0, 30.0, 30.5, 31.0, 31.5, 32.0, 36.0];
-    var bestCand = 31.0;
-    var bestCandScore = 9999;
-    candidates.forEach(function(cand) {
-      var remGlass = total_open_h - cand;
-      if (remGlass < (MIN_TOP_OPEN + 20.0)) return; // Ensure enough room for Middle Glass + 12.25" Top Glass
-      var cutH = cand - 0.25;
-      var sc = scoreAcpCutWaste(cutH, cut_w);
-      // Prefer standard waist height around 30"-32" when wall is tall enough
-      if (total_open_h >= 74.0 && cand < 29.0) sc += 8.0;
-      if (sc < bestCandScore) {
-        bestCandScore = sc;
-        bestCand = cand;
-      }
-    });
-    bottom_h = bestCand;
-  }
-
-  // Now compute Middle Glass (mid_h) and Top Header Glass (top_h >= 12.25")
-  var rem = total_open_h - bottom_h;
-  if (rem < (MIN_TOP_OPEN + 18.0)) {
-    // Wall is short: scale bottom_h down to 23.5" so Top Glass stays >= 12.25"
-    bottom_h = Math.min(bottom_h, 23.5);
-    rem = total_open_h - bottom_h;
-  }
-
-  // Also check if Middle Glass height can avoid 1-ft waste on glass slabs (multiples of 6" minus 0.25" or clean 30"/36"/42")
-  var preferredMidCuts = [35.75, 29.75, 41.75, 33.75, 27.75, 23.75];
-  var chosenMid = 0;
-  for (var i = 0; i < preferredMidCuts.length; i++) {
-    var mClear = preferredMidCuts[i] + 0.25;
-    var tClear = rem - mClear;
-    if (tClear >= MIN_TOP_OPEN && tClear <= 22.0) {
-      chosenMid = mClear;
-      break;
-    }
-  }
-  if (chosenMid > 0) {
-    mid_h = chosenMid;
-    top_h = rem - mid_h;
-  } else {
-    top_h = Math.max(MIN_TOP_OPEN, Math.min(18.25, rem * 0.30));
-    mid_h = rem - top_h;
-  }
-
-  return { bottom_h: bottom_h, mid_h: mid_h, top_h: top_h };
-}
 
 // Packs a list of ACP cut panels (including multi-row Bottom ACP + Top ACP of different sizes!) onto 4'x8' (96" x 48") sheets
 function packPanelsOn4x8Sheets(acpList) {
@@ -1841,51 +1614,6 @@ function buildGlassOrderQrPayload(title, glassDict, sheetSizeCode) {
     return payload;
 }
 
-function buildGlassOrderQrPayloadFromBillItems(billItemsList, customerName) {
-    const dict = {};
-    const dispInch = (v) => (typeof toFractionInch === 'function' ? toFractionInch(v) : (v + '"'));
-    (billItemsList || []).forEach((itm, idx) => {
-        if (!itm) return;
-        const gType = String(itm.glass_type || 'Clear').replace(/\+\s*Bottom ACP Board/i, '').replace(/\+\s*ACP Board/i, '').trim();
-        if (gType.toUpperCase() === 'FULL ACP BOARD' || gType.toUpperCase() === 'ACP BOARD') return;
-        const gThick = String(itm.glass_thick || '5 mm').trim();
-        const spec = `${gThick} ${gType}`;
-        const unit = String(itm.unit || 'ft').toLowerCase();
-        let hIn = parseFloat(itm.h) || 0;
-        let wIn = parseFloat(itm.w) || 0;
-        if (unit === 'ft' || unit === 'feet') {
-            hIn = parseFloat((hIn * 12.0).toFixed(2));
-            wIn = parseFloat((wIn * 12.0).toFixed(2));
-        } else if (unit === 'mm') {
-            hIn = parseFloat((hIn / 25.4).toFixed(2));
-            wIn = parseFloat((wIn / 25.4).toFixed(2));
-        }
-        const qty = Math.max(1, parseInt(itm.qty, 10) || 1);
-        const typeStr = String(itm.type || '');
-        const tag = (itm.location || typeStr.split(' ')[0] || ('G' + (idx + 1))).slice(0, 10);
-        if (typeStr.includes('3-Track')) {
-            const gh = Math.max(4, parseFloat((hIn - 4.5).toFixed(2)));
-            const gw = Math.max(4, parseFloat(((wIn - 3.0) / 3.0).toFixed(2)));
-            const key = `${dispInch(gh)} x ${dispInch(gw)} (${tag}) || ${spec}`;
-            dict[key] = (dict[key] || 0) + (qty * 3);
-        } else if (typeStr.includes('4-Track')) {
-            const gh = Math.max(4, parseFloat((hIn - 4.5).toFixed(2)));
-            const gw = Math.max(4, parseFloat(((wIn - 4.0) / 4.0).toFixed(2)));
-            const key = `${dispInch(gh)} x ${dispInch(gw)} (${tag}) || ${spec}`;
-            dict[key] = (dict[key] || 0) + (qty * 4);
-        } else if (typeStr.includes('2-Track') || typeStr.includes('Sliding') || typeStr.includes('Domal')) {
-            const gh = Math.max(4, parseFloat((hIn - 4.5).toFixed(2)));
-            const gw = Math.max(4, parseFloat(((wIn - 2.5) / 2.0).toFixed(2)));
-            const key = `${dispInch(gh)} x ${dispInch(gw)} (${tag}) || ${spec}`;
-            dict[key] = (dict[key] || 0) + (qty * 2);
-        } else if (hIn > 0 && wIn > 0) {
-            const key = `${dispInch(hIn)} x ${dispInch(wIn)} (${tag}) || ${spec}`;
-            dict[key] = (dict[key] || 0) + qty;
-        }
-    });
-    const stockCode = document.getElementById('gc_sheet_size')?.value || '96x48';
-    return buildGlassOrderQrPayload(customerName || 'BILL ORDER', dict, stockCode);
-}
 
 function shareGlassOrderCodeWhatsApp(orderCode, title) {
     const code = orderCode || window.lastGeneratedGlassOrderCode;

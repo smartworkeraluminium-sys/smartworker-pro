@@ -231,16 +231,9 @@ function safeGlassSlabCap(dim) {
    try { _swLiveUnlockUnsub = false; startLiveProAutoUnlockListener(); } catch (e) {}
  }
 
- // Listen to Custom Products and Formula Overrides Live
+ // Listen to Formula Overrides Live
  try {
    if (fbDb) {
-     fbDb.collection('custom_products').limit(50).onSnapshot(snap => {
-       const prods = [];
-       snap.forEach(d => { const dt = d.data(); if (dt) prods.push(dt); });
-       if (prods.length > 0) {
-         localStorage.setItem('sw_custom_products', JSON.stringify(prods));
-                }
-     }, err => console.warn("Cloud custom_products sync notice", err));
 
      fbDb.collection('settings').doc('formula_overrides').onSnapshot(doc => {
        if (doc.exists) {
@@ -259,7 +252,6 @@ function safeGlassSlabCap(dim) {
  });
  }
  } catch (err) {
- console.log("Firebase initialized in Local/Offline Mode:", err);
  }
  }
 
@@ -412,7 +404,6 @@ function safeGlassSlabCap(dim) {
       console.warn("Cloud write notice:", err);
     });
   } catch (err) {
-    console.log("Cloud sync error:", err);
   }
  }
 
@@ -1314,25 +1305,6 @@ function getFormulaOverrides() {
  const SPECIAL_PROMO_CODE = _0xdec([9, 23, 27, 8, 14, 13, 21, 8, 17, 31, 8, 5, 27, 30, 23, 19, 20, 5, 107, 106, 106]);
 
 
-function addTeamMember() {
- const nEl = document.getElementById('team_member_name');
- const pEl = document.getElementById('team_member_phone');
- if (!nEl || !pEl) return;
- const name = nEl.value.trim();
- const phone = pEl.value.trim();
- if (!name || !phone) { alert("Please enter member name and phone/gmail."); return; }
-
- let members = JSON.parse(localStorage.getItem('sw_team_members') || '[]');
- if (members.length >= 50) { alert("Maximum 50 team members limit reached!"); return; }
-
- members.push({ name, phone, added_on: new Date().toLocaleDateString('en-GB') });
- localStorage.setItem('sw_team_members', JSON.stringify(members));
-
- nEl.value = "";
- pEl.value = "";
- renderTeamMembers();
- alert(`Team member ${name} added successfully! (${members.length}/50)`);
- }
 
  function removeTeamMember(idx) {
  let members = JSON.parse(localStorage.getItem('sw_team_members') || '[]');
@@ -3180,7 +3152,6 @@ function updateProfile() {
  if ('serviceWorker' in navigator) {
  window.addEventListener('load', () => {
  navigator.serviceWorker.register('./sw.js').catch(err => {
- console.log('ServiceWorker registration optional', err);
  });
  });
  }
@@ -3259,7 +3230,6 @@ function syncOfflineQueueToCloud() {
         syncUserActivityToCloud();
       }
       localStorage.setItem('sw_offline_queue', '[]');
-      console.log("✅ Database synchronization complete.");
       updateOfflineStatusBadge();
     })
     .catch((err) => {
@@ -3270,13 +3240,11 @@ function syncOfflineQueueToCloud() {
 
 // Auto-Reconnection & Periodic Sync Listeners
 window.addEventListener('online', () => {
-  console.log("Network online event detected.");
   updateOfflineStatusBadge();
   setTimeout(syncOfflineQueueToCloud, 500);
 });
 
 window.addEventListener('offline', () => {
-  console.log("Network offline event detected.");
   updateOfflineStatusBadge();
 });
 
@@ -3401,24 +3369,7 @@ function openAdminPortalWithPin() {
   }
 }
 
-function lockAdminPortal() {
-  sessionStorage.removeItem('sw_admin_authenticated');
-  alert("🔒 Admin Portal has been locked.");
-  goHome();
-}
 
-function adminChangePinPrompt() {
-  const oldPin = prompt("Enter current Admin Security PIN:");
-  if (!verifyAdminPinInput(oldPin)) { alert("❌ Current Admin PIN is incorrect!"); return; }
-  const newPin = prompt("Enter new 6-digit Admin Security PIN:");
-  if (!newPin || newPin.trim().length < 4) { alert("❌ PIN must be at least 4 characters!"); return; }
-  const newHash = sha256(ADMIN_PIN_SALT_PREFIX + newPin.trim());
-  localStorage.setItem('sw_admin_pin_hash', newHash);
-  localStorage.removeItem('sw_admin_pin');
-  const pinDisp = document.getElementById('admCurrentPinDisplay');
-  if (pinDisp) pinDisp.textContent = "•••••• (Protected)";
-  alert("✅ Admin Security PIN updated and encrypted successfully!");
-}
 
 // Generate mathematical key matching checkActivationType
 function generateActivationKey(deviceId, planType) {
@@ -3434,59 +3385,8 @@ function generateActivationKey(deviceId, planType) {
 }
 
 // Customer submits online recharge request
-function submitCustomerRechargeRequest() {
-  const nameEl = document.getElementById('req_cust_name');
-  const phoneEl = document.getElementById('req_cust_phone');
-  const planEl = document.getElementById('req_cust_plan');
-  const utrEl = document.getElementById('req_cust_utr');
-  const name = nameEl ? nameEl.value.trim() : "";
-  const phone = phoneEl ? phoneEl.value.trim() : "";
-  const plan = planEl ? planEl.value : "KARIGAR_1M";
-  const utr = utrEl ? utrEl.value.trim() : "";
-  const devId = getDeviceId();
-
-  if (!name || !phone) {
-    alert("Please enter your Name and Mobile Number!");
-    return;
-  }
-
-  const reqObj = {
-    id: "REQ_" + Date.now(),
-    name: name,
-    phone: phone,
-    device_id: devId,
-    plan: plan,
-    utr: utr || "Paid online",
-    date: new Date().toLocaleDateString('en-GB') + " " + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
-    status: "PENDING",
-    owner_uid: (typeof getCurrentFirebaseUid === 'function' ? (getCurrentFirebaseUid() || '') : '')
-  };
-
-  let requests = JSON.parse(localStorage.getItem('sw_recharge_requests') || '[]');
-  requests.unshift(reqObj);
-  localStorage.setItem('sw_recharge_requests', JSON.stringify(requests));
-
-  // Sync to Firebase if signed in (v168 Secure: owner_uid + PENDING create-only)
-  try {
-    if (window.fbDb && reqObj.owner_uid) {
-      fbDb.collection('recharge_requests').doc(reqObj.id).set(reqObj).catch(()=>{});
-    }
-  } catch(e){}
-
-  alert("✅ Your recharge request has been submitted!\n\nAdmin will verify and send your Activation Key shortly.");
-  if (nameEl) nameEl.value = "";
-  if (phoneEl) phoneEl.value = "";
-  if (utrEl) utrEl.value = "";
-}
 
 // Render Admin Portal UI
-function renderAdminPortal() {
-  const devInput = document.getElementById('adm_target_device');
-  if (devInput && !devInput.value) devInput.value = getDeviceId();
-  const pinDisplay = document.getElementById('admCurrentPinDisplay');
-  if (pinDisplay) pinDisplay.textContent = getAdminPin();
-  renderAdminRechargeRequests();
-}
 
 function renderAdminRechargeRequests() {
   const container = document.getElementById('admRequestsListContainer');
@@ -3598,62 +3498,10 @@ function adminDeleteRequest(reqId) {
 }
 
 // Manual Key Generator
-function adminGenerateManualKey() {
-  const devEl = document.getElementById('adm_target_device');
-  const planEl = document.getElementById('adm_target_plan');
-  const devId = devEl ? devEl.value.trim().toUpperCase() : "";
-  const plan = planEl ? planEl.value : "KARIGAR_1M";
 
-  if (!devId || devId.length !== 8) {
-    alert("Please enter a valid 8-character Device ID!");
-    return;
-  }
 
-  const key = generateActivationKey(devId, plan);
-  lastGeneratedAdminKey = key;
-  lastTargetPlan = plan;
-
-  const dispEl = document.getElementById('admGeneratedKeyDisplay');
-  if (dispEl) dispEl.value = key;
-  const boxEl = document.getElementById('admGeneratedResultBox');
-  if (boxEl) boxEl.style.display = "block";
-}
-
-function adminCopyGeneratedKey() {
-  if (!lastGeneratedAdminKey) return;
-  navigator.clipboard.writeText(lastGeneratedAdminKey).then(() => {
-    const btn = document.getElementById('admCopyKeyBtn');
-    if (btn) {
-      btn.textContent = "COPIED!";
-      btn.style.background = "#0284c7";
-      setTimeout(() => {
-        btn.textContent = "COPY";
-        btn.style.background = "#16a34a";
-      }, 2000);
-    }
-  }).catch(() => {
-    alert("Key: " + lastGeneratedAdminKey);
-  });
-}
-
-function adminShareKeyWhatsApp() {
-  if (!lastGeneratedAdminKey) return;
-  const devEl = document.getElementById('adm_target_device');
-  const planEl = document.getElementById('adm_target_plan');
-  const devId = devEl ? devEl.value.trim().toUpperCase() : "";
-  const plan = planEl ? planEl.value : "KARIGAR_1M";
-  const msg = `Hello, here is your Smart Worker Pro Activation Key:\n👉 *${lastGeneratedAdminKey}*\nDevice ID: ${devId}\nPlan: ${plan}\n\nEnter this key in the app to activate all Pro features. Thank you!`;
-  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
-}
 
 // Directly unlock this device on the spot
-function adminDirectSelfApplyKey() {
-  if (!lastGeneratedAdminKey) return;
-  document.getElementById('activationInput').value = lastGeneratedAdminKey;
-  activateAppKey();
-  alert("🎉 Subscription activated successfully on this device!");
-  goHome();
-}
 
 // URL Hash router check
 function checkUrlHash() {
