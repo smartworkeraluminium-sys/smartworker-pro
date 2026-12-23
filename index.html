@@ -52,11 +52,11 @@
       if (window.caches) {
         caches.keys().then(function(keys) {
           keys.forEach(function(k) {
-            if (k !== 'smart-worker-pro-v166') caches.delete(k);
+            if (k !== 'smart-worker-pro-v171') caches.delete(k);
           });
         });
       }
-      navigator.serviceWorker.register('./sw.js?v=166').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=172').then(function(reg) {
         if (reg && reg.update) reg.update();
       }).catch(function(){});
     }
@@ -94,610 +94,10 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   
   <!-- App Modular Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=166">
+  <link rel="stylesheet" href="style.css?v=172">
   <!-- Embedded Core & Visual Stylesheet for Instant 100% Offline Mobile & Desktop Rendering -->
   <!-- Stylesheet linked in head: style.css -->
-  <style id="androidCalcInlineStyles">
-/* =========================================================================
-   ANDROID STANDARD, SCIENTIFIC, UNIT CONVERTER, HISTORY & SETTINGS CALCULATOR (v31)
-   ========================================================================= */
-#screen-calculator {
-  padding: 0 !important;
-  margin: 0 !important;
-}
 
-#screen-calculator .android-calc-shell {
-  --calc-accent: #0284c7;
-  --calc-bg: #ffffff;
-  --calc-display-bg: #ffffff;
-  --calc-text: #1e293b;
-  --calc-subtext: #64748b;
-  --calc-border: #e2e8f0;
-  --calc-sci-bg: #f8fafc;
-  --calc-btn-hover: #f1f5f9;
-  background: var(--calc-bg) !important;
-  color: var(--calc-text) !important;
-  height: calc(100vh - 118px) !important;
-  min-height: calc(100vh - 118px) !important;
-  max-height: calc(100vh - 118px) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  overflow: hidden !important;
-  border: none !important;
-  font-family: 'Roboto', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-#screen-calculator .android-calc-shell.dark-theme {
-  --calc-bg: #0f172a;
-  --calc-display-bg: #0f172a;
-  --calc-text: #f1f5f9;
-  --calc-subtext: #94a3b8;
-  --calc-border: #1e293b;
-  --calc-sci-bg: #1e293b;
-  --calc-btn-hover: #1e293b;
-}
-
-#screen-calculator .android-calc-main-view {
-  display: flex !important;
-  flex-direction: column !important;
-  height: 100% !important;
-  flex: 1 1 auto !important;
-  justify-content: space-between !important;
-  background: var(--calc-bg) !important;
-  overflow: hidden !important;
-}
-
-#screen-calculator .android-calc-display {
-  background: var(--calc-display-bg) !important;
-  padding: 20px 20px 14px !important;
-  flex: 1 1 auto !important;
-  min-height: 140px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: flex-end !important;
-  align-items: flex-end !important;
-  position: relative !important;
-  border-bottom: 1px solid var(--calc-border) !important;
-  overflow: hidden !important;
-}
-
-#screen-calculator .android-calc-mem-badge {
-  position: absolute;
-  top: 12px;
-  left: 16px;
-  background: var(--calc-accent);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-#screen-calculator .android-calc-expr {
-  font-size: 1.35rem !important;
-  color: var(--calc-subtext) !important;
-  min-height: 28px !important;
-  text-align: right !important;
-  word-break: break-all !important;
-  width: 100% !important;
-  font-weight: 400 !important;
-}
-
-#screen-calculator .android-calc-result {
-  font-size: 2.85rem !important;
-  font-weight: 400 !important;
-  color: var(--calc-text) !important;
-  text-align: right !important;
-  word-break: break-all !important;
-  width: 100% !important;
-  line-height: 1.15 !important;
-  margin-top: 4px !important;
-}
-
-#screen-calculator .android-calc-preview {
-  font-size: 1.1rem !important;
-  color: var(--calc-accent) !important;
-  min-height: 22px !important;
-  text-align: right !important;
-  width: 100% !important;
-  margin-top: 2px !important;
-  font-weight: 500 !important;
-}
-
-#screen-calculator .android-calc-memory-bar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  background: var(--calc-sci-bg);
-  border-bottom: 1px solid var(--calc-border);
-}
-
-#screen-calculator .android-calc-memory-bar button {
-  background: transparent !important;
-  border: none !important;
-  border-right: 1px solid var(--calc-border) !important;
-  padding: 8px 0 !important;
-  font-size: 0.82rem !important;
-  font-weight: 700 !important;
-  color: var(--calc-subtext) !important;
-  cursor: pointer;
-}
-
-#screen-calculator .android-calc-toolbar {
-  flex: 0 0 44px !important;
-  height: 44px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  padding: 0 16px !important;
-  background: var(--calc-bg) !important;
-  border-bottom: 1px solid var(--calc-border) !important;
-}
-
-#screen-calculator .android-tool-btn {
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  color: #64748b !important;
-  font-size: 1.25rem !important;
-  width: 42px !important;
-  height: 38px !important;
-  border-radius: 8px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer;
-  padding: 0 !important;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-#screen-calculator .android-tool-btn.active,
-#screen-calculator .android-tool-btn:active {
-  color: var(--calc-accent) !important;
-  background: rgba(2, 132, 199, 0.1) !important;
-}
-
-#screen-calculator .android-tool-btn.backspace-btn {
-  color: #0284c7 !important;
-  margin-left: auto !important;
-  font-size: 1.35rem !important;
-}
-
-#screen-calculator .sci-icon-box {
-  border: 1.5px solid currentColor !important;
-  border-radius: 4px !important;
-  font-size: 0.56rem !important;
-  line-height: 1.05 !important;
-  padding: 2px 4px !important;
-  font-weight: 800 !important;
-  display: inline-block !important;
-  text-align: center !important;
-}
-
-#screen-calculator .android-calc-keypad-area {
-  flex: 0 0 auto !important;
-  background: var(--calc-border) !important;
-}
-
-#screen-calculator .android-keypad-grid {
-  background: var(--calc-border) !important;
-  gap: 1px !important;
-}
-
-#screen-calculator .android-keypad-grid.std-grid {
-  grid-template-columns: repeat(4, 1fr) !important;
-}
-
-#screen-calculator .android-keypad-grid.sci-grid {
-  grid-template-columns: repeat(5, 1fr) !important;
-}
-
-#screen-calculator .ak-btn {
-  background: var(--calc-bg) !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  color: var(--calc-text) !important;
-  font-size: 1.65rem !important;
-  font-weight: 300 !important;
-  height: 60px !important;
-  min-height: 60px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer;
-  user-select: none;
-  padding: 0 !important;
-  margin: 0 !important;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-#screen-calculator .sci-grid .ak-btn {
-  height: 48px !important;
-  min-height: 48px !important;
-  font-size: 1.2rem !important;
-}
-
-#screen-calculator .ak-btn.ak-sci {
-  background: var(--calc-sci-bg) !important;
-  color: var(--calc-subtext) !important;
-  font-size: 1.05rem !important;
-  font-weight: 400 !important;
-}
-
-#screen-calculator .ak-btn.ak-clear {
-  color: #e65100 !important;
-  font-weight: 400 !important;
-}
-
-#screen-calculator .ak-btn.ak-op {
-  color: var(--calc-accent) !important;
-  font-size: 1.85rem !important;
-  font-weight: 400 !important;
-}
-
-#screen-calculator .ak-btn.ak-equal {
-  background: var(--calc-accent) !important;
-  color: #ffffff !important;
-  font-size: 2rem !important;
-  font-weight: 400 !important;
-}
-
-#screen-calculator .ak-btn:active {
-  background: var(--calc-btn-hover) !important;
-}
-
-#screen-calculator .ak-btn.ak-equal:active {
-  filter: brightness(0.92);
-}
-
-#screen-calculator .android-calc-shell.rounded-keys .android-keypad-grid {
-  background: var(--calc-bg) !important;
-  gap: 8px !important;
-  padding: 10px !important;
-}
-
-#screen-calculator .android-calc-shell.rounded-keys .ak-btn {
-  border-radius: 18px !important;
-  border: 1px solid var(--calc-border) !important;
-}
-
-/* UNIT CONVERTER SHEET (Screenshot 3) */
-#screen-calculator .android-unit-converter-sheet {
-  background: var(--calc-bg) !important;
-  padding: 16px 12px 22px !important;
-  border-top: 1px solid var(--calc-border) !important;
-  min-height: 360px;
-}
-
-#screen-calculator .uc-sheet-header {
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  position: relative !important;
-  font-size: 0.95rem !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.5px !important;
-  color: var(--calc-subtext) !important;
-  margin-bottom: 18px !important;
-}
-
-#screen-calculator .uc-close-btn {
-  position: absolute !important;
-  right: 8px !important;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  color: var(--calc-subtext) !important;
-  font-size: 1.1rem !important;
-  cursor: pointer;
-  padding: 4px 8px !important;
-}
-
-#screen-calculator .uc-icon-grid {
-  display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important;
-  gap: 18px 6px !important;
-}
-
-#screen-calculator .uc-grid-item {
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 7px !important;
-  color: #475569 !important;
-  cursor: pointer;
-  padding: 6px 2px !important;
-  border-radius: 10px !important;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-#screen-calculator .uc-grid-item i {
-  font-size: 1.4rem !important;
-  color: inherit !important;
-}
-
-#screen-calculator .uc-grid-item span {
-  font-size: 0.76rem !important;
-  font-weight: 400 !important;
-  text-align: center !important;
-  line-height: 1.15 !important;
-  color: inherit !important;
-}
-
-#screen-calculator .uc-grid-item.active-discount,
-#screen-calculator .uc-grid-item:hover,
-#screen-calculator .uc-grid-item:active {
-  color: var(--calc-accent) !important;
-}
-
-#screen-calculator .uc-active-tool-box {
-  background: var(--calc-sci-bg) !important;
-  border: 1px solid var(--calc-border) !important;
-  border-radius: 12px !important;
-  padding: 14px !important;
-  margin-bottom: 14px !important;
-}
-
-/* HISTORY & SETTINGS SUB-SCREENS (Screenshots 4 & 5) */
-#screen-calculator .android-calc-subview {
-  background: var(--calc-bg) !important;
-  min-height: calc(100vh - 118px);
-}
-
-#screen-calculator .android-subview-header {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 14px 16px !important;
-  border-bottom: 1px solid var(--calc-border) !important;
-  background: var(--calc-bg) !important;
-}
-
-#screen-calculator .subview-back-btn,
-#screen-calculator .subview-menu-btn {
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  color: var(--calc-accent) !important;
-  font-size: 1.25rem !important;
-  cursor: pointer;
-  padding: 4px 8px !important;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-#screen-calculator .subview-title {
-  font-size: 1.2rem !important;
-  font-weight: 500 !important;
-  color: var(--calc-text) !important;
-  margin-right: auto !important;
-  margin-left: 12px !important;
-}
-
-#screen-calculator .android-history-list {
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-#screen-calculator .android-history-item {
-  padding: 14px 18px !important;
-  border-bottom: 1px solid var(--calc-border) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  position: relative !important;
-  cursor: pointer;
-  background: var(--calc-bg) !important;
-}
-
-#screen-calculator .android-history-dots {
-  position: absolute !important;
-  left: 16px !important;
-  top: 18px !important;
-  color: var(--calc-subtext) !important;
-  font-size: 1.05rem !important;
-}
-
-#screen-calculator .android-history-expr {
-  text-align: right !important;
-  font-size: 1.35rem !important;
-  color: var(--calc-text) !important;
-  font-weight: 400 !important;
-  width: 100% !important;
-}
-
-#screen-calculator .android-history-ans {
-  text-align: right !important;
-  font-size: 1.5rem !important;
-  color: var(--calc-accent) !important;
-  font-weight: 400 !important;
-  margin-top: 2px !important;
-  width: 100% !important;
-}
-
-#screen-calculator .android-history-date {
-  text-align: left !important;
-  font-size: 0.78rem !important;
-  color: var(--calc-text) !important;
-  margin-top: 6px !important;
-  width: 100% !important;
-}
-
-#screen-calculator .android-settings-band {
-  background: #bae6fd !important;
-  color: #334155 !important;
-  padding: 7px 16px !important;
-  font-size: 0.85rem !important;
-  font-weight: 500 !important;
-}
-
-#screen-calculator .android-settings-list {
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-#screen-calculator .android-setting-row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 16px !important;
-  border-bottom: 1px solid var(--calc-border) !important;
-  font-size: 1rem !important;
-  color: var(--calc-text) !important;
-  cursor: pointer;
-}
-
-#screen-calculator .android-color-swatch {
-  width: 38px !important;
-  height: 36px !important;
-  border-radius: 6px !important;
-  display: inline-block !important;
-}
-
-#screen-calculator .android-switch {
-  position: relative;
-  display: inline-block;
-  width: 42px;
-  height: 22px;
-}
-
-#screen-calculator .android-switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-#screen-calculator .android-slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: #cbd5e1;
-  transition: .2s;
-  border-radius: 22px;
-}
-
-#screen-calculator .android-slider:before {
-  position: absolute;
-  content: "";
-  height: 18px;
-  width: 18px;
-  left: 2px;
-  bottom: 2px;
-  background-color: white;
-  transition: .2s;
-  border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-}
-
-#screen-calculator .android-switch input:checked + .android-slider {
-  background-color: #93c5fd;
-}
-
-#screen-calculator .android-switch input:checked + .android-slider:before {
-  transform: translateX(20px);
-  background-color: var(--calc-accent);
-}
-  
-/* v104: Global Mobile Anti-Overflow & Responsive Layout Fix */
-html, body { max-width: 100vw !important; overflow-x: hidden !important; }
-.screen, .screen-container, .card, .form-box, .form-grid, .form-group, .input-row, .grid-2 {
-  max-width: 100% !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
-}
-
-/* v133 Premium UI Polish & Even Pro-Card Alignment */
-.pro-card-grid { gap: 11px !important; }
-.pro-card {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: flex-start !important;
-  align-items: stretch !important;
-  border-radius: 16px !important;
-  border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.048) !important;
-  padding: 13px !important;
-  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
-}
-.pro-card:active { transform: scale(0.98); }
-.pro-card-header { margin-bottom: 10px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; }
-.pro-card-icon { width: 38px !important; height: 38px !important; border-radius: 11px !important; }
-.pro-card-title { font-size: 0.9rem !important; font-weight: 800 !important; color: #0f172a !important; line-height: 1.25 !important; margin-bottom: 3px !important; }
-.pro-card-sub { font-size: 0.71rem !important; color: #64748b !important; line-height: 1.3 !important; }
-
-
-  /* v151 Exact Test Demo Smart 2D CAD (100% Phone-Fit) */
-  .sw-ra-cad-host { width:100%; max-width:100%; overflow:hidden; box-sizing:border-box; }
-  .ra-card { background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:10px; width:100%; max-width:100%; overflow:hidden; box-shadow:0 1px 3px rgba(15,23,42,0.06); font-family:'Inter',-apple-system,sans-serif; color:#0f172a; }
-  .ra-hdr { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:7px; }
-  .ra-title { font-size:0.78rem; font-weight:800; color:#0f172a; }
-  .ra-pill-sw { display:inline-flex; background:#1e293b; border-radius:99px; padding:2px; gap:2px; }
-  .ra-pill-sw button { border:none; background:transparent; color:#cbd5e1; font-size:0.65rem; font-weight:700; padding:3px 9px; border-radius:99px; cursor:pointer; }
-  .ra-pill-sw button.active { background:#fff; color:#0f172a; }
-  .ra-top-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:7px; }
-  @media (min-width:640px) { .ra-top-grid { grid-template-columns:repeat(4,1fr); } }
-  .ra-fld { min-width:0; }
-  .ra-fld label { display:block; font-size:0.62rem; font-weight:700; color:#334155; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ra-fld input, .ra-fld select { width:100%; max-width:100%; min-width:0; padding:5px 7px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.73rem; font-weight:700; color:#0f172a; background:#fff; }
-  .ra-opt-bar { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; margin-bottom:7px; }
-  .ra-tog { border:1px solid #cbd5e1; background:#f8fafc; color:#0f172a; border-radius:99px; padding:4px 8px; font-size:0.63rem; font-weight:800; cursor:pointer; }
-  .ra-tog.on { background:#0f172a; color:#fff; border-color:#0f172a; }
-  .ra-badge { font-size:0.62rem; font-weight:800; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:99px; padding:3px 8px; }
-  .ra-canvas-box { width:100%; height:315px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:10px; position:relative; overflow:hidden; touch-action:none; }
-  .ra-canvas-box canvas { width:100%; height:100%; display:block; cursor:pointer; }
-  .ra-sel-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 8px; margin-top:7px; font-size:0.68rem; font-weight:700; }
-  .ra-btn-sm { border:1px solid #cbd5e1; background:#fff; color:#0f172a; border-radius:6px; padding:4px 8px; font-size:0.65rem; font-weight:800; cursor:pointer; }
-  .ra-btn-sm.blue { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
-  .ra-btn-sm.danger { background:#fef2f2; color:#dc2626; border-color:#fecaca; }
-  .ra-bay-opt { display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:6px 8px; margin-top:6px; gap:6px; flex-wrap:wrap; align-items:center; }
-  .ra-bay-opt.show { display:flex; }
-  .ra-bay-opt label { font-size:0.62rem; font-weight:700; color:#334155; display:inline-flex; align-items:center; gap:3px; }
-  .ra-bay-opt select { padding:3px 5px; border:1px solid #93c5fd; border-radius:6px; font-size:0.66rem; font-weight:700; background:#fff; color:#0f172a; }
-  .ra-pipe-bar { background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:6px 8px; margin-top:7px; }
-  .ra-pipe-top { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; margin-bottom:5px; }
-  .ra-dir-pills { display:inline-flex; background:#e2e8f0; border-radius:7px; padding:2px; gap:2px; }
-  .ra-dir-pills button { border:none; background:transparent; color:#334155; font-size:0.64rem; font-weight:800; padding:3px 8px; border-radius:5px; cursor:pointer; }
-  .ra-dir-pills button.active { background:#0f172a; color:#fff; }
-  .ra-size-chips { display:flex; gap:5px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
-  .ra-size-chips::-webkit-scrollbar { display:none; }
-  .ra-s-chip { flex:0 0 auto; background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:3px 8px; font-size:0.64rem; font-weight:700; color:#0f172a; cursor:pointer; white-space:nowrap; }
-  .ra-s-chip.active { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
-  .ra-tray-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:7px; }
-  @media (min-width:680px) { .ra-tray-grid { grid-template-columns:repeat(7,1fr); } }
-  .ra-tray-item { background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:9px; padding:5px 2px; text-align:center; cursor:grab; user-select:none; touch-action:none; display:flex; flex-direction:column; align-items:center; gap:2px; }
-  .ra-tray-item span { font-size:0.59rem; font-weight:700; color:#0f172a; line-height:1.1; }
-  .ra-kpi-row { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin:8px 0 6px; }
-  .ra-kpi { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 4px; text-align:center; }
-  .ra-kpi-l { font-size:0.58rem; font-weight:700; color:#64748b; text-transform:uppercase; }
-  .ra-kpi-v { font-size:0.78rem; font-weight:800; color:#0f172a; }
-  .ra-cut-tbl { width:100%; border-collapse:collapse; font-size:0.68rem; }
-  .ra-cut-tbl th { background:#f1f5f9; color:#334155; text-align:left; padding:5px; border-bottom:1px solid #cbd5e1; font-size:0.62rem; }
-  .ra-cut-tbl td { padding:5px; border-bottom:1px solid #f1f5f9; font-weight:600; }
-  .ra-shape-bar { display:flex; gap:4px; flex-wrap:wrap; align-items:center; margin-bottom:6px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:5px 6px; }
-  .ra-shape-btn { border:1px solid #cbd5e1; background:#fff; color:#0f172a; border-radius:7px; padding:3px 7px; font-size:0.62rem; font-weight:800; cursor:pointer; }
-  .ra-shape-btn.active { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
-  .ra-bend-box { display:none; align-items:center; gap:5px; margin-bottom:6px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:5px 8px; font-size:0.63rem; font-weight:800; color:#1e3a8a; flex-wrap:wrap; }
-  .ra-bend-box.show { display:flex; }
-  .ra-bend-box input { width:64px; padding:3px 5px; border:1px solid #93c5fd; border-radius:6px; font-size:0.7rem; font-weight:800; text-align:center; color:#0f172a; background:#fff; }
-  .ra-sum-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:6px 8px; margin-top:7px; font-size:0.66rem; font-weight:700; color:#334155; }
-  .ra-modal-bg { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.58); z-index:9999; align-items:center; justify-content:center; padding:14px; }
-  .ra-modal-bg.open { display:flex; }
-  .ra-modal-box { background:#fff; border-radius:13px; padding:14px; width:100%; max-width:300px; box-shadow:0 20px 45px rgba(15,23,42,0.3); }
-
-</style>
 
 <style id="sw-v149-executive-theme">
   /* ==================== v149: EXECUTIVE SLATE & NAVY CALM THEME + MOBILE FIT ==================== */
@@ -787,29 +187,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     padding: 4px 0 !important;
   }
   .sw-qroom-bar::-webkit-scrollbar { display: none !important; }
-  #cc_icad_wrap, #uc_icad_wrap {
-    border: 1.5px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    border-radius: 13px !important;
-    padding: 9px !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-  #cc_icad_svg, #uc_icad_svg, #pt_cad_svg_stage {
-    max-width: 100% !important;
-    overflow: hidden !important;
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 10px !important;
-  }
-  #cc_icad_svg svg, #uc_icad_svg svg, #pt_cad_svg_stage svg {
-    max-width: 100% !important;
-    max-height: 255px !important;
-    height: auto !important;
-    display: block !important;
-    margin: 0 auto !important;
-  }
-  .sw-deduct-toggle {
+.sw-deduct-toggle {
     width: 100%;
     display: flex;
     align-items: center;
@@ -1107,18 +485,23 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
 
  <div id="home_alu_section">
- <!-- All-in-One Aluminium CAD Studio Card (v162) -->
+ <!-- Unified 2D Design Studio Card (v170) -->
  <div style="padding: 12px 16px 2px 16px;">
- <div class="menu-card" style="background: #0f172a; padding: 14px; border: 1.5px solid #38bdf8; border-radius: 16px;" onclick="openScreen('cad_studio', 'ALUMINIUM CAD STUDIO')">
- <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:10px;">
+ <div class="menu-card" style="background: #0f172a; padding: 13px; border: 1.5px solid #38bdf8; border-radius: 16px; cursor:pointer;" onclick="openStudio2D('partition')">
+ <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:10px; margin-bottom:9px;">
  <div style="display:flex; align-items:center; gap:11px; text-align:left;">
- <div style="width:42px; height:42px; border-radius:12px; background:#1e3a8a; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#38bdf8; flex-shrink:0;"><i class="fa-solid fa-pen-ruler"></i></div>
+ <div style="width:42px; height:42px; border-radius:12px; background:#1e3a8a; display:flex; align-items:center; justify-content:center; font-size:1.25rem; color:#38bdf8; flex-shrink:0;"><i class="fa-solid fa-pen-ruler"></i></div>
  <div>
- <div data-i18n="alu_cad_title" style="font-size:0.95rem; font-weight:800; color:#fff;">All-in-One Aluminium CAD</div>
- <div data-i18n="alu_cad_sub" style="font-size:0.71rem; color:#bae6fd; margin-top:2px;">Strict Series Lock • Offset/L-Shape • Slope/Arch • Cut &amp; PDF</div>
+ <div style="font-size:0.95rem; font-weight:800; color:#ffffff;">2D Design Studio</div>
+ <div style="font-size:0.7rem; color:#bae6fd; margin-top:2px;">Multi-Unit Drawing • Material List • Brand-Free PDF</div>
  </div>
  </div>
- <div style="background:#0284c7; color:#fff; font-weight:800; font-size:0.7rem; padding:6px 10px; border-radius:99px; white-space:nowrap;">CAD &rarr;</div>
+ <div style="background:#0284c7; color:#ffffff; font-weight:800; font-size:0.7rem; padding:6px 10px; border-radius:99px; white-space:nowrap;">Open &rarr;</div>
+ </div>
+ <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; width:100%;" onclick="event.stopPropagation()">
+ <button type="button" onclick="openStudio2D('partition')" style="background:#1e293b; color:#f8fafc; border:1px solid #475569; border-radius:8px; padding:7px 4px; font-size:0.68rem; font-weight:800; cursor:pointer;">Partition</button>
+ <button type="button" onclick="openStudio2D('euro')" style="background:#1e293b; color:#fbbf24; border:1px solid #475569; border-radius:8px; padding:7px 4px; font-size:0.68rem; font-weight:800; cursor:pointer;">Euro Series</button>
+ <button type="button" onclick="openStudio2D('upvc')" style="background:#1e293b; color:#5eead4; border:1px solid #475569; border-radius:8px; padding:7px 4px; font-size:0.68rem; font-weight:800; cursor:pointer;">uPVC Series</button>
  </div>
  </div>
  </div>
@@ -1144,15 +527,15 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <div class="menu-section-title" style="margin-top:16px;"><span data-i18n="sec_fab_systems">WINDOW & DOOR SYSTEMS</span></div>
  <div class="pro-card-grid">
  <!-- 1. Domal Window -->
- <div class="pro-card" onclick="openScreen('domal', 'EURO SERIES')">
+ <div class="pro-card" onclick="openScreen('domal', 'EURO / DOMAL SERIES')">
  <div class="pro-card-header">
  <div class="pro-card-icon" style="background:#eff6ff; color:#2563eb;">
  <i class="fa-solid fa-table-cells-large"></i>
  </div>
  <i class="fa-solid fa-arrow-right pro-card-arrow"></i>
  </div>
- <div class="pro-card-title" data-i18n="mod_domal">Euro Series</div>
- <div class="pro-card-sub" data-i18n="sub_domal">27x65 / 35x75 / 45mm Euro Cuts</div>
+ <div class="pro-card-title" data-i18n="mod_domal">Euro / Domal Series</div>
+ <div class="pro-card-sub" data-i18n="sub_domal">27x65 / 35x75 / 45mm Euro / Domal</div>
  </div>
 
  <!-- 2. Sliding Window -->
@@ -1320,17 +703,17 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
   </div><!-- END #home_alu_section -->
 
  <div id="home_upvc_section" style="display:none;">
-   <!-- All-in-One uPVC CAD Studio Card (v162) -->
+   <!-- Unified 2D Design Studio Card (uPVC Locked Mode, v170) -->
    <div style="padding: 10px 16px 2px 16px;">
-     <div style="background:#0f172a; padding:14px; border-radius:14px; border:1.5px solid #2dd4bf; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;" onclick="openScreen('upvc_cad_studio', 'uPVC CAD STUDIO')">
+     <div style="background:#0f172a; padding:14px; border-radius:14px; border:1.5px solid #2dd4bf; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;" onclick="openStudio2D('upvc')">
        <div style="display:flex; align-items:center; gap:11px;">
          <div style="width:42px; height:42px; border-radius:12px; background:#0f766e; display:flex; align-items:center; justify-content:center; font-size:1.3rem; color:#99f6e4; flex-shrink:0;"><i class="fa-solid fa-drafting-compass"></i></div>
          <div>
-           <div data-i18n="upvc_cad_title" style="font-size:0.95rem; font-weight:800;">All-in-One uPVC CAD Studio</div>
-           <div data-i18n="upvc_cad_sub" style="font-size:0.71rem; color:#ccfbf1; margin-top:2px;">Skyline 92mm / 60-112mm • Offset &amp; Arch • +5/+6mm Weld &amp; GI</div>
+           <div style="font-size:0.95rem; font-weight:800;">uPVC 2D Design Studio</div>
+           <div style="font-size:0.71rem; color:#ccfbf1; margin-top:2px;">Locked uPVC Multi-Unit Drawing • +5/+6mm Weld • GI &amp; PDF</div>
          </div>
        </div>
-       <span style="background:#0d9488; color:#fff; font-weight:800; font-size:0.7rem; padding:6px 10px; border-radius:99px; white-space:nowrap;">CAD &rarr;</span>
+       <span style="background:#0d9488; color:#fff; font-weight:800; font-size:0.7rem; padding:6px 10px; border-radius:99px; white-space:nowrap;">Open &rarr;</span>
      </div>
    </div>
    <div style="padding: 12px 16px 4px 16px;">
@@ -1545,10 +928,30 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <!-- ================= 2. DOMAL WINDOW SCREEN ================= -->
  <div id="screen-domal" class="screen">
  <div class="form-box">
+ <!-- v167: Domal Profile Preset Selector + Section Measure Helper -->
+ <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:11px; padding:9px 10px; margin-bottom:10px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+   <label for="dm_profile_preset" style="font-size:0.74rem; font-weight:800; color:#0f172a; margin:0; display:flex; align-items:center; gap:5px;">
+    <i class="fa-solid fa-layer-group" style="color:#0284c7;"></i>
+    <span>মালের ধরন (Profile Preset):</span>
+   </label>
+   <button type="button" onclick="openDomalMeasureHelper()" style="background:#0f172a; color:#fbbf24; border:none; border-radius:7px; padding:5px 9px; font-size:0.7rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+    <i class="fa-solid fa-ruler-combined"></i> <span>সেকশন মাপুন</span>
+   </button>
+  </div>
+  <select id="dm_profile_preset" onchange="onDomalPresetChange()" style="width:100%; font-weight:800; font-size:0.76rem; border:1.5px solid #0284c7; background:#ffffff; color:#0f172a; margin-bottom:6px;">
+   <option value="standard" selected>স্ট্যান্ডার্ড / হেভি সেকশন (H -68mm | 3T +52mm | Glass -104mm)</option>
+   <option value="market_thin">নতুন / পাতলা বাজারি সেকশন (H -2"3সুতো | 2T -1/2" | 3T +1"5সুতো | Glass -4.5")</option>
+   <option value="custom_saved">নিজের সেভ করা মাপ (Custom Saved Preset)</option>
+  </select>
+  <div id="dm_active_formula_badge" style="font-size:0.68rem; font-weight:700; color:#0369a1; background:#e0f2fe; border:1px solid #bae6fd; border-radius:7px; padding:5px 8px; line-height:1.35;">
+   সক্রিয় ফর্মুলা: H মাইনাস 68 mm | 2-ট্র্যাক -13 mm | 3-ট্র্যাক +52 mm | গ্লাস -104 mm
+  </div>
+ </div>
  <div class="form-grid">
  <div class="form-group">
  <label style="color:#2e7d32;">Track Height:</label>
- <select id="dm_track_h">
+ <select id="dm_track_h" onchange="onDomalConfigChanged()">
  <option value="40 mm">40 mm</option>
  <option value="42 mm">42 mm</option>
  <option value="45 mm" selected>45 mm</option>
@@ -1560,7 +963,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  <div class="form-group">
  <label style="color:#b34d1a;">Handle (HxW):</label>
- <select id="dm_handle_hw">
+ <select id="dm_handle_hw" onchange="onDomalConfigChanged()">
  <option value="27x60 mm">27x60 mm</option>
  <option value="27x65 mm" selected>27x65 mm</option>
  <option value="28x65 mm">28x65 mm</option>
@@ -1574,7 +977,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  <div class="form-group">
  <label>Track & Sash Type:</label>
- <select id="dm_type">
+ <select id="dm_type" onchange="onDomalConfigChanged(); if(typeof renderLiveColorGlassPreview==='function') renderLiveColorGlassPreview('dm');">
  <option value="2-Track (2-Sash)">2-Track (2-Sash)</option>
  <option value="3-Track (2-Shutter + 1-Jali)">3-Track (2-Shutter + 1-Jali)</option>
  <option value="3-Track (3-Sash)">3-Track (3-Sash)</option>
@@ -1584,7 +987,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  <div class="form-group">
  <label>Input Unit:</label>
- <select id="dm_unit">
+ <select id="dm_unit" onchange="onDomalUnitChange()">
  <option value="Inch" selected>Inch</option>
  <option value="Millimeter">Millimeter</option>
  </select>
@@ -1600,19 +1003,6 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <div class="input-wrapper">
  <input readonly inputmode="none" onclick="openKeypad('dm_w')" style="cursor:pointer; background:#fff;" type="text" id="dm_w" placeholder="Width"> <button type="button" class="keypad-trigger" onclick="openKeypad('dm_w')"><i class="fa-solid fa-calculator"></i></button>
  </div>
- </div>
- <!-- Interactive Custom Casement Section Layout Designer (Fix / Open / Jali / ACP in Any Position!) -->
- <div id="cc_section_designer_box" style="grid-column: 1 / -1; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; margin:2px 0;">
-   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-     <span style="font-size:0.75rem; font-weight:800; color:#0f172a;"><i class="fa-solid fa-table-columns" style="color:#0284c7;"></i> CUSTOM SECTION DESIGNER (TAP ANY BOX):</span>
-     <div style="display:flex; gap:4px; flex-wrap:wrap;">
-       <button type="button" onclick="applyCasementPreset('mid_open')" style="background:#0284c7; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;">Middle Open + Sides Fix</button>
-       <button type="button" onclick="applyCasementPreset('sides_open')" style="background:#0f766e; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;">Sides Open + Mid Fix</button>
-       <button type="button" onclick="applyCasementPreset('all_jali')" style="background:#16a34a; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;">All Jali</button>
-     </div>
-   </div>
-   <div style="font-size:0.69rem; color:#475569; margin-bottom:6px;">Tap any section below to switch: <b>Fix Glass ➔ Open Sash ➔ Open Jali ➔ Fix Jali ➔ ACP</b></div>
-   <div id="cc_section_grid_controls" style="display:flex; flex-direction:column; gap:6px;"></div>
  </div>
 
  <div class="form-group">
@@ -1722,13 +1112,81 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
 
+ <!-- v167: Collapsible Custom Deduction Box (মাইনাস বদলান) -->
+ <div style="margin:6px 0 8px 0;">
+  <button type="button" class="sw-deduct-toggle" id="dm_custom_toggle_btn" onclick="toggleDomalCustomPanel()">
+   <span><i class="fa-solid fa-sliders" style="color:#0284c7;"></i> মাইনাস বদলান (কাস্টম মাপ)</span>
+   <span style="display:inline-flex; align-items:center; gap:6px;">
+    <span id="dm_custom_status_pill" style="font-size:0.64rem; font-weight:800; background:#e2e8f0; color:#475569; padding:2px 7px; border-radius:99px;">AUTO</span>
+    <i id="dm_custom_chev" class="fa-solid fa-chevron-down" style="font-size:0.72rem; color:#475569;"></i>
+   </span>
+  </button>
+  <div id="dm_custom_deduct_panel" style="display:none; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; margin-top:4px;">
+   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+    <label style="display:flex; align-items:center; gap:6px; font-size:0.73rem; font-weight:800; color:#0f172a; margin:0; cursor:pointer;">
+     <input type="checkbox" id="dm_custom_deduct_enable" onchange="onDomalCustomToggleCheck()" style="width:16px; height:16px; accent-color:#0284c7;">
+     <span>কাস্টম মাইনাস চালু করুন</span>
+    </label>
+    <span id="dm_cd_unit_pill" style="font-size:0.66rem; font-weight:800; background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:99px;">ইউনিট: Inch</span>
+   </div>
+   <div style="font-size:0.66rem; color:#475569; margin-bottom:8px; line-height:1.35;">
+    ইঞ্চিতে ভগ্নাংশ (যেমন <b>2 3/8</b>, <b>-1/2</b>, <b>+1 5/8</b>, <b>4.5</b>) বা মিলিমিটারে (যেমন <b>60.3</b>, <b>-12.7</b>, <b>+41.3</b>) লিখতে পারবেন।
+   </div>
+   <div class="form-grid" style="margin-bottom:8px;">
+    <div class="form-group">
+     <label style="color:#0f172a;">শাটার হাইট মাইনাস (−):</label>
+     <div class="input-wrapper">
+      <input type="text" id="dm_cd_h" placeholder="যেমন 2 3/8 বা 60.3" oninput="onDomalCustomInputEdit('h')">
+      <button type="button" class="keypad-trigger" onclick="openKeypad('dm_cd_h')"><i class="fa-solid fa-calculator"></i></button>
+     </div>
+    </div>
+    <div class="form-group">
+     <label style="color:#0369a1;">২-ট্র্যাক চওড়া (+ / −):</label>
+     <div class="input-wrapper">
+      <input type="text" id="dm_cd_w2" placeholder="যেমন -1/2 বা -12.7" oninput="onDomalCustomInputEdit('w2')">
+      <button type="button" class="keypad-trigger" onclick="openKeypad('dm_cd_w2')"><i class="fa-solid fa-calculator"></i></button>
+     </div>
+    </div>
+    <div class="form-group">
+     <label style="color:#0369a1;">৩-ট্র্যাক চওড়া (+ / −):</label>
+     <div class="input-wrapper">
+      <input type="text" id="dm_cd_w3" placeholder="যেমন +1 5/8 বা +41.3" oninput="onDomalCustomInputEdit('w3')">
+      <button type="button" class="keypad-trigger" onclick="openKeypad('dm_cd_w3')"><i class="fa-solid fa-calculator"></i></button>
+     </div>
+    </div>
+    <div class="form-group">
+     <label style="color:#0f766e;">গ্লাস হাইট মাইনাস (−):</label>
+     <div class="input-wrapper">
+      <input type="text" id="dm_cd_gh" placeholder="যেমন 4 1/2 বা 114.3" oninput="onDomalCustomInputEdit('gh')">
+      <button type="button" class="keypad-trigger" onclick="openKeypad('dm_cd_gh')"><i class="fa-solid fa-calculator"></i></button>
+     </div>
+    </div>
+    <div class="form-group" style="grid-column: 1 / -1;">
+     <label style="color:#0f766e;">গ্লাস চওড়া মাইনাস (−):</label>
+     <div class="input-wrapper">
+      <input type="text" id="dm_cd_gw" placeholder="যেমন 4 1/2 বা 114.3" oninput="onDomalCustomInputEdit('gw')">
+      <button type="button" class="keypad-trigger" onclick="openKeypad('dm_cd_gw')"><i class="fa-solid fa-calculator"></i></button>
+     </div>
+    </div>
+   </div>
+   <div style="display:grid; grid-template-columns: 1.3fr 0.7fr; gap:6px;">
+    <button type="button" onclick="saveDomalCustomPreset()" style="background:#0f766e; color:#ffffff; border:none; border-radius:8px; padding:8px 6px; font-size:0.73rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
+     <i class="fa-solid fa-floppy-disk"></i> <span>নিজের মাপ সেভ করুন</span>
+    </button>
+    <button type="button" onclick="resetDomalCustomToPreset()" style="background:#e2e8f0; color:#334155; border:1px solid #cbd5e1; border-radius:8px; padding:8px 6px; font-size:0.73rem; font-weight:800; cursor:pointer;">
+     ↺ রিসেট
+    </button>
+   </div>
+  </div>
+ </div>
+
  <div id="dm_color_preview_box" style="margin:8px 0 10px 0;"></div>
  <div class="btn-row">
  <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearDomal()">CLEAR</button>
  <button class="action-btn btn-calc" style="flex:0.65; background:#1a80cc;" onclick="calculateDomal()">+ CALCULATE</button>
  </div>
  <div class="btn-row" style="margin-bottom:8px;">
- <button class="action-btn btn-save" style="flex:0.48;" onclick="saveMeasurementData('Euro Series', 'dm_alu_out', 'dm_mat_out')"><i class="fa-solid fa-floppy-disk"></i> SAVE</button>
+ <button class="action-btn btn-save" style="flex:0.48;" onclick="saveMeasurementData('Euro / Domal Series', 'dm_alu_out', 'dm_mat_out')"><i class="fa-solid fa-floppy-disk"></i> SAVE</button>
  <button class="action-btn" style="flex:0.52; background:#9333ea;" onclick="sendModuleToBill('dm')"><i class="fa-solid fa-file-invoice-dollar"></i> + ADD TO BILL</button>
  </div>
  <!-- 4 Dedicated Professional PDFs Export Panel -->
@@ -1738,20 +1196,20 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <span>4 SEPARATE PDF EXPORTS (CUTTING & PROCUREMENT SLIPS):</span>
  </div>
  <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
- <button class="action-btn" style="background:#1e3a8a; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportCutPdf('Euro_Series_Cutting', 'Euro Series', 'dm_alu_out', 'dm_mat_out')">
+ <button class="action-btn" style="background:#1e3a8a; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportCutPdf('Euro_Domal_Cutting', 'Euro / Domal Series', 'dm_alu_out', 'dm_mat_out')">
  <i class="fa-solid fa-scissors"></i> <span>1. CUTTING PDF</span>
  </button>
- <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportGlassPdf('Euro_Series_Glass', 'Euro Series', dm_glass_dict, 'dm_alu_out')">
+ <button class="action-btn" style="background:#0284c7; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportGlassPdf('Euro_Domal_Glass', 'Euro / Domal Series', dm_glass_dict, 'dm_alu_out')">
  <i class="fa-solid fa-hashtag"></i> <span>2. GLASS PDF</span>
  </button>
- <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportAluPurchasePdf('Euro_Series_Order', 'Euro Series', dm_buckets)">
+ <button class="action-btn" style="background:#0f766e; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportAluPurchasePdf('Euro_Domal_Order', 'Euro / Domal Series', dm_buckets)">
  <i class="fa-solid fa-ruler-horizontal"></i> <span>3. ALU PURCHASE</span>
  </button>
- <button class="action-btn" style="background:#b45309; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportHardwarePdf('Euro_Series_Hardware', 'Euro Series', 'dm_alu_out')">
+ <button class="action-btn" style="background:#b45309; padding:9px 4px; font-size:0.72rem; font-weight:800; border-radius:8px; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="exportHardwarePdf('Euro_Domal_Hardware', 'Euro / Domal Series', 'dm_alu_out')">
  <i class="fa-solid fa-screwdriver-wrench"></i> <span>4. HARDWARE PDF</span>
  </button>
  </div>
- <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('Euro_Series', 'Euro Series', 'dm_alu_out', 'dm_mat_out', dm_glass_dict, dm_buckets, false)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
+ <button type="button" class="action-btn" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fbbf24; width:100%; margin-top:7px; padding:10px 8px; font-size:0.75rem; font-weight:800; border-radius:9px; display:flex; align-items:center; justify-content:center; gap:6px; border:1px solid #334155;" onclick="exportAllInOneMasterPdf('Euro_Domal_Series', 'Euro / Domal Series', 'dm_alu_out', 'dm_mat_out', dm_glass_dict, dm_buckets, false)"><i class="fa-solid fa-layer-group"></i> <span data-mp-i18n="btn_all_pdf">ALL-IN-ONE MASTER PDF (Cut + Glass + Purchase + Hardware)</span></button>
  </div>
  </div>
 
@@ -2016,6 +1474,20 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <label>Bottom Openable (Sash):</label>
  <input type="number" id="cc_bot_open" value="0" oninput="syncCasementSectionsFromInputs()">
  </div>
+
+ <!-- Interactive Custom Casement Section Layout Designer (Fix / Open / Jali / ACP in Any Position!) -->
+ <div id="cc_section_designer_box" style="grid-column: 1 / -1; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px; margin:2px 0;">
+   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+     <span style="font-size:0.75rem; font-weight:800; color:#0f172a;"><i class="fa-solid fa-table-columns" style="color:#0284c7;"></i> CUSTOM SECTION DESIGNER (TAP ANY BOX):</span>
+     <div style="display:flex; gap:4px; flex-wrap:wrap;">
+       <button type="button" onclick="applyCasementPreset('mid_open')" style="background:#0284c7; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;">Middle Open + Sides Fix</button>
+       <button type="button" onclick="applyCasementPreset('sides_open')" style="background:#0f766e; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;">Sides Open + Mid Fix</button>
+       <button type="button" onclick="applyCasementPreset('all_jali')" style="background:#16a34a; color:#fff; border:none; border-radius:5px; padding:4px 7px; font-size:0.68rem; font-weight:800; cursor:pointer;">All Jali</button>
+     </div>
+   </div>
+   <div style="font-size:0.69rem; color:#475569; margin-bottom:6px;">Tap any section below to switch: <b>Fix Glass ➔ Open Sash ➔ Open Jali ➔ Fix Jali ➔ ACP</b></div>
+   <div id="cc_section_grid_controls" style="display:flex; flex-direction:column; gap:6px;"></div>
+ </div>
  <div class="form-group">
  <label style="color:#2563eb;">Room / Location Tag:</label>
  <input type="text" id="cc_loc" placeholder="e.g. Bed-1, Balcony">
@@ -2167,8 +1639,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
 
  <div id="cc_color_preview_box" style="margin:8px 0 10px 0;"></div>
-     <!-- Interactive Partition-Style Casement CAD Builder (CC) v127 -->
-    <div id="cc_icad_wrap" class="sw-ra-cad-host" style="margin-top:10px;"></div>
+
 <div class="btn-row">
  <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearCasement()">CLEAR</button>
  <button class="action-btn btn-calc" style="flex:0.65; background:#cc3366;" onclick="calculateCasement()">+ CALCULATE</button>
@@ -2505,11 +1976,11 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
       <div class="form-group">
         <label data-i18n="lbl_top_cols">Top Total Sections:</label>
-        <input type="number" id="uc_top_cols" value="2" min="1" max="8" oninput="renderUpvcCad('uc')">
+        <input type="number" id="uc_top_cols" value="2" min="1" max="8">
       </div>
       <div class="form-group">
         <label data-i18n="lbl_top_open">Top Openable (Sash):</label>
-        <input type="number" id="uc_top_open" value="2" min="0" max="8" oninput="renderUpvcCad('uc')">
+        <input type="number" id="uc_top_open" value="2" min="0" max="8">
       </div>
       <div class="form-group">
         <label data-i18n="lbl_bot_h">Bottom Height (0=None):</label>
@@ -2521,8 +1992,8 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       <div class="form-group">
         <label data-i18n="lbl_bot_cols_open">Bottom Sections / Open:</label>
         <div style="display:flex; gap:5px;">
-          <input type="number" id="uc_bot_cols" value="0" min="0" max="8" placeholder="Cols" style="width:50%;" oninput="renderUpvcCad('uc')">
-          <input type="number" id="uc_bot_open" value="0" min="0" max="8" placeholder="Open" style="width:50%;" oninput="renderUpvcCad('uc')">
+          <input type="number" id="uc_bot_cols" value="0" min="0" max="8" placeholder="Cols" style="width:50%;">
+          <input type="number" id="uc_bot_open" value="0" min="0" max="8" placeholder="Open" style="width:50%;">
         </div>
       </div>
       <div class="form-group">
@@ -2535,7 +2006,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
       <div class="form-group">
         <label data-i18n="lbl_upvc_color" style="color:#0f766e; font-weight:700;">uPVC Profile Color:</label>
-        <select id="uc_color" onchange="renderUpvcCad('uc')">
+        <select id="uc_color">
           <option value="uPVC Classic White" selected>uPVC Classic White</option>
           <option value="uPVC Ivory / Cream">uPVC Ivory / Cream</option>
           <option value="uPVC Golden Oak (Wood)">uPVC Golden Oak (Wood)</option>
@@ -2552,7 +2023,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
       <div class="form-group">
         <label data-i18n="lbl_glass_grade" style="color:#b45309; font-weight:700;">Glass Grade (Tough/Norm):</label>
-        <select id="uc_g_grade" onchange="renderUpvcCad('uc')">
+        <select id="uc_g_grade">
           <option value="NORMAL / ANNEALED" selected>Normal / Annealed (Raw)</option>
           <option value="TOUGHENED">★ TOUGHENED GLASS</option>
           <option value="DGU TOUGHENED">★ DGU TOUGHENED (24mm)</option>
@@ -2570,7 +2041,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
             <option value="12 mm">12 mm</option>
             <option value="24 mm DGU">24 mm</option>
           </select>
-          <select id="uc_g_type" style="width:58%;" onchange="renderUpvcCad('uc')">
+          <select id="uc_g_type" style="width:58%;">
             <option value="Clear" selected>Clear</option>
             <option value="Tinted Black">Tinted Black</option>
             <option value="Tinted Blue">Tinted Blue</option>
@@ -2613,13 +2084,12 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
         <div><label data-i18n="lbl_gi_minus" style="font-size:0.64rem; font-weight:700; color:#0f766e;">GI Steel(-):</label><input type="number" step="5" id="uc_gi_minus" value="120" style="width:100%; padding:5px; font-size:0.78rem; font-weight:700; border:1px solid #5eead4; border-radius:6px;"></div>
       </div>
       <label style="display:flex; align-items:center; gap:6px; font-size:0.76rem; font-weight:800; color:#0f172a; cursor:pointer;">
-        <input type="checkbox" id="uc_french_mode" checked onchange="renderUpvcCad('uc')" style="width:16px; height:16px; accent-color:#0d9488;">
+        <input type="checkbox" id="uc_french_mode" checked style="width:16px; height:16px; accent-color:#0d9488;">
         <span data-i18n="lbl_french_mode">French Window (Flying Mullion, 4mm Gap)</span>
       </label>
     </div>
 
-        <!-- Interactive Partition-Style Casement CAD Builder (UC) v127 -->
-    <div id="uc_icad_wrap" class="sw-ra-cad-host" style="margin-top:10px;"></div>
+
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearUpvcCasement()" data-i18n="btn_clear">CLEAR</button>
       <button class="action-btn btn-calc" style="flex:0.65; background:#0d9488;" onclick="calculateUpvcCasement()" data-i18n="btn_calc_upvc">+ CALCULATE uPVC</button>
@@ -2658,7 +2128,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
       <div class="form-group">
         <label data-i18n="lbl_upvc_track">uPVC Track &amp; Shutter:</label>
-        <select id="us_track" onchange="renderUpvcCad('us')">
+        <select id="us_track">
           <option value="2T_2S" data-i18n="opt_2t_2s" selected>2-Track (2 Glass)</option>
           <option value="2T_4S" data-i18n="opt_2t_4s">2-Track (4 Glass)</option>
           <option value="2.5T_2G1M" data-i18n="opt_25t_2g1m">2.5-Track (2 Glass + 1 Jali)</option>
@@ -2702,7 +2172,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
       <div class="form-group">
         <label data-i18n="lbl_upvc_color" style="color:#0f766e; font-weight:700;">uPVC Profile Color:</label>
-        <select id="us_color" onchange="renderUpvcCad('us')">
+        <select id="us_color">
           <option value="uPVC Classic White" selected>uPVC Classic White</option>
           <option value="uPVC Ivory / Cream">uPVC Ivory / Cream</option>
           <option value="uPVC Golden Oak (Wood)">uPVC Golden Oak (Wood)</option>
@@ -2719,7 +2189,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
       <div class="form-group">
         <label data-i18n="lbl_glass_grade" style="color:#b45309; font-weight:700;">Glass Grade (Tough/Norm):</label>
-        <select id="us_g_grade" onchange="renderUpvcCad('us')">
+        <select id="us_g_grade">
           <option value="NORMAL / ANNEALED" selected>Normal / Annealed (Raw)</option>
           <option value="TOUGHENED">★ TOUGHENED GLASS</option>
           <option value="DGU TOUGHENED">★ DGU TOUGHENED (24mm)</option>
@@ -2737,7 +2207,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
             <option value="12 mm">12 mm</option>
             <option value="24 mm DGU">24 mm</option>
           </select>
-          <select id="us_g_type" style="width:58%;" onchange="renderUpvcCad('us')">
+          <select id="us_g_type" style="width:58%;">
             <option value="Clear" selected>Clear</option>
             <option value="Tinted Black">Tinted Black</option>
             <option value="Tinted Blue">Tinted Blue</option>
@@ -2783,7 +2253,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
     </div>
 
-    <div id="us_cad_wrap" class="sw-ra-cad-host" style="margin-top:10px;"></div>
+
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearUpvcSliding()" data-i18n="btn_clear">CLEAR</button>
       <button class="action-btn btn-calc" style="flex:0.65; background:#0284c7;" onclick="calculateUpvcSliding()" data-i18n="btn_calc_sliding">+ CALCULATE SLIDING</button>
@@ -2823,7 +2293,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
       <div class="form-group">
         <label data-i18n="lbl_upvc_door_type">Door Type:</label>
-        <select id="ud_type" onchange="renderUpvcCad('ud')">
+        <select id="ud_type">
           <option value="SINGLE_NO_BOT" data-i18n="opt_ud_single_nobot" selected>Single Door (No Bottom Frame)</option>
           <option value="SINGLE_WITH_BOT" data-i18n="opt_ud_single_bot">Single Door (With Bottom Frame)</option>
           <option value="DOUBLE_NO_BOT" data-i18n="opt_ud_double_nobot">Double / French Door (No Bottom)</option>
@@ -2854,7 +2324,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
       <div class="form-group">
         <label data-i18n="lbl_upvc_color" style="color:#0f766e; font-weight:700;">uPVC Profile Color:</label>
-        <select id="ud_color" onchange="renderUpvcCad('ud')">
+        <select id="ud_color">
           <option value="uPVC Classic White" selected>uPVC Classic White</option>
           <option value="uPVC Ivory / Cream">uPVC Ivory / Cream</option>
           <option value="uPVC Golden Oak (Wood)">uPVC Golden Oak (Wood)</option>
@@ -2871,7 +2341,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
       <div class="form-group">
         <label data-i18n="lbl_glass_grade" style="color:#b45309; font-weight:700;">Glass Grade (Tough/Norm):</label>
-        <select id="ud_g_grade" onchange="renderUpvcCad('ud')">
+        <select id="ud_g_grade">
           <option value="NORMAL / ANNEALED" selected>Normal / Annealed (Raw)</option>
           <option value="TOUGHENED">★ TOUGHENED GLASS</option>
           <option value="DGU TOUGHENED">★ DGU TOUGHENED (24mm)</option>
@@ -2889,7 +2359,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
             <option value="12 mm">12 mm</option>
             <option value="24 mm DGU">24 mm</option>
           </select>
-          <select id="ud_g_type" style="width:58%;" onchange="renderUpvcCad('ud')">
+          <select id="ud_g_type" style="width:58%;">
             <option value="Clear" selected>Clear</option>
             <option value="Tinted Black">Tinted Black</option>
             <option value="Tinted Blue">Tinted Blue</option>
@@ -2936,7 +2406,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
       </div>
     </div>
 
-    <div id="ud_cad_wrap" class="sw-ra-cad-host" style="margin-top:10px;"></div>
+
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearUpvcDoor()" data-i18n="btn_clear">CLEAR</button>
       <button class="action-btn btn-calc" style="flex:0.65; background:#e11d48;" onclick="calculateUpvcDoor()" data-i18n="btn_calc_door">+ CALCULATE DOOR</button>
@@ -3098,48 +2568,17 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
 
  
- <div id="pt_v166_config_card" style="background:#182334; color:#ffffff; border-radius:12px; padding:10px; margin:10px 0 8px 0; border:1px solid #334155;">
-   <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-     <div>
-       <div style="font-size:0.82rem; font-weight:800; color:#ffffff;">PARTITION 2D CAD • 90° CUTTING STUDIO</div>
-       <div style="font-size:0.64rem; color:#94a3b8;">সব কাটিং 90° • Euro Door বাদে সব ডোর • 18×40 / 18×50 / 18×60 / 25×50 স্লাইডিং</div>
-     </div>
-     <span style="background:#0f766e; color:#ffffff; font-size:0.6rem; font-weight:800; padding:3px 7px; border-radius:6px; white-space:nowrap;">90° CUT ONLY</span>
+ <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:11px; padding:10px; margin:8px 0 10px 0; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+   <div style="min-width:0;">
+     <div style="font-size:0.78rem; font-weight:800; color:#0f172a;">Need Multi-Unit 2D Partition Design?</div>
+     <div style="font-size:0.66rem; color:#475569; margin-top:2px;">Combine Partition + Sliding Window + Standard Doors (No Euro Doors)</div>
    </div>
-   <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:7px;">
-     <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); border-radius:8px; padding:5px 7px;">
-       <div style="font-size:0.58rem; color:#94a3b8; font-weight:700;">ডোর সিস্টেম (No Euro • 90°):</div>
-       <select id="pt_int_door_type" onchange="if(typeof renderPtCadDesigner==='function') renderPtCadDesigner();" style="width:100%; background:transparent; color:#ffffff; border:none; outline:none; font-size:0.68rem; font-weight:800; margin-top:2px;">
-         <option value="Standard Single Door (90°)" selected style="color:#0f172a;">Standard Single Door (90°)</option>
-         <option value="Standard Double Door (90°)" style="color:#0f172a;">Standard Double Door (90°)</option>
-         <option value="Floor Spring / Pivot Door (90°)" style="color:#0f172a;">Floor Spring / Pivot Door (90°)</option>
-         <option value="Heavy Commercial Door (90°)" style="color:#0f172a;">Heavy Commercial Door (90°)</option>
-         <option value="25x50 Door Sliding (90°)" style="color:#0f172a;">25×50 Door Sliding (90°)</option>
-       </select>
-     </div>
-     <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); border-radius:8px; padding:5px 7px;">
-       <div style="font-size:0.58rem; color:#94a3b8; font-weight:700;">স্লাইডিং উইন্ডো / ডোর (90°):</div>
-       <select id="pt_int_win_sys" onchange="if(typeof renderPtCadDesigner==='function') renderPtCadDesigner();" style="width:100%; background:transparent; color:#ffffff; border:none; outline:none; font-size:0.68rem; font-weight:800; margin-top:2px;">
-         <option value="18x40 Sliding (90°)" selected style="color:#0f172a;">18×40 Sliding Window (90°)</option>
-         <option value="18x50 Sliding (90°)" style="color:#0f172a;">18×50 Sliding Window (90°)</option>
-         <option value="18x60 Sliding (90°)" style="color:#0f172a;">18×60 Sliding Window (90°)</option>
-         <option value="25x50 Door Sliding (90°)" style="color:#0f172a;">25×50 Door / Heavy Sliding (90°)</option>
-       </select>
-     </div>
-   </div>
-   <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; background:rgba(255,255,255,0.07); padding:5px 8px; border-radius:8px;">
-     <label style="display:flex; align-items:center; gap:6px; font-size:0.68rem; font-weight:800; color:#f8fafc; margin:0; cursor:pointer;">
-       <input type="checkbox" id="pt_tl_attach_chk" checked onchange="if(typeof renderPtCadDesigner==='function') renderPtCadDesigner();" style="width:15px; height:15px; accent-color:#0f766e;">
-       <span>TL চেপে যুক্ত (Attach Sliding via T-L Section)</span>
-     </label>
-     <select id="pt_int_win_track" onchange="if(typeof renderPtCadDesigner==='function') renderPtCadDesigner();" style="background:#0f766e; color:#ffffff; border:none; border-radius:6px; padding:3px 7px; font-size:0.66rem; font-weight:800;">
-       <option value="2-Track" selected>2-Track</option>
-       <option value="3-Track">3-Track (+Jali)</option>
-     </select>
-   </div>
+   <button type="button" onclick="openStudio2D('partition')" style="background:#0f172a; color:#fbbf24; border:none; border-radius:9px; padding:8px 11px; font-size:0.72rem; font-weight:800; cursor:pointer; white-space:nowrap;">Open 2D Studio</button>
+   <input type="hidden" id="pt_int_door_type" value="Standard Single Door (90°)">
+   <input type="hidden" id="pt_int_win_sys" value="18x40 Sliding (90°)">
+   <input type="hidden" id="pt_int_win_track" value="2-Track">
+   <input type="checkbox" id="pt_tl_attach_chk" checked style="display:none;">
  </div>
-
- <div id="pt_cad_designer_wrapper" class="sw-ra-cad-host" style="margin:10px 0 12px 0;"></div>
  <div id="pt_color_preview_box" style="display:none;"></div>
  <div class="btn-row">
  <button class="action-btn btn-clear" style="flex:0.35;" onclick="clearPartition()">CLEAR</button>
@@ -3827,7 +3266,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 
  <div class="form-group">
  <label style="color:#0284c7; font-weight:700;">Glass Type:</label>
- <select id="q_g_type" onchange="renderLiveColorGlassPreview('q'); if('q'==='q') updateSuggestedRate();" onchange="updateSuggestedRate()">
+ <select id="q_g_type" onchange="renderLiveColorGlassPreview('q'); updateSuggestedRate();">
  <option value="Clear" selected>Clear</option>
  <option value="Extra Clear">Extra Clear</option>
  <option value="Tinted Black">Tinted Black</option>
@@ -3868,7 +3307,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 
  <div class="form-group">
  <label style="color:#0284c7; font-weight:700;">Thickness (3.5 - 12mm):</label>
- <select id="q_g_thick" onchange="renderLiveColorGlassPreview('q'); if('q'==='q') updateSuggestedRate();" onchange="updateSuggestedRate()">
+ <select id="q_g_thick" onchange="renderLiveColorGlassPreview('q'); updateSuggestedRate();">
  <option value="3.5 mm">3.5 mm</option>
  <option value="4 mm">4 mm</option>
  <option value="5 mm" selected>5 mm</option>
@@ -3890,7 +3329,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  <div class="form-group">
  <label style="color:#2e7d32; font-weight:bold;">Rate (Rs/Sq.Ft):</label>
  <div class="input-wrapper">
- <input readonly inputmode="none" onclick="openKeypad('q_rate')" style="cursor:pointer; background:#fff;" type="text" id="q_rate" value="400" style="font-weight:bold;"> <button type="button" class="keypad-trigger" onclick="openKeypad('q_rate')"><i class="fa-solid fa-calculator"></i></button>
+ <input readonly inputmode="none" onclick="openKeypad('q_rate')" style="cursor:pointer; background:#fff; font-weight:bold;" type="text" id="q_rate" value="400"> <button type="button" class="keypad-trigger" onclick="openKeypad('q_rate')"><i class="fa-solid fa-calculator"></i></button>
  </div>
  </div>
  </div>
@@ -4800,277 +4239,156 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
 
 
  <!-- ================= 7B. GLASS CUTTING & 4'x8' SHEET OPTIMIZER SCREEN ================= -->
-  <!-- ================= 13Z. 2D CAD STUDIO (v165 — EXACT MOCKUP DESIGN + LIVE INTERACTIVE BLUEPRINT) ================= -->
+  <!-- ================= UNIFIED 2D DESIGN STUDIO (v170 — 3 LOCKED SERIES, + ADD DESIGN DRAWER, MATERIAL LIST & PDF) ================= -->
  <div id="screen-cad_studio" class="screen">
-   <div style="background:#ffffff; border-radius:14px; overflow:hidden; border:1px solid #cbd5e1; box-shadow:0 2px 10px rgba(15,23,42,0.06);">
-     
-     <!-- DARK NAVY HEADER (Exact Match to Mockup) -->
-     <div style="background:#182334; color:#ffffff; padding:12px 12px 10px 12px;">
-       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:9px;">
-         <div style="flex:1; text-align:center;">
-           <div style="font-size:0.88rem; font-weight:800; letter-spacing:0.3px; color:#ffffff;">SMART WORKER PRO • 2D CAD STUDIO</div>
-           <div style="font-size:0.68rem; color:#94a3b8; margin-top:2px;">Aluminium &amp; Euro Series Window &amp; Door Editor</div>
+   <div class="sw2d-wrap">
+     <!-- Studio Header & Controls -->
+     <div class="sw2d-header">
+       <div class="sw2d-hdr-top">
+         <div class="sw2d-title-grp">
+           <div class="sw2d-title">2D Design Studio</div>
+           <div class="sw2d-sub" id="sw2d_header_sub">Multi-Unit Combined Layout • Live Formulas</div>
          </div>
-         <div style="display:flex; gap:4px; flex-shrink:0;">
-           <button type="button" onclick="cadUndoAction()" title="Undo" style="background:rgba(255,255,255,0.1); color:#e2e8f0; border:1px solid rgba(255,255,255,0.18); border-radius:7px; padding:4px 7px; font-size:0.68rem; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i></button>
-           <button type="button" onclick="cadResetCanvas()" title="Reset" style="background:rgba(255,255,255,0.1); color:#fca5a5; border:1px solid rgba(255,255,255,0.18); border-radius:7px; padding:4px 7px; font-size:0.68rem; cursor:pointer;"><i class="fa-solid fa-trash"></i></button>
-           <button type="button" onclick="openCadFullScreenCustomerView()" title="Full Screen 2D" style="background:#0f766e; color:#ffffff; border:none; border-radius:7px; padding:4px 7px; font-size:0.68rem; font-weight:700; cursor:pointer;"><i class="fa-solid fa-expand"></i></button>
-         </div>
-       </div>
-
-       <!-- 3 META CARDS ROW (Customer | Selected Series | Glass) -->
-       <div style="display:grid; grid-template-columns: 0.9fr 1.45fr 0.9fr; gap:6px;">
-         <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:5px 7px;">
-           <div style="font-size:0.58rem; color:#94a3b8; font-weight:600;">Customer:</div>
-           <div id="cad_customer_label" style="font-size:0.68rem; font-weight:700; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;">Nisha Creations</div>
-         </div>
-         <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:4px 6px;">
-           <div style="font-size:0.58rem; color:#94a3b8; font-weight:600;">Selected:</div>
-           <select id="cad_alu_series" onchange="onAluCadSeriesChange()" style="width:100%; background:transparent; color:#ffffff; border:none; outline:none; font-size:0.66rem; font-weight:700; padding:0; margin-top:1px; cursor:pointer;">
-             <option value="EURO" selected style="color:#0f172a;">Series Euro 40/45/50 (Strict Euro Lock)</option>
-             <option value="PART_25" style="color:#0f172a;">Partition 2.5"x1.5" + Win &amp; Door</option>
-             <option value="PART_20" style="color:#0f172a;">Partition 2"x1" (Light Only)</option>
-             <option value="PART_HEAVY" style="color:#0f172a;">Partition Heavy 3"x1.5" / 4"x1.75"</option>
-             <option value="CAS_40" style="color:#0f172a;">40 Series Casement ONLY</option>
-             <option value="CAS_34" style="color:#0f172a;">34 Series Casement ONLY</option>
-             <option value="SLIDE" style="color:#0f172a;">Sliding / Domal ONLY (Direct Track)</option>
-           </select>
-         </div>
-         <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:4px 6px;">
-           <div style="font-size:0.58rem; color:#94a3b8; font-weight:600;">Glass:</div>
-           <select id="cad_g_type" onchange="renderCadStudio()" style="width:100%; background:transparent; color:#ffffff; border:none; outline:none; font-size:0.66rem; font-weight:700; padding:0; margin-top:1px; cursor:pointer;">
-             <option value="5 mm Clear" selected style="color:#0f172a;">5 mm Clear</option>
-             <option value="5 mm Tinted Black" style="color:#0f172a;">5 mm Tinted</option>
-             <option value="5 mm Frosted" style="color:#0f172a;">5 mm Frosted</option>
-             <option value="8 mm Toughened Clear" style="color:#0f172a;">8 mm Tough</option>
-           </select>
+         <div class="sw2d-hdr-actions">
+           <button type="button" id="sw2d_unit_toggle_btn" class="sw2d-hdr-btn active" onclick="sw2dToggleUnit()">Unit: mm</button>
+           <button type="button" class="sw2d-hdr-btn" onclick="sw2dUndo()">Undo</button>
+           <button type="button" class="sw2d-hdr-btn" onclick="sw2dResetStudio()">Reset</button>
          </div>
        </div>
 
-       <!-- Compact Collapsible Extra Options (Shape / Top / Color / Unit / Top Clip) -->
-       <details style="margin-top:7px;">
-         <summary style="font-size:0.63rem; color:#cbd5e1; font-weight:700; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.06); padding:4px 8px; border-radius:6px;">
-           <span><i class="fa-solid fa-sliders"></i> Shape, Top Arch/Slope, Color &amp; Top Clip</span>
-           <span id="cad_series_lock_hint" style="color:#38bdf8; font-size:0.6rem;">STRICT EURO LOCK</span>
-         </summary>
-         <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px; margin-top:6px;">
-           <select id="cad_layout_shape" onchange="onAluCadShapeChange()" style="padding:4px 5px; font-size:0.68rem; font-weight:700; border-radius:6px; border:none; color:#0f172a;">
-             <option value="L_LEFT" selected>L-Shape Left</option>
-             <option value="L_RIGHT">L-Shape Right</option>
-             <option value="RECT">Rectangle</option>
-           </select>
-           <select id="cad_top_shape" onchange="renderCadStudio()" style="padding:4px 5px; font-size:0.68rem; font-weight:700; border-radius:6px; border:none; color:#0f172a;">
-             <option value="ARCH" selected>Arch Top (15°)</option>
-             <option value="SLOPE">Slope Top (15°)</option>
-             <option value="FLAT">Flat Top</option>
-             <option value="GABLE">Gable Top</option>
-           </select>
-           <select id="cad_alu_color" onchange="renderCadStudio()" style="padding:4px 5px; font-size:0.68rem; font-weight:700; border-radius:6px; border:none; color:#0f172a;">
-             <option value="Anodized Silver Glossy" selected>Silver</option>
-             <option value="Powder Coated Black">Black</option>
-             <option value="Powder Coated White">White</option>
-             <option value="Powder Coated Brown">Brown</option>
-             <option value="Wooden Finish Teak">Wooden Teak</option>
-           </select>
-         </div>
-         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; background:rgba(255,255,255,0.08); padding:5px 7px; border-radius:6px;">
-           <label style="display:flex; align-items:center; gap:5px; font-size:0.65rem; font-weight:700; color:#f8fafc; margin:0; cursor:pointer;">
-             <input type="checkbox" id="cad_top_attach_chk" checked onchange="renderCadStudio()" style="width:14px; height:14px; accent-color:#0f766e;">
-             <span>Top Fixed Glass / Clip</span>
-           </label>
-           <div style="display:flex; gap:4px; align-items:center;">
-             <input type="number" id="cad_top_attach_h" value="450" min="100" max="1200" oninput="renderCadStudio()" style="width:52px; padding:2px 4px; font-size:0.66rem; font-weight:800; text-align:center; border-radius:5px; border:none; color:#0f172a;" title="Top Fixed Height">
-             <select id="cad_top_attach_divs" onchange="renderCadStudio()" style="padding:2px 4px; font-size:0.66rem; font-weight:700; border-radius:5px; border:none; color:#0f172a;">
-               <option value="1" selected>1 Fix</option>
-               <option value="2">2 Fix</option>
-               <option value="3">3 Fix/Exh</option>
-             </select>
-             <select id="cad_unit_mode" onchange="onCadUnitModeChange()" style="padding:2px 4px; font-size:0.66rem; font-weight:800; border-radius:5px; border:none; background:#0f766e; color:#ffffff;">
-               <option value="mm" selected>mm</option>
-               <option value="in">Inch</option>
-             </select>
-           </div>
-         </div>
-       </details>
+       <!-- Strict 3-Category Locked Tabs -->
+       <div class="sw2d-cat-tabs" role="tablist" aria-label="Series Category Lock">
+         <button type="button" id="sw2d_tab_partition" class="sw2d-cat-tab active" onclick="sw2dSwitchCategory('partition')">Partition</button>
+         <button type="button" id="sw2d_tab_euro" class="sw2d-cat-tab" onclick="sw2dSwitchCategory('euro')">Euro Series</button>
+         <button type="button" id="sw2d_tab_upvc" class="sw2d-cat-tab" onclick="sw2dSwitchCategory('upvc')">uPVC Series</button>
+       </div>
      </div>
 
-     <!-- LIVE TECHNICAL 2D BLUEPRINT CANVAS (White Grid + Crisp Callouts) -->
-     <div id="cad_svg_stage" style="background:#ffffff; border-bottom:1px solid #e2e8f0; padding:6px 4px 8px 4px; overflow:hidden;"></div>
+     <!-- Active Series Lock Banner -->
+     <div class="sw2d-lock-bar">
+       <span class="sw2d-lock-pill" id="sw2d_lock_badge">Locked: Partition Studio (No Euro Doors)</span>
+       <span style="font-size:0.65rem; font-weight:700; color:#475569;" id="sw2d_cut_rule_badge">90° Straight Cut</span>
+     </div>
 
-     <!-- UNCLUTTERED ACTION PANEL (Exact Match to Mockup) -->
-     <div style="background:#f8fafc; padding:10px 10px 12px 10px;">
-       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
-         <span style="font-size:0.72rem; font-weight:800; color:#18181b;">সহজ অ্যাকশন প্যানেল (Action Panel):</span>
-         <span id="cad_sel_info" style="font-size:0.65rem; font-weight:700; color:#0f766e;">Selected: Sliding Pane</span>
+     <!-- Profile / Color / Glass Compact Selectors (All Labeled) -->
+     <div class="sw2d-profile-row">
+       <div class="sw2d-field">
+         <label for="sw2d_profile_select">Series / Section Profile:</label>
+         <select id="sw2d_profile_select" onchange="sw2dOnProfileChange()"></select>
        </div>
-
-       <!-- 5 CLEAN ICON CARDS IN ONE ROW (Split | Door | Sliding | Fixed Glass | Resize) -->
-       <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:5px; margin-bottom:9px;">
-         <button type="button" onclick="cadSplitPromptOrToggle()" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
-           <i class="fa-solid fa-table-columns" style="font-size:0.95rem; color:#1e293b;"></i>
-           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">ভাগ করুন</span>
-           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Split Panel)</span>
-         </button>
-         <button type="button" onclick="cadSetSelectedType('DOOR_1')" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
-           <i class="fa-solid fa-door-open" style="font-size:0.95rem; color:#1e293b;"></i>
-           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">দরজা</span>
-           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Door)</span>
-         </button>
-         <button type="button" onclick="cadToggleSlidingType()" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
-           <i class="fa-solid fa-right-left" style="font-size:0.95rem; color:#1e293b;"></i>
-           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">স্লাইডিং</span>
-           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Sliding)</span>
-         </button>
-         <button type="button" onclick="cadSetSelectedType('GLASS')" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
-           <i class="fa-regular fa-square" style="font-size:0.95rem; color:#1e293b;"></i>
-           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">ফিক্সড গ্লাস</span>
-           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Fixed Glass)</span>
-         </button>
-         <button type="button" onclick="cadResizeSelectedPrompt()" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 2px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
-           <i class="fa-solid fa-up-right-and-down-left-from-center" style="font-size:0.95rem; color:#1e293b;"></i>
-           <span style="font-size:0.64rem; font-weight:800; color:#18181b; line-height:1.1;">মাপ দিন</span>
-           <span style="font-size:0.53rem; color:#64748b; line-height:1;">(Resize)</span>
-         </button>
+       <div class="sw2d-field">
+         <label for="sw2d_glass_select">Glass / Panel Spec:</label>
+         <select id="sw2d_glass_select" onchange="sw2dRenderAll()">
+           <option value="5 mm Clear" selected>5 mm Clear</option>
+           <option value="5 mm Tinted Black">5 mm Tinted Black</option>
+           <option value="5 mm Tinted Blue">5 mm Tinted Blue</option>
+           <option value="5 mm One Way Reflective">5 mm One Way</option>
+           <option value="5 mm Frosted">5 mm Frosted</option>
+           <option value="6 mm Clear">6 mm Clear</option>
+           <option value="8 mm Toughened Clear">8 mm Toughened</option>
+           <option value="24 mm DGU Clear">24 mm DGU Clear</option>
+         </select>
        </div>
-
-       <!-- Series-locked Extra Panel Types (compact pill strip, auto-populated) -->
-       <div id="cad_allowed_btns_grid" style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px;"></div>
-
-       <!-- DIMENSION INPUT BAR (Width | Height | Offset H) -->
-       <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:7px 8px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-bottom:9px;">
-         <div style="display:flex; align-items:center; gap:4px;">
-           <label style="font-size:0.64rem; font-weight:700; color:#475569; margin:0; white-space:nowrap;">Width:</label>
-           <input type="number" id="cad_total_w" value="2400" step="10" oninput="renderCadStudio()" style="width:100%; padding:4px 4px; font-size:0.72rem; font-weight:800; text-align:center; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a;">
-         </div>
-         <div style="display:flex; align-items:center; gap:4px;">
-           <label style="font-size:0.64rem; font-weight:700; color:#475569; margin:0; white-space:nowrap;">Height:</label>
-           <input type="number" id="cad_total_h" value="2100" step="10" oninput="renderCadStudio()" style="width:100%; padding:4px 4px; font-size:0.72rem; font-weight:800; text-align:center; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a;">
-         </div>
-         <div id="cad_offset_h_wrap" style="display:flex; align-items:center; gap:4px;">
-           <label style="font-size:0.64rem; font-weight:700; color:#475569; margin:0; white-space:nowrap;">Offset H:</label>
-           <input type="number" id="cad_offset_h" value="900" step="10" oninput="renderCadStudio()" style="width:100%; padding:4px 4px; font-size:0.72rem; font-weight:800; text-align:center; border:1px solid #cbd5e1; border-radius:6px; color:#0f172a;">
-         </div>
+     </div>
+     <div class="sw2d-profile-row" style="padding-top:0;">
+       <div class="sw2d-field">
+         <label for="sw2d_color_select">Frame Color / Finish:</label>
+         <select id="sw2d_color_select" onchange="sw2dRenderAll()">
+           <option value="Anodized Silver">Anodized Silver</option>
+           <option value="Powder Coated Black" selected>Powder Coated Black</option>
+           <option value="Powder Coated White">Powder Coated White</option>
+           <option value="Powder Coated Brown">Powder Coated Brown</option>
+           <option value="Powder Coated Grey">Powder Coated Grey</option>
+           <option value="Champagne Anodized">Champagne Anodized</option>
+           <option value="Wooden Finish Teak">Wooden Finish Teak</option>
+           <option value="uPVC Classic White">uPVC Classic White</option>
+           <option value="uPVC Golden Oak">uPVC Golden Oak</option>
+           <option value="uPVC Anthracite Grey">uPVC Anthracite Grey</option>
+         </select>
        </div>
-
-       <!-- LIVE SUMMARY STRIP (Exact Match to Mockup) -->
-       <div id="cad_live_summary_bar" style="text-align:center; font-size:0.68rem; font-weight:800; color:#18181b; margin-bottom:9px; padding:4px 6px; background:#ffffff; border-radius:7px; border:1px solid #e2e8f0;">
-         Euro Series: W 2400 × H 2100 mm • Total Glass: 3 Pcs • 2-Track Sliding
+       <div class="sw2d-field">
+         <label for="sw2d_party_input">Customer / Room Tag:</label>
+         <input type="text" id="sw2d_party_input" placeholder="e.g. Hall / Front Wall" oninput="sw2dSyncHeaderLabel()">
        </div>
+     </div>
 
-       <!-- 3 MAIN ACTION BUTTONS (Cut Sheet | Export PDF | + Add to Bill) -->
-       <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:7px;">
-         <button type="button" onclick="calculateCadStudioDesign()" style="background:#1d74b8; color:#ffffff; border:none; border-radius:10px; padding:10px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 2px 4px rgba(29,116,184,0.22);">
-           <span style="font-size:0.71rem; font-weight:800;"><i class="fa-solid fa-list-check"></i> কাটিং লিস্ট</span>
-           <span style="font-size:0.57rem; opacity:0.9;">(Cut Sheet)</span>
-         </button>
-         <button type="button" onclick="exportGlassPdf('2D_CAD_Blueprint_Glass', '2D Window Blueprint', cad_glass_dict, 'cad_out')" style="background:#1c3d72; color:#ffffff; border:none; border-radius:10px; padding:10px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 2px 4px rgba(28,61,114,0.22);">
-           <span style="font-size:0.71rem; font-weight:800;"><i class="fa-solid fa-file-pdf"></i> 2D PDF ড্রয়িং</span>
-           <span style="font-size:0.57rem; opacity:0.9;">(Export PDF)</span>
-         </button>
-         <button type="button" onclick="sendAluCadToBill()" style="background:#c99628; color:#ffffff; border:none; border-radius:10px; padding:10px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; box-shadow:0 2px 4px rgba(201,150,40,0.22);">
-           <span style="font-size:0.71rem; font-weight:800;"><i class="fa-solid fa-sack-dollar"></i> বিলে যোগ করুন</span>
-           <span style="font-size:0.57rem; opacity:0.9;">(+ Add to Bill)</span>
-         </button>
+     <!-- Wide, Clean 2D Blueprint Canvas -->
+     <div class="sw2d-canvas-stage">
+       <div class="sw2d-canvas-hint">Tap any box to select • Tap any blue dimension label to edit size</div>
+       <div id="sw2d_svg_stage" class="sw2d-canvas-svg-box"></div>
+     </div>
+
+     <!-- Selected Box Info Strip -->
+     <div class="sw2d-sel-strip">
+       <span id="sw2d_selected_info">Selected: Unit 1 • Box 1</span>
+       <span id="sw2d_selected_size" style="color:#0284c7;">1200 × 2100 mm</span>
+     </div>
+
+     <!-- Main Mobile-First Controls (Every Button Clearly Labeled) -->
+     <div class="sw2d-controls-bar">
+       <button type="button" class="sw2d-btn-primary" onclick="sw2dOpenAddDrawer()">+ Add Design</button>
+       <button type="button" class="sw2d-btn-sec" onclick="sw2dOpenAlignModal()">Align</button>
+       <button type="button" class="sw2d-btn-sec" onclick="sw2dOpenResizeSelected()">Resize</button>
+       <button type="button" class="sw2d-btn-danger" onclick="sw2dDeleteSelected()">Remove</button>
+     </div>
+
+     <!-- Compact Live Summary Strip -->
+     <div class="sw2d-summary-strip">
+       <div class="sw2d-kpi">
+         <div class="sw2d-kpi-lbl">Overall W × H</div>
+         <div class="sw2d-kpi-val" id="sw2d_kpi_overall">2400 × 2100 mm</div>
        </div>
+       <div class="sw2d-kpi">
+         <div class="sw2d-kpi-lbl">Units / Glass</div>
+         <div class="sw2d-kpi-val" id="sw2d_kpi_counts">2 Units • 3 Glass</div>
+       </div>
+       <div class="sw2d-kpi">
+         <div class="sw2d-kpi-lbl">Total Area</div>
+         <div class="sw2d-kpi-val" id="sw2d_kpi_area">54.2 Sq.Ft</div>
+       </div>
+     </div>
+
+     <!-- Bottom Primary Outputs: Material List | Export PDF | Add to Bill -->
+     <div class="sw2d-footer-actions">
+       <button type="button" id="sw2d_mat_toggle_btn" class="sw2d-act-btn sw2d-act-mat" onclick="sw2dToggleMaterialList()">Material List</button>
+       <button type="button" class="sw2d-act-btn sw2d-act-pdf" onclick="sw2dExportPdf()">Export PDF</button>
+       <button type="button" class="sw2d-act-btn sw2d-act-bill" onclick="sw2dAddToBill()">+ Add to Bill</button>
+     </div>
+
+     <!-- Collapsible Auto Material & Cutting List Panel -->
+     <div id="sw2d_mat_panel" class="sw2d-mat-panel">
+       <div class="sw2d-mat-hdr">
+         <span style="font-size:0.78rem; font-weight:800; color:#0f172a;">Auto Material &amp; Cutting List</span>
+         <button type="button" class="sw2d-btn-sec" style="padding:4px 9px; font-size:0.68rem;" onclick="sw2dToggleMaterialList(false)">Hide List</button>
+       </div>
+       <div id="sw2d_mat_table_wrap" style="overflow-x:auto;"></div>
      </div>
    </div>
-
-   <div class="output-label" style="color:#0f172a; margin-top:10px;">2D BLUEPRINT CUTTING LIST &amp; WORKSHOP RULES:</div>
-   <div class="output-area" id="cad_out"></div>
  </div>
 
- <!-- ================= 13Z2. ALL-IN-ONE uPVC CAD STUDIO (v162 — SKYLINE 92mm + OFFSET/ARCH + WELD & GI) ================= -->
- <div id="screen-upvc_cad_studio" class="screen">
-   <div class="form-box" style="border-top: 4px solid #0f766e; background:#ffffff;">
-     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+ <!-- Slide-Up Bottom-Sheet Drawer: "+ Add Design" (Auto-Closes After Selection) -->
+ <div id="sw2d_add_drawer" class="sw2d-drawer-backdrop" onclick="if(event.target===this) sw2dCloseAddDrawer()">
+   <div class="sw2d-drawer-sheet">
+     <div class="sw2d-drawer-hdr">
        <div>
-         <div style="font-size:0.95rem; font-weight:800; color:#0f766e;"><i class="fa-solid fa-drafting-compass"></i> <span data-i18n="upvc_cad_title">ALL-IN-ONE uPVC CAD STUDIO</span></div>
-         <div style="font-size:0.7rem; color:#475569;">Skyline 92mm / 60-112mm • Offset &amp; Arch • Auto Weld, GI Steel &amp; Beading</div>
+         <div style="font-size:0.86rem; font-weight:800;" id="sw2d_drawer_title">Add Design — Partition Studio</div>
+         <div style="font-size:0.65rem; color:#94a3b8;">Tap any block below to apply immediately</div>
        </div>
+       <button type="button" onclick="sw2dCloseAddDrawer()" style="background:#334155; color:#ffffff; border:none; border-radius:8px; padding:6px 10px; font-size:0.72rem; font-weight:800; cursor:pointer;">Close</button>
      </div>
-
-     <div class="form-grid" style="margin-bottom:8px;">
-       <div class="form-group" style="grid-column: 1 / -1;">
-         <label style="color:#0f766e; font-weight:800;">1. Select uPVC Profile / Brand Preset:</label>
-         <select id="ucad_preset" onchange="onUpvcCadPresetChange()" style="font-weight:800; border:1.5px solid #0f766e;">
-           <option value="SKYLINE_92" selected>Skyline 92mm 2-Track (F=50, S=59, Bead=16, Weld=+5mm)</option>
-           <option value="SLIDE_80">80mm Standard 2.5-Track (F=50, S=66, Bead=16, Weld=+6mm)</option>
-           <option value="SLIDE_99">99mm Standard 3-Track (F=50, S=66, Bead=16, Weld=+6mm)</option>
-           <option value="SLIDE_112">112mm Heavy 3-Track (F=52, S=86, Bead=19, Weld=+6mm)</option>
-           <option value="CASE_60">60mm uPVC Casement / French (B=35, S=78, Weld=+6mm)</option>
-           <option value="CUSTOM">Custom uPVC Profile (Edit mm Below)</option>
-         </select>
-       </div>
-       <div class="form-group">
-         <label>Total Height (mm):</label>
-         <input type="number" id="ucad_h" value="1200" step="10" oninput="renderUpvcCadStudio()" style="font-weight:800; text-align:center;">
-       </div>
-       <div class="form-group">
-         <label>Total Width (mm):</label>
-         <input type="number" id="ucad_w" value="1500" step="10" oninput="renderUpvcCadStudio()" style="font-weight:800; text-align:center;">
-       </div>
-       <div class="form-group">
-         <label>Layout Shape:</label>
-         <select id="ucad_shape" onchange="onUpvcCadShapeChange()">
-           <option value="RECT" selected>Standard Rectangle</option>
-           <option value="L_LEFT">L-Shape / Offset (Left Tall)</option>
-           <option value="L_RIGHT">L-Shape / Offset (Right Tall)</option>
-         </select>
-       </div>
-       <div class="form-group">
-         <label>Top Shape:</label>
-         <select id="ucad_top_shape" onchange="renderUpvcCadStudio()">
-           <option value="FLAT" selected>Flat Top</option>
-           <option value="SLOPE">Slope Top</option>
-           <option value="ARCH">Arch Top</option>
-           <option value="GABLE">Gable / Peak Top</option>
-         </select>
-       </div>
-       <div class="form-group" id="ucad_offset_h_wrap" style="display:none;">
-         <label style="color:#b45309;">Short Side Height (mm):</label>
-         <input type="number" id="ucad_offset_h" value="900" step="10" oninput="renderUpvcCadStudio()" style="font-weight:800; text-align:center;">
-       </div>
-       <div class="form-group">
-         <label>Panels / Shutters:</label>
-         <select id="ucad_panels" onchange="renderUpvcCadStudio()">
-           <option value="2" selected>2 Panels (2 Glass)</option>
-           <option value="3">3 Panels (2 Glass + 1 Jali)</option>
-           <option value="4">4 Panels (Center Open)</option>
-         </select>
-       </div>
-     </div>
-
-     <!-- Compact Deductions Row -->
-     <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:5px; background:#f0fdfa; border:1px solid #99f6e4; border-radius:9px; padding:7px; margin-bottom:8px;">
-       <div><label style="font-size:0.63rem; font-weight:800; color:#0f766e;">Frame F:</label><input type="number" id="ucad_f" value="50" style="width:100%; padding:4px; font-size:0.76rem; font-weight:800; text-align:center;"></div>
-       <div><label style="font-size:0.63rem; font-weight:800; color:#0f766e;">Sash S:</label><input type="number" id="ucad_s" value="59" style="width:100%; padding:4px; font-size:0.76rem; font-weight:800; text-align:center;"></div>
-       <div><label style="font-size:0.63rem; font-weight:800; color:#0f766e;">Bead Ht:</label><input type="number" id="ucad_bead" value="16" style="width:100%; padding:4px; font-size:0.76rem; font-weight:800; text-align:center;"></div>
-       <div><label style="font-size:0.63rem; font-weight:800; color:#0f766e;">Weld (+):</label><input type="number" id="ucad_weld" value="5" style="width:100%; padding:4px; font-size:0.76rem; font-weight:800; text-align:center;"></div>
-     </div>
-
-     <!-- Interactive uPVC SVG Canvas -->
-     <div id="ucad_svg_stage" style="background:#f8fafc; border:1.5px solid #0f766e; border-radius:12px; padding:8px; margin-bottom:10px; text-align:center;"></div>
-
-     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:7px; margin-bottom:6px;">
-       <button type="button" class="action-btn" style="background:#0f766e; color:#fff; padding:11px 6px; font-size:0.78rem; font-weight:800; border-radius:8px;" onclick="calculateUpvcCadStudio()">
-         <i class="fa-solid fa-calculator"></i> + CALCULATE uPVC CAD
-       </button>
-       <button type="button" class="action-btn" style="background:#0284c7; color:#fff; padding:11px 6px; font-size:0.78rem; font-weight:800; border-radius:8px;" onclick="exportGlassPdf('uPVC_CAD_Glass', 'uPVC CAD Design', ucad_glass_dict, 'ucad_out')">
-         <i class="fa-solid fa-file-pdf"></i> GLASS PDF
-       </button>
-     </div>
-     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:7px;">
-       <button type="button" class="action-btn" style="background:#1e3a8a; color:#fff; padding:9px 6px; font-size:0.74rem; font-weight:800; border-radius:8px;" onclick="exportCutPdf('uPVC_CAD_Cutting', 'uPVC CAD Design', 'ucad_out', 'ucad_out')">
-         <i class="fa-solid fa-scissors"></i> CUTTING PDF
-       </button>
-       <button type="button" class="action-btn" style="background:#0f172a; color:#fbbf24; padding:9px 6px; font-size:0.74rem; font-weight:800; border-radius:8px;" onclick="sendUpvcCadToBill()">
-         <i class="fa-solid fa-file-invoice-dollar"></i> + ADD TO BILL
-       </button>
-     </div>
+     <div id="sw2d_drawer_body" class="sw2d-drawer-body"></div>
    </div>
+ </div>
 
-   <div class="output-label" style="color:#0f766e;">uPVC CAD CUTTING SHEET (FRAME, SASH, INTERLOCK, BEADING, GI &amp; GLASS):</div>
-   <div class="output-area" id="ucad_out"></div>
+ <!-- Clean Labeled Modal for Direct Dimension Edit & Mullion/Unit Alignment -->
+ <div id="sw2d_edit_modal" class="sw2d-modal-backdrop" onclick="if(event.target===this) sw2dCloseModal()">
+   <div class="sw2d-modal-card">
+     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+       <div id="sw2d_modal_title" style="font-size:0.86rem; font-weight:800; color:#0f172a;">Edit Dimension</div>
+       <button type="button" onclick="sw2dCloseModal()" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:7px; padding:4px 9px; font-size:0.7rem; font-weight:800; cursor:pointer;">Close</button>
+     </div>
+     <div id="sw2d_modal_content"></div>
+   </div>
  </div>
 
 <div id="screen-glass_cutting" class="screen">
@@ -5295,7 +4613,7 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
          <i class="fa-solid fa-file-import"></i> 1-CLICK IMPORT CUT SIZES FROM CALCULATORS:
        </div>
        <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:4px;">
-         <button type="button" onclick="importBucketsToBarOptimizer('dm')" style="background:#0284c7; color:#fff; border:none; border-radius:6px; padding:7px 2px; font-size:0.65rem; font-weight:800; cursor:pointer;">Euro Series</button>
+         <button type="button" onclick="importBucketsToBarOptimizer('dm')" style="background:#0284c7; color:#fff; border:none; border-radius:6px; padding:7px 2px; font-size:0.65rem; font-weight:800; cursor:pointer;">Euro/Domal</button>
          <button type="button" onclick="importBucketsToBarOptimizer('sl')" style="background:#0f766e; color:#fff; border:none; border-radius:6px; padding:7px 2px; font-size:0.65rem; font-weight:800; cursor:pointer;">Sliding</button>
          <button type="button" onclick="importBucketsToBarOptimizer('cc')" style="background:#be185d; color:#fff; border:none; border-radius:6px; padding:7px 2px; font-size:0.65rem; font-weight:800; cursor:pointer;">Casement</button>
          <button type="button" onclick="importBucketsToBarOptimizer('dr')" style="background:#7c3aed; color:#fff; border:none; border-radius:6px; padding:7px 2px; font-size:0.65rem; font-weight:800; cursor:pointer;">Door</button>
@@ -6418,7 +5736,14 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
  </div>
  </div>
   <!-- Main Web App Script (All 3 parts connected) -->
-  <script src="app.js?v=166"></script>
+  <script src="core.js?v=172"></script>
+  <script src="pdf_calc.js?v=172"></script>
+  <script src="aluminium.js?v=172"></script>
+  <script src="upvc.js?v=172"></script>
+  <script src="ss_railing.js?v=172"></script>
+  <script src="studio2d.js?v=172"></script>
+  <script src="optimizers.js?v=172"></script>
+  <script src="billing.js?v=172"></script>
 
 
 <!-- Secure Password Reset & Owner Verification Request Modal -->
@@ -6615,6 +5940,68 @@ html, body { max-width: 100vw !important; overflow-x: hidden !important; }
     <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:8px;">
       <button type="button" onclick="closeEditBillItemModal()" style="background:#e2e8f0; color:#334155; border:none; border-radius:10px; padding:10px; font-size:0.8rem; font-weight:800; cursor:pointer;" data-qb-i18n="btn_cancel">Cancel</button>
       <button type="button" onclick="saveEditedBillItem()" style="background:#0284c7; color:#fff; border:none; border-radius:10px; padding:10px; font-size:0.8rem; font-weight:800; cursor:pointer;" data-qb-i18n="btn_save_item">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= v167: DOMAL SECTION MEASURE HELPER MODAL ================= -->
+<div id="domalMeasureHelperModal" onclick="if(event.target===this) closeDomalMeasureHelper()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:950; align-items:center; justify-content:center; padding:14px;">
+  <div style="background:#ffffff; border-radius:16px; max-width:420px; width:100%; padding:16px; box-shadow:0 16px 40px rgba(15,23,42,0.35); border:1.5px solid #cbd5e1; max-height:90vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+      <div>
+        <div style="font-size:0.92rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:6px;">
+          <i class="fa-solid fa-ruler-combined" style="color:#0284c7;"></i>
+          <span>ফিতে দিয়ে সেকশন মাপুন</span>
+        </div>
+        <div style="font-size:0.68rem; color:#64748b; margin-top:2px;">যেকোনো কোম্পানির ডোমাল মালের অটো ফর্মুলা বের করুন</div>
+      </div>
+      <button type="button" onclick="closeDomalMeasureHelper()" style="background:#f1f5f9; border:none; color:#334155; width:30px; height:30px; border-radius:8px; font-size:1rem; font-weight:800; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:6px 10px; margin-bottom:10px;">
+      <span style="font-size:0.73rem; font-weight:800; color:#334155;">মাপের ইউনিট:</span>
+      <select id="dm_mh_unit" onchange="updateDomalMeasureHelperPreview()" style="width:auto; padding:4px 10px; font-size:0.76rem; font-weight:800; border:1px solid #0284c7; border-radius:7px; background:#fff; color:#0f172a;">
+        <option value="Inch" selected>ইঞ্চি (Inch / সুতো)</option>
+        <option value="Millimeter">মিলিমিটার (mm)</option>
+      </select>
+    </div>
+
+    <!-- Step 1: 2 Tracks Together -->
+    <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:10px; margin-bottom:10px;">
+      <label style="font-size:0.74rem; font-weight:800; color:#0369a1; display:block; margin-bottom:5px;">
+        ১. ওপর ও নিচের ২টো ট্র্যাক একসাথে মেপে কত হলো?
+      </label>
+      <div class="input-wrapper" style="margin-bottom:6px;">
+        <input type="text" id="dm_mh_tracks" placeholder="যেমন: 2 1/4 (ইঞ্চি) বা 57 (মিমি)" oninput="updateDomalMeasureHelperPreview()">
+        <button type="button" class="keypad-trigger" onclick="openKeypad('dm_mh_tracks')"><i class="fa-solid fa-calculator"></i></button>
+      </div>
+      <div id="dm_mh_track_preview" style="font-size:0.71rem; font-weight:700; color:#0f172a; background:#ffffff; border:1px solid #e0f2fe; border-radius:6px; padding:5px 8px;">
+        + ১ সুতো (1/8" / 3.2 mm) ক্লিয়ারেন্স যোগ হয়ে <b>হাইট মাইনাস</b> বের হবে।
+      </div>
+    </div>
+
+    <!-- Step 2: 2 Handles/Sections Together -->
+    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; margin-bottom:12px;">
+      <label style="font-size:0.74rem; font-weight:800; color:#15803d; display:block; margin-bottom:5px;">
+        ২. ২টো হ্যান্ডেল/সেকশন একসাথে মেপে কত হলো?
+      </label>
+      <div class="input-wrapper" style="margin-bottom:6px;">
+        <input type="text" id="dm_mh_handles" placeholder="যেমন: 4 3/8 (ইঞ্চি) বা 111 (মিমি)" oninput="updateDomalMeasureHelperPreview()">
+        <button type="button" class="keypad-trigger" onclick="openKeypad('dm_mh_handles')"><i class="fa-solid fa-calculator"></i></button>
+      </div>
+      <div id="dm_mh_handle_preview" style="font-size:0.71rem; font-weight:700; color:#0f172a; background:#ffffff; border:1px solid #dcfce7; border-radius:6px; padding:5px 8px;">
+        + ১ সুতো (1/8" / 3.2 mm) গ্যাস্কেট ক্লিয়ারেন্স যোগ হয়ে <b>গ্লাস মাইনাস</b> বের হবে।
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <button type="button" onclick="applyDomalMeasureHelper(false)" style="background:#0284c7; color:#ffffff; border:none; border-radius:9px; padding:10px 6px; font-size:0.78rem; font-weight:800; cursor:pointer;">
+        ✅ প্রয়োগ করুন (Apply)
+      </button>
+      <button type="button" onclick="applyDomalMeasureHelper(true)" style="background:#0f766e; color:#ffffff; border:none; border-radius:9px; padding:10px 6px; font-size:0.78rem; font-weight:800; cursor:pointer;">
+        💾 প্রয়োগ ও সেভ করুন
+      </button>
     </div>
   </div>
 </div>
